@@ -55,6 +55,11 @@ def webwork_to_xml(
 
     # dest_dir is already resolved by get_destination_directory() in the CLI:
     #   explicit -d > managed directories (generated/webwork/) > cwd fallback.
+    # per-exercise representation files live in the "representations"
+    # subdirectory, named {assembly-id}.xml, and their images in "images"
+    ww_reps_dir = os.path.join(dest_dir, "representations")
+    ww_images_dir = os.path.join(dest_dir, "images")
+
     # Warn when managed directories are not in use, since WeBWorK output
     # landing in the current directory is likely unintentional.
     generated_dir, external_dir = common.get_managed_directories(xml_source, pub_file)
@@ -65,17 +70,15 @@ def webwork_to_xml(
                 "is not in use. WeBWorK representations will be in {}",
             ]
         )
-        log.warning(msg.format(dest_dir))
-    ww_reps_dir = dest_dir
-    ww_images_dir = os.path.join(dest_dir, "images")
-
-    # per-exercise representation files live in this directory, named {assembly-id}.xml
+        log.warning(msg.format(ww_reps_dir))
 
     # where generated pg problem files will live (each .pg file will usually be deeper in a folder
     # tree based on document structure and chunking level)
-    ww_pg_dir = os.path.join(ww_reps_dir, "pg")
+    ww_pg_dir = os.path.join(dest_dir, "pg")
 
     # create these directories if they don't already exist
+    if not (os.path.isdir(dest_dir)):
+        os.mkdir(dest_dir)
     if not (os.path.isdir(ww_reps_dir)):
         os.mkdir(ww_reps_dir)
     if not (os.path.isdir(ww_images_dir)):
@@ -105,7 +108,7 @@ def webwork_to_xml(
     localization = extracted_pg_xml.get("localization")
     webwork2_server = extracted_pg_xml.find("server-params-pub").get("webwork2-server")
     numbered_title_filesafe = extracted_pg_xml.get("numbered-title-filesafe")
-    ww_project_dir = os.path.join(ww_reps_dir, "pg", numbered_title_filesafe)
+    ww_project_dir = os.path.join(dest_dir, "pg", numbered_title_filesafe)
     if not (os.path.isdir(ww_project_dir)):
         os.mkdir(ww_project_dir)
     ww_macros_dir = os.path.join(ww_project_dir, "macros")
@@ -325,9 +328,10 @@ def individual_webwork_conversion(problem_file, dest_dir, abort_early, renderer)
 
     problem_file - a file written by "extract-pg.xsl" for one problem,
                    as webwork_to_xml() arranges
-    dest_dir     - the directory for the representations file, which
-                   holds any images of the problem in its "images"
-                   subdirectory; both directories exist already
+    dest_dir     - the directory for WeBWorK output: the representations
+                   file goes in its "representations" subdirectory and
+                   any images of the problem in its "images" subdirectory;
+                   both subdirectories exist already
     abort_early  - raise an error for a problem that fails to render,
                    rather than writing representations that report
                    the failure
@@ -379,7 +383,7 @@ def individual_webwork_conversion(problem_file, dest_dir, abort_early, renderer)
     webwork2_session = renderer["webwork2_session"]
     clientsocket = renderer["clientsocket"]
 
-    ww_reps_dir = dest_dir
+    ww_reps_dir = os.path.join(dest_dir, "representations")
     ww_images_dir = os.path.join(dest_dir, "images")
 
     # the problem's features, from the one "problem" element of the file
