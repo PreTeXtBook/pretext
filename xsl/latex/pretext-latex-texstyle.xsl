@@ -187,7 +187,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:call-template name="sanitize-text">
         <xsl:with-param name="text" select="." />
     </xsl:call-template>
-    <xsl:text>% End TexStyle preamble addioions.</xsl:text>
+    <!-- The "sanitize-text" template ends its output with a newline, -->
+    <!-- so the closing comment begins a line of its own.  A newline  -->
+    <!-- after it keeps the next line of the preamble out of the      -->
+    <!-- comment.                                                     -->
+    <xsl:text>% End TexStyle preamble additions.&#xa;</xsl:text>
 </xsl:template>
 
 <!-- Here we build the "standard" (classic) latex preamble,       -->
