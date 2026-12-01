@@ -46,16 +46,14 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!--%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%-->
 
 
-<!-- stringparam that pretext.py will override with the texstyle file name -->
-<!-- (including "dependents/" if appropriate and ".xml")                   -->
-<xsl:param name="journal.texstyle.file" select="''"/>
-
 <!-- Base texstyle folder -->
 <xsl:variable name="texstyle-file-path" select="'../../journals/texstyles/'"/>
 
 
-<!-- Read in the original texstyle file -->
-<xsl:variable name="orig-texstyle-root" select="document(concat($texstyle-file-path, $journal.texstyle.file))"/>
+<!-- Read in the original texstyle file, which the publisher   -->
+<!-- variables find from the journal named in the publication  -->
+<!-- file (including "dependents/" if appropriate, and ".xml") -->
+<xsl:variable name="orig-texstyle-root" select="document(concat($texstyle-file-path, $journal-texstyle-file))"/>
 
 <!-- We create a texstyle-root element which is either the root of the     -->
 <!-- original texstyle file, or is the root of a texstyle file that the    -->
