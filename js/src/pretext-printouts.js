@@ -774,14 +774,12 @@ function measureRows(printout, rows, margins) {
         // Keeping it in blockList with height 0 costs nothing towards
         // findPageBreaks()'s page-height budget -- it just rides along onto
         // whichever page its neighbors land on, ready to be revealed in place.
-        // Tested against the row's own rendered box rather than blockHeight,
-        // which adds the margins on: an autopermalink has no box at all
-        // (offsetHeight 0) but does carry vertical margin, so measured the
-        // margin-inclusive way it looks like a ~22px row and survives this
-        // filter -- defeating the "remove autopermalinks" intent above. It
-        // then goes on to claim a page of its own whenever its neighbour is a
-        // block too tall to share with (findPageBreaks() gives such a block a
-        // page to itself), and the reader gets a completely blank sheet.
+        // Tested against the row's own box, which carries no margins, so a
+        // row with nothing in it, such as an autopermalink, is dropped
+        // whatever margins the stylesheet gives it.  Kept, such a row would
+        // claim a page of its own whenever its neighbour is a block too tall
+        // to share with (findPageBreaks() gives such a block a page to
+        // itself), and the reader would get a completely blank sheet.
         if (row.offsetHeight === 0 && !row.classList.contains('hidden')) {
             console.log("Skipping row with zero height:", row);
             continue;
@@ -969,8 +967,8 @@ function pageOverflows() {
 // today -- every recompute is chained ahead of the first reveal, so nothing is
 // ever suppressed while one runs -- but that is an accident of ordering, not
 // an invariant.  `.hidden` also measures 0 in getElemWorkspaceHeight(), which
-// reads offsetHeight, so pagination correctly stops reserving room for writing
-// space the reader cannot see.
+// reads the height of its box, so pagination correctly stops reserving room
+// for writing space the reader cannot see.
 function hideWidowedWorkspaces() {
     const printout = getPrintout();
     if (!printout) return;
@@ -1907,6 +1905,17 @@ function addHeadersAndFootersToPrintout() {
 }
 
 
+// How much taller to make the writing space of a sheet, in all, given the
+// `room` the sheet has to spare with its writing space as authored.  Negative
+// for writing space to be made shorter, as `room` is for a sheet that is over.
+// Always a pixel less than the room there is, so a sheet is filled to a pixel
+// short of its height: a browser that rounds a height a fraction of a pixel
+// differently then still fits the sheet, where a sheet filled exactly would
+// print an extra, nearly blank one.
+function workspaceChangeFor(room) {
+    return room - 1;
+}
+
 // We look at each page and adjust the heights of the workspaces to fit it nicely into the page.
 // The width and height of the page will now depend on the letter or a4 setting.
 // Returns whether any page only fit by squeezing its writing space below the
@@ -1982,12 +1991,14 @@ function adjustWorkspaceToFitPage({paperSize, margins}) {
             page.style.width = "";
             return;
         }
-        const extraHeight = paperContentHeight - totalContentHeight;
-        console.log("Extra height to distribute across workspaces:", extraHeight, "px.");
+        // The room the sheet has to spare with its writing space as authored
+        const room = paperContentHeight - totalContentHeight;
         // A pixel of slack, so that rounding alone never counts as squeezing
-        if (extraHeight < -1) {
+        if (room < -1) {
             squeezed = true;
         }
+        const extraHeight = workspaceChangeFor(room);
+        console.log("Extra height to distribute across workspaces:", extraHeight, "px.");
         // Stretching is measured against the most writing space any column
         // holds, so the page cannot outgrow the paper; squeezing against what
         // the rows actually give back, so the page does not stay taller than
@@ -2011,7 +2022,10 @@ function adjustWorkspaceToFitPage({paperSize, margins}) {
         // Now adjust each workspace in the page by this factor
         const pageWorkspaces = page.querySelectorAll('.workspace');
         pageWorkspaces.forEach(ws => {
-            const originalHeight = ws.offsetHeight;
+            // Unrounded, as getElementTotalHeight() measures the rows: a sheet
+            // filled to whole-pixel heights can come out a fraction of a
+            // pixel too tall, and print an extra, nearly blank sheet.
+            const originalHeight = layoutRect(ws).height;
             const newHeight = originalHeight * workspaceAdjustmentFactor;
             ws.style.height = newHeight + "px";
         });
@@ -2030,10 +2044,20 @@ function adjustWorkspaceToFitPage({paperSize, margins}) {
 // Helper functions for calculating heights and workspace sizes
 function getElementTotalHeight(elem) {
     // Calculate the total height of the element, including padding, border, and top margin.
+    // An element that generates no box -- display: none on it or on an
+    // ancestor, as for a hidden hint/answer/solution row or a header/footer
+    // band that is switched off -- takes up no room at all.  Its margins still
+    // read as nonzero in getComputedStyle(), though, so without this check
+    // they get counted, and every page they sit on is planned short.
+    if (elem.getClientRects().length === 0) {
+        return 0;
+    }
     const style = getComputedStyle(elem);
     const marginTop = parseFloat(style.marginTop);
     const marginBottom = parseFloat(style.marginBottom);
-    const height = elem.offsetHeight;
+    // Unrounded, since offsetHeight rounds to a whole pixel, and the rows of a
+    // sheet summed that way can fall short of what they really take.
+    const height = layoutRect(elem).height;
     return height + marginTop + marginBottom;
 }
 
@@ -2041,6 +2065,10 @@ function getElemWorkspaceHeight(elem) {
     // Calculate the total height of all workspaces in the element.
     // This is easy for elements stacked vertically, but we must be careful for side-by-side workspaces.  Since we will multiply each workspace by a factor to fit the page, taking the largest workspace height should give us an upper bound for the amount of vertical space that is workspace.
     // Note that this won't work well if we need to reduce the workspace, since there we would want to take the minimum heights.
+    // Unrounded, as every height is that goes into the factor the writing
+    // space of a sheet is scaled by (see adjustWorkspaceToFitPage()): that
+    // factor multiplies the unrounded heights, so a total made of whole
+    // pixels fills the sheet to a little more or less than its height.
     if (elem.classList.contains('sidebyside')) {
         const sbspanels = elem.querySelectorAll('.sbspanel');
         let max = 0;
@@ -2048,7 +2076,7 @@ function getElemWorkspaceHeight(elem) {
             const workspaces = panel.querySelectorAll('.workspace');
             let totalHeight = 0;
             workspaces.forEach(workspace => {
-                const workspaceHeight = workspace.offsetHeight;
+                const workspaceHeight = layoutRect(workspace).height;
                 if (workspaceHeight) {
                     totalHeight += workspaceHeight;
                 }
@@ -2074,7 +2102,7 @@ function getElemWorkspaceHeight(elem) {
     const workspaces = workspaceDivsIn(elem);
     let totalHeight = 0;
     workspaces.forEach(ws => {
-        const workspaceHeight = ws.offsetHeight;
+        const workspaceHeight = layoutRect(ws).height;
         if (workspaceHeight) {
             totalHeight += workspaceHeight;
         }
@@ -2101,9 +2129,9 @@ function getElemSqueezableHeight(elem) {
     const workspaces = [...elem.querySelectorAll('.workspace')];
     if (workspaces.length === 0) return 0;
     const heights = workspaces.map(ws => ws.style.height);
-    const full = elem.offsetHeight;
+    const full = layoutRect(elem).height;
     workspaces.forEach(ws => { ws.style.height = "1px"; });
-    const emptied = elem.offsetHeight;
+    const emptied = layoutRect(elem).height;
     workspaces.forEach((ws, k) => { ws.style.height = heights[k]; });
     return Math.max(0, full - emptied);
 }
