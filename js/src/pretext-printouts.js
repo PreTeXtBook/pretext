@@ -119,6 +119,13 @@ function flattenParagraphsSections(printout) {
     const paragraphsSections = printout.querySelectorAll('section.paragraphs');
     paragraphsSections.forEach(section => {
         const parent = section.parentNode;
+        // The wrapper is about to go, so the heading keeps a record of what it
+        // titled.  The print stylesheet sizes it by this class, since its
+        // level (h3, h4, ...) follows the printout's depth in the document.
+        const heading = section.querySelector(':scope > .heading');
+        if (heading) {
+            heading.classList.add('paragraphs-heading');
+        }
         // Move all children out of the section wrapper and into the parent
         while (section.firstChild) {
             parent.insertBefore(section.firstChild, section);
