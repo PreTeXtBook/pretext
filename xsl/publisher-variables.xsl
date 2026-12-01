@@ -274,6 +274,56 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:apply-templates select="$publisher-attribute-options/common/journal/pi:pub-attribute[@name='name']" mode="set-pubfile-variable"/>
 </xsl:variable>
 
+<!-- Journal codes are matched regardless of case -->
+<xsl:variable name="journal-code" select="translate($journal-name, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz')"/>
+
+<!-- The list of supported journals, journals/journals.xml, says how -->
+<!-- each journal is supported.  These variables are the one place   -->
+<!-- a journal's code is resolved, for every conversion, and the      -->
+<!-- Python routines read them in the report of publisher variables. -->
+<!-- No file is read unless the publication file names a journal.    -->
+
+<!-- The LaTeX style ("latex-style") for the journal: a "method" -->
+<!-- may name one, and "texstyle" is the default.  Empty when no -->
+<!-- journal is named, or the journal is not in the list.        -->
+<xsl:variable name="journal-latex-style">
+    <xsl:if test="not($journal-code = '')">
+        <xsl:variable name="journal" select="document('../journals/journals.xml')/ptx-journals/journal[code = $journal-code]"/>
+        <xsl:choose>
+            <xsl:when test="not($journal)"/>
+            <xsl:when test="$journal/method/@latex-style">
+                <xsl:value-of select="$journal/method/@latex-style"/>
+            </xsl:when>
+            <xsl:otherwise>
+                <xsl:text>texstyle</xsl:text>
+            </xsl:otherwise>
+        </xsl:choose>
+    </xsl:if>
+</xsl:variable>
+
+<!-- The journal's style (texstyle) file, as a path within          -->
+<!-- journals/texstyles, such as "ams.xml" or "dependents/x.xml".   -->
+<!-- A "method" may name the file, else it is named by the journal's -->
+<!-- code, and it is in "dependents" when the method says so.        -->
+<!-- Empty unless the journal's LaTeX style is "texstyle".           -->
+<xsl:variable name="journal-texstyle-file">
+    <xsl:if test="$journal-latex-style = 'texstyle'">
+        <xsl:variable name="journal" select="document('../journals/journals.xml')/ptx-journals/journal[code = $journal-code]"/>
+        <xsl:if test="$journal/method/@dependent = 'yes'">
+            <xsl:text>dependents/</xsl:text>
+        </xsl:if>
+        <xsl:choose>
+            <xsl:when test="$journal/method/@texstyle">
+                <xsl:value-of select="$journal/method/@texstyle"/>
+            </xsl:when>
+            <xsl:otherwise>
+                <xsl:value-of select="$journal/code"/>
+            </xsl:otherwise>
+        </xsl:choose>
+        <xsl:text>.xml</xsl:text>
+    </xsl:if>
+</xsl:variable>
+
 <!-- This is the minimum information to locate a     -->
 <!-- Citation Style Language (CSL) style file        -->
 <!-- in the CSL repository.  It is not expected to   -->
@@ -286,11 +336,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 </xsl:variable>
 <!-- A journal named in the publication file supplies a default  -->
 <!-- style, as recorded in the list of supported journals, and a -->
-<!-- style named in the publication file still wins.  Journal    -->
-<!-- codes are matched regardless of case, as in the Python      -->
-<!-- get_journal_info() function.                                -->
+<!-- style named in the publication file still wins.             -->
 <xsl:template match="common/citation-stylesheet-language/pi:pub-attribute[@name='style']" mode="get-default-pub-variable">
-    <xsl:variable name="journal-code" select="translate($journal-name, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz')"/>
     <xsl:if test="not($journal-code = '')">
         <xsl:value-of select="document('../journals/journals.xml')/ptx-journals/journal[code = $journal-code]/citation-stylesheet-language/@style"/>
     </xsl:if>

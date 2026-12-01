@@ -121,6 +121,15 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:text> </xsl:text>
     <xsl:value-of select="$journal-name"/>
     <xsl:text>&#xa;</xsl:text>
+    <!-- 2026-12-01 a journal's LaTeX style, and its texstyle file -->
+    <xsl:text>journal-latex-style</xsl:text>
+    <xsl:text> </xsl:text>
+    <xsl:value-of select="$journal-latex-style"/>
+    <xsl:text>&#xa;</xsl:text>
+    <xsl:text>journal-texstyle-file</xsl:text>
+    <xsl:text> </xsl:text>
+    <xsl:value-of select="$journal-texstyle-file"/>
+    <xsl:text>&#xa;</xsl:text>
     <!-- 2025-03-10 portable html switch -->
     <xsl:text>portable-html</xsl:text>
     <xsl:text> </xsl:text>
