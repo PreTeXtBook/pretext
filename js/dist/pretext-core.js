@@ -2532,6 +2532,9 @@
       });
     });
   }
+  function workspaceChangeFor(room) {
+    return room - 1;
+  }
   function adjustWorkspaceToFitPage({ paperSize, margins }) {
     console.log("*** Adjusting workspace to fit page size:", paperSize, "with margins:", margins);
     const highlightWorkspaceCheckbox = document.getElementById("highlight-workspace-checkbox");
@@ -2579,11 +2582,12 @@
         page.style.width = "";
         return;
       }
-      const extraHeight = paperContentHeight - totalContentHeight;
-      console.log("Extra height to distribute across workspaces:", extraHeight, "px.");
-      if (extraHeight < -1) {
+      const room = paperContentHeight - totalContentHeight;
+      if (room < -1) {
         squeezed = true;
       }
+      const extraHeight = workspaceChangeFor(room);
+      console.log("Extra height to distribute across workspaces:", extraHeight, "px.");
       let scalableHeight = totalWorkspaceHeight;
       if (extraHeight < 0) {
         scalableHeight = 0;
@@ -2595,7 +2599,7 @@
       console.log("Workspace adjustment factor for page:", workspaceAdjustmentFactor);
       const pageWorkspaces = page.querySelectorAll(".workspace");
       pageWorkspaces.forEach((ws) => {
-        const originalHeight = ws.offsetHeight;
+        const originalHeight = layoutRect(ws).height;
         const newHeight = originalHeight * workspaceAdjustmentFactor;
         ws.style.height = newHeight + "px";
       });
@@ -2608,10 +2612,13 @@
     return squeezed;
   }
   function getElementTotalHeight(elem) {
+    if (elem.getClientRects().length === 0) {
+      return 0;
+    }
     const style = getComputedStyle(elem);
     const marginTop = parseFloat(style.marginTop);
     const marginBottom = parseFloat(style.marginBottom);
-    const height = elem.offsetHeight;
+    const height = layoutRect(elem).height;
     return height + marginTop + marginBottom;
   }
   function getElemWorkspaceHeight(elem) {
@@ -2622,7 +2629,7 @@
         const workspaces2 = panel.querySelectorAll(".workspace");
         let totalHeight2 = 0;
         workspaces2.forEach((workspace) => {
-          const workspaceHeight = workspace.offsetHeight;
+          const workspaceHeight = layoutRect(workspace).height;
           if (workspaceHeight) {
             totalHeight2 += workspaceHeight;
           }
@@ -2646,7 +2653,7 @@
     const workspaces = workspaceDivsIn(elem);
     let totalHeight = 0;
     workspaces.forEach((ws) => {
-      const workspaceHeight = ws.offsetHeight;
+      const workspaceHeight = layoutRect(ws).height;
       if (workspaceHeight) {
         totalHeight += workspaceHeight;
       }
@@ -2660,11 +2667,11 @@
     const workspaces = [...elem.querySelectorAll(".workspace")];
     if (workspaces.length === 0) return 0;
     const heights = workspaces.map((ws) => ws.style.height);
-    const full = elem.offsetHeight;
+    const full = layoutRect(elem).height;
     workspaces.forEach((ws) => {
       ws.style.height = "1px";
     });
-    const emptied = elem.offsetHeight;
+    const emptied = layoutRect(elem).height;
     workspaces.forEach((ws, k) => {
       ws.style.height = heights[k];
     });
