@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--   This file is part of the documentation of PreTeXt      -->
+<!--                                                          -->
+<!--      PreTeXt Author's Guide                              -->
+<!--                                                          -->
+<!-- Copyright (C) 2026  Robert A. Beezer                     -->
+<!-- See the file COPYING for copying conditions.             -->
+
+<chapter xml:id="project-catalog" label="project-catalog">
+    <title>Listing Your Project in the Catalog</title>
+    <idx>catalog of projects</idx>
+    <idx>gallery of projects</idx>
+
+    <p>The <pretext/> website has a <url href="https://pretextbook.org/gallery.html" visual="pretextbook.org/gallery.html">Gallery and Catalog of <pretext/> Projects</url>: a Gallery of mature projects, followed by a Catalog of many more, arranged by subject and level.  A companion page, <url href="https://pretextbook.org/materials.html" visual="pretextbook.org/materials.html">Course Materials</url>, lists course notes, lab manuals, and other materials written for particular courses, also arranged by subject and level.  Each entry gives the title and authors of a project, a short description, a badge for its license, and a link to the project.  Having an entry for your project will help make it more discoverable, give other authors confidence to initiate new projects, and provide ideas for other authors' projects.</p>
+
+    <p>We can most easily start and maintain an entry if your project has its source available publicly, and ideally as a GitHub repository.</p>
+
+    <p>To alert us to a new project, you can simply make an issue at the <url href="https://github.com/PreTeXtBook/pretext-projects" visual="github.com/PreTeXtBook/pretext-projects">PreTeXtBook/pretext-projects</url> GitHub repository.  Links to source files and a built <init>HTML</init> version are usually enough.  We plan to do maintenance about once a month, but you can ask for progress sooner.</p>
+
+    <p>An entry is made from your project itself: the title and the authors come from the title page, and the license comes from the colophon (<xref ref="open-licenses"/>).  So a complete title page, and a license stated in the colophon, make for an accurate entry.  If you started from a template, check that the copyright holder and the license in the colophon are yours, and not placeholders left from the template.  A project that states no license is listed as <q>All Rights Reserved</q>, since that is what copyright law makes it.</p>
+
+    <p>If we have made an entry for your project automatically, and you see items that need to be changed, just formulate a concise, clear, unambiguous issue at the GitHub <c>pretext-projects</c> repository and we can get it changed as part of normal maintenance.</p>
+</chapter>
