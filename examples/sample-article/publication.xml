@@ -153,6 +153,10 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <!-- See the guide for options                             -->
         <css theme="default-modern"/>
         <!-- <css theme="default-modern" palette="blue-red"/> -->
+        <!-- Javascript may come from a CDN while the theme's CSS  -->
+        <!-- is built locally, so it can still be customized.      -->
+        <!-- Uncomment it to activate it.                          -->
+        <!-- <resources host="cdn" css-host="local"/> -->
         <!-- Magic IDs identify HTML pages to analytics services   -->
         <!-- Presence implies relevant Javascript will be added    -->
         <!-- StatCounter requires both values to be set            -->
