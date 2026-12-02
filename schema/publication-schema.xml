@@ -658,9 +658,13 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     attribute portable { "yes" | "no" }?
                 }
 
+            # The theme's CSS may be hosted apart from the Javascript, so a
+            # theme can be built locally while the rest comes from the CDN.
+            # Absent, "@css-host" takes the value of "@host".
             ResourcesHTML =
                 element resources {
-                    attribute host { "local" | "cdn" }?
+                    attribute host { "local" | "cdn" }?,
+                    attribute css-host { "local" | "cdn" }?
                 }
 
             # "default" is a synonym for "textbook"
