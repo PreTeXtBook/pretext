@@ -38,6 +38,8 @@
 
         <p>So installing fonts into a system is a bit of a hurdle, and as a style writer, you are reliant on authors who use your style to understand this requirement.</p>
 
+        <p>Once an <init>OTF</init> font is installed, a publication file entry can employ it for text, or for mathematics, by its name; see <xref ref="latex-font-options"/>.</p>
+
         <!-- https://askubuntu.com/questions/3697/how-do-i-install-fonts -->
         <paragraphs>
             <title>Locating an <init>OTF</init> font</title>
