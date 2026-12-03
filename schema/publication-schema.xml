@@ -108,7 +108,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <title>Gross Structure</title>
 
         <p>
-            A publication file always has the root element <tag>publication</tag>.  After that, all elements are optional.  Those elements include common options, and options for numbering, latex, html, reveal.js, epub, braille, source, and <webwork/>.  These can come in any order.
+            A publication file always has the root element <tag>publication</tag>.  After that, all elements are optional.  Those elements include common options, and options for numbering, latex, html, reveal.js, epub, braille, source, <acro>STACK</acro>, and <webwork/>.  These can come in any order.
         </p>
 
         <fragment xml:id="gross-structure">
@@ -128,6 +128,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     Jupyter? &amp;
                     Braille? &amp;
                     Text? &amp;
+                    Stack? &amp;
                     Webwork? &amp;
                     Dynamics?
                 }
@@ -148,6 +149,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <code>
             Common =
                 element common {
+                    attribute emdash-space { "none" | "thin" }?,
+                    (
                     element chunking {
                         attribute level { "0" | "1" | "2" | "3" | "4" | "5" | "6" }
                     }? &amp;
@@ -174,11 +177,12 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                         attribute mathstyle { "underline" | "box" | "shade" }?
                     }? &amp;
                     element watermark {
-                        attribute scale { xsd:decimal },
+                        attribute scale { xsd:decimal }?,
                         text
                     }? &amp;
                     element mermaid {
-                        attribute theme { text }
+                        attribute theme { "default" | "dark" | "forest" | "light" }?,
+                        attribute layout-engine { "dagre" | "elk" }?
                     }? &amp;
                     element qrcode {
                         attribute image { text }
@@ -197,6 +201,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                         attribute left {text}?,
                         HeaderFooterElements?
                     }?
+                    )
                 }
 
             ExerciseAttributes =
@@ -244,7 +249,6 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 element source {
                     attribute customizations { text }?,
                     attribute private-solutions { text }?,
-                    attribute webwork-solutions { text }?,
                     (Directories? &amp; Version?)
                 }
 
@@ -354,6 +358,10 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             These options are specific to the PDF/LaTeX output formats.
         </p>
 
+        <p>
+            An alternate font, main or mathematical, is named by its <attr>regular</attr> attribute, so that attribute is required.  The <tag>insertions</tag> element may be repeated, and the lists of its <attr>pagebreaks</attr> attributes are combined.
+        </p>
+
         <fragment xml:id="latex">
             <title>LaTeX Options</title>
             <code>
@@ -364,11 +372,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     attribute sides { "one" | "two" }?,
                     attribute open-odd { "add-blanks" | "skip-pages" | "no" }?,
                     attribute font-size { "8" | "9" | "10" | "11" | "12" | "14" | "17" | "20" }?,
-                    attribute page-ref { "yes" | "no" }?,
+                    attribute pageref { "yes" | "no" }?,
                     attribute draft { "yes" | "no" }?,
                     attribute snapshot { "yes" | "no" }?,
                     attribute link-highlight { "none" | "underline" }?,
-                    ( Page? &amp; Worksheet? &amp; Cover? &amp; Asymptote?)
+                    ( Page? &amp; Worksheet? &amp; Cover? &amp; Asymptote? &amp; Fonts? &amp; Insertions* )
                 }
 
             Page =
@@ -393,6 +401,23 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             Asymptote =
                 element asymptote {
                     attribute links { "yes" | "no" }?
+                }
+
+            Fonts =
+                element fonts {
+                    element main {
+                        attribute regular { text },
+                        attribute options { text }?
+                    }? &amp;
+                    element math {
+                        attribute regular { text },
+                        attribute options { text }?
+                    }?
+                }
+
+            Insertions =
+                element insertions {
+                    attribute pagebreaks { text }
                 }
             </code>
         </fragment>
@@ -433,6 +458,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             Html =
                 element html {
                     attribute design-width { xsd:integer }?,
+                    attribute embed-button { "yes" | "no" }?,
                     attribute favicon { "none" | "simple" | "svg" }?,
                     attribute read-aloud { "yes" | "no" }?,
                     attribute short-answer-responses { "graded" | "always" }?,
@@ -440,6 +466,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                         Analytics? &amp;
                         Annotation? &amp;
                         Asymptote? &amp;
+                        Banner? &amp;
                         Baseurl? &amp;
                         Brandlogo? &amp;
                         Calculator? &amp;
@@ -453,7 +480,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                         Knowls? &amp;
                         NavigationHTML? &amp;
                         Platform? &amp;
-                        Resources? &amp;
+                        ResourcesHTML? &amp;
                         Search? &amp;
                         Tableofcontents? &amp;
                         Video? &amp;
@@ -473,6 +500,12 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     attribute platform { "hypothesis" | "none" }?
                 }
 
+            Banner =
+                element banner {
+                    attribute byline { "yes" | "no" }?,
+                    attribute subtitle { "yes" | "no" }?
+                }
+
             Baseurl =
                 element baseurl {
                     attribute href { text }
@@ -486,34 +519,52 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
             Calculator =
                 element calculator {
-                    attribute model { "geogebra-classic" | "geogebra-graphing" | "geogebra-geometry" | "geogebra-3d" | "none "}?,
+                    attribute model { "geogebra-classic" | "geogebra-graphing" | "geogebra-geometry" | "geogebra-3d" | "none" }?,
                     attribute activecode { "python" | "javascript" | "html" | "sql" | "c" | "cpp" | "gdscript" | "java" | "kotlin" | "python3" | "octave" | "none"}?
                 }
 
             Crossreferences =
                 element cross-references {
-                    attribute knowled { "maximum" | "never" | "cross-page" }
+                    attribute knowled { "maximum" | "never" | "cross-page" }?
                 }
 
+            # Which of the color attributes apply depends on the theme.  A
+            # "-legacy" theme takes its colors from "colors", while the
+            # "custom" theme builds from the SCSS file named by "entry-point".
             Css =
                 element css {
-                    attribute colors { text }?,
-                    attribute style { text }?,
-                    attribute knowls { text }?,
-                    attribute toc { text }?,
-                    attribute banner { text }?,
-                    attribute navbar { text }?,
-                    attribute shell { text }?
+                    attribute theme {
+                        "default-modern" | "boulder" | "denver" | "greeley" |
+                        "salem" | "tacoma" | "custom" |
+                        "default-legacy" | "crc-legacy" | "min-legacy" |
+                        "oscarlevin-legacy" | "soundwriting-legacy" | "wide-legacy"
+                    }?,
+                    attribute palette { text }?,
+                    attribute provide-dark-mode { "yes" | "no" }?,
+                    attribute primary-color { text }?,
+                    attribute secondary-color { text }?,
+                    attribute primary-color-dark { text }?,
+                    attribute color-main { text }?,
+                    attribute color-do { text }?,
+                    attribute color-fact { text }?,
+                    attribute color-meta { text }?,
+                    attribute entry-point { text }?,
+                    attribute colors { text }?
                 }
 
+            # A list of exercise types, separated by spaces or by commas
             Exercises =
                 element exercises {
-                    attribute tabbed-tasks { "divisional" | "inline" | "reading" | "project" }
+                    attribute tabbed-tasks {
+                        xsd:token { pattern = "(divisional|inline|reading|project)([ ,]+(divisional|inline|reading|project))*" }
+                    }
                 }
 
+            # Optional content is the text of the button
             Feedback =
                 element feedback {
-                    attribute href { text }
+                    attribute href { text },
+                    text
                 }
 
             Images =
@@ -603,24 +654,31 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 }
             Platform =
                 element platform {
-                    attribute host { "web" | "runestone" },
-                    attribute portable { "yes" | "no" }
+                    attribute host { "web" | "runestone" }?,
+                    attribute portable { "yes" | "no" }?
                 }
+
+            ResourcesHTML =
+                element resources {
+                    attribute host { "local" | "cdn" }?
+                }
+
+            # "default" is a synonym for "textbook"
             Search =
                 element search {
-                    attribute variant { "textbook" | "reference" | "none" }?,
+                    attribute variant { "textbook" | "reference" | "default" | "none" }?,
                     attribute google-cx { text }?
                 }
 
             Tableofcontents =
-                element table-of-contents {
+                element tableofcontents {
                     attribute focused { "yes" | "no" }?,
                     attribute preexpanded-levels { "0" | "1" | "2" | "3" | "4" | "5" | "6"}?
                 }
 
             Video =
                 element video {
-                    attribute privacy { "yes" | "no" }
+                    attribute privacy { "yes" | "no" }?
                 }
 
             WebworkDynamism =
@@ -727,7 +785,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 element epub {
                     element cover {
                         attribute front { text }
-                    }
+                    }?
                 }
             </code>
         </fragment>
@@ -793,10 +851,28 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </section>
 
     <section>
+        <title><acro>STACK</acro> Options</title>
+
+        <p>
+            A <acro>STACK</acro> question in <init>HTML</init> is evaluated by an external server, which this option locates.
+        </p>
+
+        <fragment xml:id="stack">
+            <title><acro>STACK</acro> Options</title>
+            <code>
+            Stack =
+                element stack {
+                    attribute server { text }?
+                }
+            </code>
+        </fragment>
+    </section>
+
+    <section>
         <title><webwork/> Options</title>
 
         <p>
-            These options are for when an author wants to pull out <webwork/> problems for use on a <webwork /> server.
+            These options are for when an author wants to pull out <webwork/> problems for use on a <webwork /> server.  The static representations of problems come from that server, or from a local copy of the <c>pg</c> library.
         </p>
 
         <fragment xml:id="webwork">
@@ -804,7 +880,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <code>
             Webwork =
                 element webwork {
-                    attribute server { text },
+                    attribute static-processing { "webwork2" | "local" }?,
+                    attribute pg-location { text }?,
+                    attribute server { text }?,
                     attribute course { text }?,
                     attribute user { text }?,
                     attribute password { text }?,
@@ -870,6 +948,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <fragref ref="jupyter" />
             <fragref ref="braille" />
             <fragref ref="text" />
+            <fragref ref="stack" />
             <fragref ref="webwork" />
             <fragref ref="dynamics" />
             <code>
