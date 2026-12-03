@@ -796,7 +796,7 @@
           <ref name="Platform"/>
         </optional>
         <optional>
-          <ref name="Resources"/>
+          <ref name="ResourcesHTML"/>
         </optional>
         <optional>
           <ref name="Search"/>
@@ -1249,6 +1249,31 @@
           <value>no</value>
         </choice>
       </attribute>
+    </element>
+  </define>
+  <!--
+    The theme's CSS may be hosted apart from the Javascript, so a
+    theme can be built locally while the rest comes from the CDN.
+    Absent, "@css-host" takes the value of "@host".
+  -->
+  <define name="ResourcesHTML">
+    <element name="resources">
+      <optional>
+        <attribute name="host">
+          <choice>
+            <value>local</value>
+            <value>cdn</value>
+          </choice>
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="css-host">
+          <choice>
+            <value>local</value>
+            <value>cdn</value>
+          </choice>
+        </attribute>
+      </optional>
     </element>
   </define>
   <define name="Search">

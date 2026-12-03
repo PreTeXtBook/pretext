@@ -901,6 +901,7 @@
             <title>HTML Resources</title>
             <idx><h>resource hosting</h><h>HTML</h></idx>
             <idx><h>host</h><h>HTML resources</h></idx>
+            <idx><h>css-host</h><h>HTML resources</h></idx>
 
             <p>The
             <cd>
@@ -912,7 +913,13 @@
                 <li><c>cdn</c>: all css and js files are hosted remotely on a content delivery network.</li>
             </ul></p>
 
-            <p>Note that since the css is delivered remotely, only the basic themes are available (you cannot customize the colors as described in <xref ref="online-style-options"/>).</p>
+            <p>The theme's css can be hosted separately from the javascript, with the attribute <attr>css-host</attr> on the same element, which takes the same values, <c>local</c> and <c>cdn</c>.  When <attr>css-host</attr> is absent it takes the value of <attr>host</attr>.  The combination
+            <cd>
+                <cline>&lt;resources host="cdn" css-host="local"/&gt;</cline>
+            </cd>
+            builds the theme into the output directory, so it can be customized, while all the javascript comes from the content delivery network.</p>
+
+            <p>Note that when the css is delivered remotely, only the basic themes are available (you cannot customize the colors as described in <xref ref="online-style-options"/>).  Portable <init>HTML</init> (<xref ref="online-portable-options"/> and <xref ref="one-page-html"/>) always delivers the css remotely, whatever the value of <attr>css-host</attr>.</p>
         </subsection>
 
         <subsection xml:id="online-style-options">
@@ -923,6 +930,8 @@
             <p>The<cd>
                 <cline>/publication/html/css</cline>
                 </cd>element can have a <attr>theme</attr> to specify the theme used to style the pages. See <xref ref="online-style"/> for examples of what different themes look like. Depending on the theme chosen, there may be other attributes that can be set. See <xref ref="online-style-options-list"/> below for details.</p>
+
+            <p>A theme can only be customized with these options when its css is built along with your output, which is the default.  If your resources come from a content delivery network, you can still build the theme locally, see <xref ref="online-resource-host-options"/>.</p>
 
             <p>The <q>legacy</q> stylesheets are still available. Any publication file that references <c>html/css/@style</c> will use the corresponding legacy style sheet (default, crc, wide, oscar-levin) as well as the colors selected for it. However, the full range of configuration is no longer available. If your publisher file mixes legacy style parts in an unexpected way (<c>toc="crc"</c> but <c>sidebar="wide"</c>) you will get one or the other complete style.</p>
 

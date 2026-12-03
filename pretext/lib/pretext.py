@@ -4267,9 +4267,12 @@ def html(xml, pub_file, stringparams, xmlid_root, file_format, extra_xsl, out_fi
     # used for portable HTML as well as resources/@host="cdn", either of which
     # set b-cdn-resources to "true" in the publisher file.  Some generated
     # assets are inlined for the portable HTML (but not for CDN resources),
-    # which is indicated by portable-html="yes"
+    # which is indicated by portable-html="yes".  The theme's CSS has its own
+    # switch, resources/@css-host, so a theme can be built locally even when
+    # the rest of the static files come from the CDN.
     pub_vars = common.get_publisher_variable_report(xml, pub_file, stringparams)
     include_static_files = common.get_publisher_variable(pub_vars, 'b-cdn-resources') != "true"
+    include_theme = common.get_publisher_variable(pub_vars, 'b-cdn-css') != "true"
     include_generated_svgs = common.get_publisher_variable(pub_vars, 'portable-html') != "yes"
     time_logger.log("pubvars loaded")
 
@@ -4303,11 +4306,13 @@ def html(xml, pub_file, stringparams, xmlid_root, file_format, extra_xsl, out_fi
     time_logger.log("managed directories copied")
 
     if include_static_files:
-        # Copy js and css, but only if not building portable html
+        # Copy js, but only if not using the CDN
         # place JS in scratch directory
         copy_html_js(tmp_dir)
+        time_logger.log("js copied")
+    if include_theme:
         build_or_copy_theme(xml, pub_vars, tmp_dir)
-        time_logger.log("css/js copied")
+        time_logger.log("css copied")
 
     # Write output into temporary directory
     log.info("converting {} to HTML in {}".format(xml, tmp_dir))

@@ -251,7 +251,7 @@
                         Knowls? &
                         NavigationHTML? &
                         Platform? &
-                        Resources? &
+                        ResourcesHTML? &
                         Search? &
                         Tableofcontents? &
                         Video? &
@@ -404,6 +404,16 @@
                     attribute host { "web" | "runestone" },
                     attribute portable { "yes" | "no" }
                 }
+
+            # The theme's CSS may be hosted apart from the Javascript, so a
+            # theme can be built locally while the rest comes from the CDN.
+            # Absent, "@css-host" takes the value of "@host".
+            ResourcesHTML =
+                element resources {
+                    attribute host { "local" | "cdn" }?,
+                    attribute css-host { "local" | "cdn" }?
+                }
+
             Search =
                 element search {
                     attribute variant { "textbook" | "reference" | "none" }?,
