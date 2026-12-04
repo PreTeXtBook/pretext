@@ -143,7 +143,15 @@
                 <cd>
                     <cline>/publication/common/mermaid/@theme</cline>
                 </cd>
-                with a value of the theme name. The default theme is <c>default</c>.
+                with a value of the theme name: <c>default</c>, <c>dark</c>, <c>forest</c>, or <c>light</c>. The default theme is <c>default</c>.
+            </p>
+
+            <p>
+                Mermaid arranges a diagram with a layout engine.  Set
+                <cd>
+                    <cline>/publication/common/mermaid/@layout-engine</cline>
+                </cd>
+                to <c>dagre</c> (the default) or <c>elk</c>, which often does better with a complex diagram.  A diagram can override either setting in its own configuration.
                 See <xref ref="topic-mermaid"/> for more information on Mermaid diagrams.
             </p>
         </subsection>
@@ -405,6 +413,24 @@
             <p>The document-wide point size can be specified with the<cd>
                 <cline>/publication/latex/@font-size</cline>
             </cd>attribute can have the value <c>8</c>, <c>9</c>, <c>10</c>, <c>11</c>, <c>12</c>, <c>14</c>, <c>17</c>, <c>20</c>, which are interpreted in points (<q>pt</q>) as the unit of measure.  The default value is <c>10</c>.  See <xref ref="font-size"/> for details.</p>
+        </subsection>
+
+        <subsection xml:id="latex-font-options" label="latex-font-options">
+            <title><latex/> Fonts</title>
+            <idx><h>font options</h><h>LaTeX, PDF</h></idx>
+            <idx><h>LaTeX</h><h>font options</h></idx>
+
+            <p>The<cd>
+                <cline>/publication/latex/fonts</cline>
+            </cd>element can have two children, each naming an OpenType font to replace the default Latin Modern fonts:<ul>
+                <li><tag>main</tag>: the font for text.</li>
+                <li><tag>math</tag>: the font for mathematics, which must be a Unicode mathematics font.</li>
+            </ul>Each element requires a <attr>regular</attr> attribute, the name of the font as your operating system knows it, and can have an <attr>options</attr> attribute, a comma-separated list of options for the <c>fontspec</c> package (for <tag>main</tag>) or the <c>unicode-math</c> package (for <tag>math</tag>).  For example:<cd>
+                <cline>&lt;fonts&gt;</cline>
+                <cline>    &lt;main regular="TeX Gyre Pagella" options="Numbers={SlashedZero}"/&gt;</cline>
+                <cline>    &lt;math regular="TeX Gyre Pagella Math" options="math-style=french"/&gt;</cline>
+                <cline>&lt;/fonts&gt;</cline>
+            </cd>These fonts are employed only when the <latex/> is processed with the <c>xelatex</c> engine (the default) or the <c>lualatex</c> engine, and not with <c>pdflatex</c>.  See <xref ref="latex-fonts"/> for locating and installing fonts.</p>
         </subsection>
 
         <subsection xml:id="latex-page-options">
@@ -1395,6 +1421,16 @@
                 <li><attr>private-solutions</attr>: A filename for a structured file of <tag>hint</tag>, <tag>answer</tag>, <tag>solution</tag> that will see limited distribution (for example, instructors only).  See <xref ref="private-solutions-file"/> for details about the use of a private solutions file.</li>
             </ul></p>
         </subsection>
+    </section>
+
+    <section xml:id="publication-file-stack" label="publication-file-stack">
+        <title><acro>STACK</acro> Options</title>
+        <idx>STACK publisher options</idx>
+        <idx><h>publisher options</h><h>STACK</h></idx>
+
+        <p>A <acro>STACK</acro> exercise in <init>HTML</init> output is evaluated by an external server.  The<cd>
+            <cline>/publication/stack/@server</cline>
+        </cd>attribute is the <init>URL</init> of that server.  The default is <c>https://stack-api.maths.ed.ac.uk</c>.  See <xref ref="topic-stack"/> for more about <acro>STACK</acro> exercises.</p>
     </section>
 
     <section xml:id="publication-file-webwork">

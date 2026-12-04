@@ -43,6 +43,9 @@
           <ref name="Text"/>
         </optional>
         <optional>
+          <ref name="Stack"/>
+        </optional>
+        <optional>
           <ref name="Webwork"/>
         </optional>
         <optional>
@@ -53,6 +56,14 @@
   </define>
   <define name="Common">
     <element name="common">
+      <optional>
+        <attribute name="emdash-space">
+          <choice>
+            <value>none</value>
+            <value>thin</value>
+          </choice>
+        </attribute>
+      </optional>
       <interleave>
         <optional>
           <element name="chunking">
@@ -133,15 +144,34 @@
         </optional>
         <optional>
           <element name="watermark">
-            <attribute name="scale">
-              <data type="decimal"/>
-            </attribute>
+            <optional>
+              <attribute name="scale">
+                <data type="decimal"/>
+              </attribute>
+            </optional>
             <text/>
           </element>
         </optional>
         <optional>
           <element name="mermaid">
-            <attribute name="theme"/>
+            <optional>
+              <attribute name="theme">
+                <choice>
+                  <value>default</value>
+                  <value>dark</value>
+                  <value>forest</value>
+                  <value>light</value>
+                </choice>
+              </attribute>
+            </optional>
+            <optional>
+              <attribute name="layout-engine">
+                <choice>
+                  <value>dagre</value>
+                  <value>elk</value>
+                </choice>
+              </attribute>
+            </optional>
           </element>
         </optional>
         <optional>
@@ -281,9 +311,6 @@
       </optional>
       <optional>
         <attribute name="private-solutions"/>
-      </optional>
-      <optional>
-        <attribute name="webwork-solutions"/>
       </optional>
       <interleave>
         <optional>
@@ -572,7 +599,7 @@
         </attribute>
       </optional>
       <optional>
-        <attribute name="page-ref">
+        <attribute name="pageref">
           <choice>
             <value>yes</value>
             <value>no</value>
@@ -616,6 +643,12 @@
         <optional>
           <ref name="Asymptote"/>
         </optional>
+        <optional>
+          <ref name="Fonts"/>
+        </optional>
+        <zeroOrMore>
+          <ref name="Insertions"/>
+        </zeroOrMore>
       </interleave>
     </element>
   </define>
@@ -702,6 +735,33 @@
       </optional>
     </element>
   </define>
+  <define name="Fonts">
+    <element name="fonts">
+      <interleave>
+        <optional>
+          <element name="main">
+            <attribute name="regular"/>
+            <optional>
+              <attribute name="options"/>
+            </optional>
+          </element>
+        </optional>
+        <optional>
+          <element name="math">
+            <attribute name="regular"/>
+            <optional>
+              <attribute name="options"/>
+            </optional>
+          </element>
+        </optional>
+      </interleave>
+    </element>
+  </define>
+  <define name="Insertions">
+    <element name="insertions">
+      <attribute name="pagebreaks"/>
+    </element>
+  </define>
   <define name="Pdf">
     <element name="pdf">
       <optional>
@@ -719,6 +779,14 @@
       <optional>
         <attribute name="design-width">
           <data type="integer"/>
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="embed-button">
+          <choice>
+            <value>yes</value>
+            <value>no</value>
+          </choice>
         </attribute>
       </optional>
       <optional>
@@ -755,6 +823,9 @@
         </optional>
         <optional>
           <ref name="Asymptote"/>
+        </optional>
+        <optional>
+          <ref name="Banner"/>
         </optional>
         <optional>
           <ref name="Baseurl"/>
@@ -796,7 +867,7 @@
           <ref name="Platform"/>
         </optional>
         <optional>
-          <ref name="Resources"/>
+          <ref name="ResourcesHTML"/>
         </optional>
         <optional>
           <ref name="Search"/>
@@ -838,6 +909,26 @@
       </optional>
     </element>
   </define>
+  <define name="Banner">
+    <element name="banner">
+      <optional>
+        <attribute name="byline">
+          <choice>
+            <value>yes</value>
+            <value>no</value>
+          </choice>
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="subtitle">
+          <choice>
+            <value>yes</value>
+            <value>no</value>
+          </choice>
+        </attribute>
+      </optional>
+    </element>
+  </define>
   <define name="Baseurl">
     <element name="baseurl">
       <attribute name="href"/>
@@ -860,7 +951,7 @@
             <value>geogebra-graphing</value>
             <value>geogebra-geometry</value>
             <value>geogebra-3d</value>
-            <value>none </value>
+            <value>none</value>
           </choice>
         </attribute>
       </optional>
@@ -886,55 +977,98 @@
   </define>
   <define name="Crossreferences">
     <element name="cross-references">
-      <attribute name="knowled">
-        <choice>
-          <value>maximum</value>
-          <value>never</value>
-          <value>cross-page</value>
-        </choice>
-      </attribute>
+      <optional>
+        <attribute name="knowled">
+          <choice>
+            <value>maximum</value>
+            <value>never</value>
+            <value>cross-page</value>
+          </choice>
+        </attribute>
+      </optional>
     </element>
   </define>
+  <!--
+    Which of the color attributes apply depends on the theme.  A
+    "-legacy" theme takes its colors from "colors", while the
+    "custom" theme builds from the SCSS file named by "entry-point".
+  -->
   <define name="Css">
     <element name="css">
       <optional>
+        <attribute name="theme">
+          <choice>
+            <value>default-modern</value>
+            <value>boulder</value>
+            <value>denver</value>
+            <value>greeley</value>
+            <value>salem</value>
+            <value>tacoma</value>
+            <value>custom</value>
+            <value>default-legacy</value>
+            <value>crc-legacy</value>
+            <value>min-legacy</value>
+            <value>oscarlevin-legacy</value>
+            <value>soundwriting-legacy</value>
+            <value>wide-legacy</value>
+          </choice>
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="palette"/>
+      </optional>
+      <optional>
+        <attribute name="provide-dark-mode">
+          <choice>
+            <value>yes</value>
+            <value>no</value>
+          </choice>
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="primary-color"/>
+      </optional>
+      <optional>
+        <attribute name="secondary-color"/>
+      </optional>
+      <optional>
+        <attribute name="primary-color-dark"/>
+      </optional>
+      <optional>
+        <attribute name="color-main"/>
+      </optional>
+      <optional>
+        <attribute name="color-do"/>
+      </optional>
+      <optional>
+        <attribute name="color-fact"/>
+      </optional>
+      <optional>
+        <attribute name="color-meta"/>
+      </optional>
+      <optional>
+        <attribute name="entry-point"/>
+      </optional>
+      <optional>
         <attribute name="colors"/>
-      </optional>
-      <optional>
-        <attribute name="style"/>
-      </optional>
-      <optional>
-        <attribute name="knowls"/>
-      </optional>
-      <optional>
-        <attribute name="toc"/>
-      </optional>
-      <optional>
-        <attribute name="banner"/>
-      </optional>
-      <optional>
-        <attribute name="navbar"/>
-      </optional>
-      <optional>
-        <attribute name="shell"/>
       </optional>
     </element>
   </define>
+  <!-- A list of exercise types, separated by spaces or by commas -->
   <define name="Exercises">
     <element name="exercises">
       <attribute name="tabbed-tasks">
-        <choice>
-          <value>divisional</value>
-          <value>inline</value>
-          <value>reading</value>
-          <value>project</value>
-        </choice>
+        <data type="token">
+          <param name="pattern">(divisional|inline|reading|project)([ ,]+(divisional|inline|reading|project))*</param>
+        </data>
       </attribute>
     </element>
   </define>
+  <!-- Optional content is the text of the button -->
   <define name="Feedback">
     <element name="feedback">
       <attribute name="href"/>
+      <text/>
     </element>
   </define>
   <define name="Images">
@@ -1237,20 +1371,37 @@
   </define>
   <define name="Platform">
     <element name="platform">
-      <attribute name="host">
-        <choice>
-          <value>web</value>
-          <value>runestone</value>
-        </choice>
-      </attribute>
-      <attribute name="portable">
-        <choice>
-          <value>yes</value>
-          <value>no</value>
-        </choice>
-      </attribute>
+      <optional>
+        <attribute name="host">
+          <choice>
+            <value>web</value>
+            <value>runestone</value>
+          </choice>
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="portable">
+          <choice>
+            <value>yes</value>
+            <value>no</value>
+          </choice>
+        </attribute>
+      </optional>
     </element>
   </define>
+  <define name="ResourcesHTML">
+    <element name="resources">
+      <optional>
+        <attribute name="host">
+          <choice>
+            <value>local</value>
+            <value>cdn</value>
+          </choice>
+        </attribute>
+      </optional>
+    </element>
+  </define>
+  <!-- "default" is a synonym for "textbook" -->
   <define name="Search">
     <element name="search">
       <optional>
@@ -1258,6 +1409,7 @@
           <choice>
             <value>textbook</value>
             <value>reference</value>
+            <value>default</value>
             <value>none</value>
           </choice>
         </attribute>
@@ -1268,7 +1420,7 @@
     </element>
   </define>
   <define name="Tableofcontents">
-    <element name="table-of-contents">
+    <element name="tableofcontents">
       <optional>
         <attribute name="focused">
           <choice>
@@ -1294,12 +1446,14 @@
   </define>
   <define name="Video">
     <element name="video">
-      <attribute name="privacy">
-        <choice>
-          <value>yes</value>
-          <value>no</value>
-        </choice>
-      </attribute>
+      <optional>
+        <attribute name="privacy">
+          <choice>
+            <value>yes</value>
+            <value>no</value>
+          </choice>
+        </attribute>
+      </optional>
     </element>
   </define>
   <define name="WebworkDynamism">
@@ -1510,9 +1664,11 @@
   </define>
   <define name="Epub">
     <element name="epub">
-      <element name="cover">
-        <attribute name="front"/>
-      </element>
+      <optional>
+        <element name="cover">
+          <attribute name="front"/>
+        </element>
+      </optional>
     </element>
   </define>
   <define name="Jupyter">
@@ -1553,9 +1709,29 @@
       </optional>
     </element>
   </define>
+  <define name="Stack">
+    <element name="stack">
+      <optional>
+        <attribute name="server"/>
+      </optional>
+    </element>
+  </define>
   <define name="Webwork">
     <element name="webwork">
-      <attribute name="server"/>
+      <optional>
+        <attribute name="static-processing">
+          <choice>
+            <value>webwork2</value>
+            <value>local</value>
+          </choice>
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="pg-location"/>
+      </optional>
+      <optional>
+        <attribute name="server"/>
+      </optional>
       <optional>
         <attribute name="course"/>
       </optional>

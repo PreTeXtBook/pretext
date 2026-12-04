@@ -17,12 +17,15 @@
                     Jupyter? &
                     Braille? &
                     Text? &
+                    Stack? &
                     Webwork? &
                     Dynamics?
                 }
 
             Common =
                 element common {
+                    attribute emdash-space { "none" | "thin" }?,
+                    (
                     element chunking {
                         attribute level { "0" | "1" | "2" | "3" | "4" | "5" | "6" }
                     }? &
@@ -49,11 +52,12 @@
                         attribute mathstyle { "underline" | "box" | "shade" }?
                     }? &
                     element watermark {
-                        attribute scale { xsd:decimal },
+                        attribute scale { xsd:decimal }?,
                         text
                     }? &
                     element mermaid {
-                        attribute theme { text }
+                        attribute theme { "default" | "dark" | "forest" | "light" }?,
+                        attribute layout-engine { "dagre" | "elk" }?
                     }? &
                     element qrcode {
                         attribute image { text }
@@ -72,6 +76,7 @@
                         attribute left {text}?,
                         HeaderFooterElements?
                     }?
+                    )
                 }
 
             ExerciseAttributes =
@@ -106,7 +111,6 @@
                 element source {
                     attribute customizations { text }?,
                     attribute private-solutions { text }?,
-                    attribute webwork-solutions { text }?,
                     (Directories? & Version?)
                 }
 
@@ -192,11 +196,11 @@
                     attribute sides { "one" | "two" }?,
                     attribute open-odd { "add-blanks" | "skip-pages" | "no" }?,
                     attribute font-size { "8" | "9" | "10" | "11" | "12" | "14" | "17" | "20" }?,
-                    attribute page-ref { "yes" | "no" }?,
+                    attribute pageref { "yes" | "no" }?,
                     attribute draft { "yes" | "no" }?,
                     attribute snapshot { "yes" | "no" }?,
                     attribute link-highlight { "none" | "underline" }?,
-                    ( Page? & Worksheet? & Cover? & Asymptote?)
+                    ( Page? & Worksheet? & Cover? & Asymptote? & Fonts? & Insertions* )
                 }
 
             Page =
@@ -223,6 +227,23 @@
                     attribute links { "yes" | "no" }?
                 }
 
+            Fonts =
+                element fonts {
+                    element main {
+                        attribute regular { text },
+                        attribute options { text }?
+                    }? &
+                    element math {
+                        attribute regular { text },
+                        attribute options { text }?
+                    }?
+                }
+
+            Insertions =
+                element insertions {
+                    attribute pagebreaks { text }
+                }
+
             Pdf =
                 element pdf {
                     attribute font { "latin-modern" | "alegreya" }?
@@ -231,6 +252,7 @@
             Html =
                 element html {
                     attribute design-width { xsd:integer }?,
+                    attribute embed-button { "yes" | "no" }?,
                     attribute favicon { "none" | "simple" | "svg" }?,
                     attribute read-aloud { "yes" | "no" }?,
                     attribute short-answer-responses { "graded" | "always" }?,
@@ -238,6 +260,7 @@
                         Analytics? &
                         Annotation? &
                         Asymptote? &
+                        Banner? &
                         Baseurl? &
                         Brandlogo? &
                         Calculator? &
@@ -251,7 +274,7 @@
                         Knowls? &
                         NavigationHTML? &
                         Platform? &
-                        Resources? &
+                        ResourcesHTML? &
                         Search? &
                         Tableofcontents? &
                         Video? &
@@ -271,6 +294,12 @@
                     attribute platform { "hypothesis" | "none" }?
                 }
 
+            Banner =
+                element banner {
+                    attribute byline { "yes" | "no" }?,
+                    attribute subtitle { "yes" | "no" }?
+                }
+
             Baseurl =
                 element baseurl {
                     attribute href { text }
@@ -284,34 +313,52 @@
 
             Calculator =
                 element calculator {
-                    attribute model { "geogebra-classic" | "geogebra-graphing" | "geogebra-geometry" | "geogebra-3d" | "none "}?,
+                    attribute model { "geogebra-classic" | "geogebra-graphing" | "geogebra-geometry" | "geogebra-3d" | "none" }?,
                     attribute activecode { "python" | "javascript" | "html" | "sql" | "c" | "cpp" | "gdscript" | "java" | "kotlin" | "python3" | "octave" | "none"}?
                 }
 
             Crossreferences =
                 element cross-references {
-                    attribute knowled { "maximum" | "never" | "cross-page" }
+                    attribute knowled { "maximum" | "never" | "cross-page" }?
                 }
 
+            # Which of the color attributes apply depends on the theme.  A
+            # "-legacy" theme takes its colors from "colors", while the
+            # "custom" theme builds from the SCSS file named by "entry-point".
             Css =
                 element css {
-                    attribute colors { text }?,
-                    attribute style { text }?,
-                    attribute knowls { text }?,
-                    attribute toc { text }?,
-                    attribute banner { text }?,
-                    attribute navbar { text }?,
-                    attribute shell { text }?
+                    attribute theme {
+                        "default-modern" | "boulder" | "denver" | "greeley" |
+                        "salem" | "tacoma" | "custom" |
+                        "default-legacy" | "crc-legacy" | "min-legacy" |
+                        "oscarlevin-legacy" | "soundwriting-legacy" | "wide-legacy"
+                    }?,
+                    attribute palette { text }?,
+                    attribute provide-dark-mode { "yes" | "no" }?,
+                    attribute primary-color { text }?,
+                    attribute secondary-color { text }?,
+                    attribute primary-color-dark { text }?,
+                    attribute color-main { text }?,
+                    attribute color-do { text }?,
+                    attribute color-fact { text }?,
+                    attribute color-meta { text }?,
+                    attribute entry-point { text }?,
+                    attribute colors { text }?
                 }
 
+            # A list of exercise types, separated by spaces or by commas
             Exercises =
                 element exercises {
-                    attribute tabbed-tasks { "divisional" | "inline" | "reading" | "project" }
+                    attribute tabbed-tasks {
+                        xsd:token { pattern = "(divisional|inline|reading|project)([ ,]+(divisional|inline|reading|project))*" }
+                    }
                 }
 
+            # Optional content is the text of the button
             Feedback =
                 element feedback {
-                    attribute href { text }
+                    attribute href { text },
+                    text
                 }
 
             Images =
@@ -401,24 +448,31 @@
                 }
             Platform =
                 element platform {
-                    attribute host { "web" | "runestone" },
-                    attribute portable { "yes" | "no" }
+                    attribute host { "web" | "runestone" }?,
+                    attribute portable { "yes" | "no" }?
                 }
+
+            ResourcesHTML =
+                element resources {
+                    attribute host { "local" | "cdn" }?
+                }
+
+            # "default" is a synonym for "textbook"
             Search =
                 element search {
-                    attribute variant { "textbook" | "reference" | "none" }?,
+                    attribute variant { "textbook" | "reference" | "default" | "none" }?,
                     attribute google-cx { text }?
                 }
 
             Tableofcontents =
-                element table-of-contents {
+                element tableofcontents {
                     attribute focused { "yes" | "no" }?,
                     attribute preexpanded-levels { "0" | "1" | "2" | "3" | "4" | "5" | "6"}?
                 }
 
             Video =
                 element video {
-                    attribute privacy { "yes" | "no" }
+                    attribute privacy { "yes" | "no" }?
                 }
 
             WebworkDynamism =
@@ -485,7 +539,7 @@
                 element epub {
                     element cover {
                         attribute front { text }
-                    }
+                    }?
                 }
 
             Jupyter =
@@ -506,9 +560,16 @@
                     attribute characters { "unicode" | "ascii" }?
                 }
 
+            Stack =
+                element stack {
+                    attribute server { text }?
+                }
+
             Webwork =
                 element webwork {
-                    attribute server { text },
+                    attribute static-processing { "webwork2" | "local" }?,
+                    attribute pg-location { text }?,
+                    attribute server { text }?,
                     attribute course { text }?,
                     attribute user { text }?,
                     attribute password { text }?,

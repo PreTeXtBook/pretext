@@ -5452,6 +5452,8 @@
         <idx>STACK exercise</idx>
 
         <p><acro>STACK</acro> is an assessment system with online interactive exercioses.  This section will soon have instructions on how to embed these exercises.</p>
+
+        <p>An exercise in <init>HTML</init> output is evaluated by a <acro>STACK</acro> server, which a publisher may choose (<xref ref="publication-file-stack"/>).</p>
     </section>
 
     <section xml:id="topic-url">
