@@ -2150,7 +2150,7 @@ article.printout::after {
   margin-top: 0;
   font-size: 1.3em;
 }
-.onepage h4.heading {
+.onepage > .paragraphs-heading {
   font-size: 1.2em;
   margin-top: 1em;
 }
