@@ -263,8 +263,11 @@ article.printout {
   font-size: 1.3em;
 }
 
-// Headings made out of paragraphs titles
-.onepage h4.heading {
+// Titles of paragraphs, which flattenParagraphsSections() leaves directly in
+// the page.  Keyed on a class rather than the heading level: the level follows
+// the printout's depth in the document, and an h4 is just as often the heading
+// of an exercise or a task.
+.onepage > .paragraphs-heading {
   font-size: 1.2em;
   margin-top: 1em;
 }
