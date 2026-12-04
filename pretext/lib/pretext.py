@@ -4641,9 +4641,8 @@ def get_latex_style(xml, pub_file, stringparams):
     """
     Returns the name of a latex_style to be used for processing to latex.
       - Checks the value of the publisher variable 'journal-name'.
-      - If it finds a journal name, tries to resolve that using the list of
-        journals, returning the corresponding latex-style entry for that journal.
-        Also adds the texstyle file name to the string params
+      - If it finds a journal name, returns the latex-style the publisher
+        variables give for that journal, from the list of journals.
       - If there is no journal-name publisher variable, or the variable is not in the
         list of journals, checks for the publisher variable 'latex-style' and returns this.
     """
@@ -4651,10 +4650,8 @@ def get_latex_style(xml, pub_file, stringparams):
     journal_name = common.get_publisher_variable(pub_vars, "journal-name")
     pub_latex_style = common.get_publisher_variable(pub_vars, "latex-style")
     if len(journal_name) > 0:
-        journal_info = get_journal_info(journal_name)
-        log.debug(f"Journal Info: {journal_info}")
-        stringparams["journal.texstyle.file"] = journal_info.get("texstyle-file", "")
-        latex_style = journal_info.get("latex-style", "")
+        latex_style = common.get_publisher_variable(pub_vars, "journal-latex-style")
+        log.debug("Journal {} has latex-style '{}' and texstyle file '{}'".format(journal_name, latex_style, common.get_publisher_variable(pub_vars, "journal-texstyle-file")))
         if len(latex_style) == 0:
             msg = "The journal name {} in your publication file is invalid or does not correspond to a valid latex-style.  Using the default LaTeX style instead."
             log.warning(msg.format(journal_name))
@@ -4678,7 +4675,8 @@ def latex_package(xml, pub_file, stringparams, dest_dir):
         tmp_dir = common.get_temporary_directory()
         # place_latex_package_files checks if tmp_dir already has the files, which it won't, so new files will always be downloaded.
         dest_dir = os.path.join(dest_dir, journal_name)
-        place_latex_package_files(dest_dir, journal_name, tmp_dir)
+        texstyle_file = common.get_publisher_variable(pub_vars, "journal-texstyle-file")
+        place_latex_package_files(dest_dir, texstyle_file, tmp_dir)
         log.info("latex package files downloaded to " + dest_dir)
     else:
         log.warning("No journal name found in publication file, so no latex package files downloaded.")
@@ -4860,9 +4858,9 @@ def pdf(xml, pub_file, stringparams, extra_xsl, out_file, dest_dir, method, outp
 
     # If we are building for a journal, we might need extra files
     pub_vars = common.get_publisher_variable_report(xml, pub_file, stringparams)
-    journal_name = common.get_publisher_variable(pub_vars, "journal-name")
-    if journal_name:
-        place_latex_package_files(tmp_dir, journal_name, os.path.join(generated_abs, "latex-packages"))
+    texstyle_file = common.get_publisher_variable(pub_vars, "journal-texstyle-file")
+    if texstyle_file:
+        place_latex_package_files(tmp_dir, texstyle_file, os.path.join(generated_abs, "latex-packages"))
 
     # If requested, copy the LaTeX source and asset folders to dest_dir.
     # Note that outputs == "all" needs to wait until after the build to copy build_dir.
@@ -6387,66 +6385,16 @@ def copy_html_js(work_dir):
 
 
 
-def get_journal_info(journal_name):
-    """
-    Returns a dictionary of data for a journal based on
-    a master list of journals in journals/journals.xml.
-
-    Arguments:
-    journal_name: The code name of the journal to look up, such as bull-amer-math-soc. This is the <code> element of the journals.xml file, and will usually agree with the name of the texstyle file.
-    """
-    journal_xml = os.path.join(common.get_ptx_path(), "journals", "journals.xml")
-    log.debug("Reading list of journals in {}".format(journal_xml))
-    journals_tree = ET.parse(journal_xml)
-    journals_tree.xinclude()
-
-    # Find the node with <code> value journal_name:
-    try:
-        journal = journals_tree.xpath(f"//journal[code='{journal_name.lower()}']")[0]
-    except Exception as e:
-        log.warning("The journal name {} specified in the publication file is not supported.".format(journal_name))
-        return {"latex-style": ""}
-
-    # name, code, and publisher are nodes containing text
-    keys = ["name", "code", "publisher"]
-    journal_info = {}
-    for key in keys:
-        element = journal.find(key)
-        journal_info[key] = element.text if element is not None else None
-    # get the attribute values of the optional 'method' element.  Possible attributes are @latex-style, @texstyle, and @dependent
-    if journal.find("method") is not None:
-        for attr in ["latex-style", "texstyle", "dependent"]:
-            if attr in journal.find("method").attrib:
-                journal_info[attr] = journal.find("method").attrib[attr]
-
-    # If any of these are not yet set (or are None), set them to the default values
-    journal_info["latex-style"] = journal_info.get("latex-style", "texstyle")
-    journal_info["texstyle"] = journal_info.get("texstyle", journal_info.get("code"))
-    journal_info["dependent"] = journal_info.get("dependent", "no")
-    log.debug("Using the journal code {} as the texstyle value.".format(journal_info.get("texstyle")))
-
-    # If the latex-style is "texstyle", then find a filename for the texstyle file (as a relative path inside journals/texstyles).  What this is depends on whether dependent is "yes"
-    if journal_info["latex-style"] == "texstyle":
-        # If dependent is "yes", then we need to set the texstyle-file to the filename of the texstyle file, which is the code value.
-        if journal_info["dependent"] == "yes":
-            journal_info["texstyle-file"] = "dependents/" + journal_info.get("texstyle") + ".xml"
-            log.debug("Using texstyle-file {}.".format(journal_info["texstyle-file"]))
-        # If dependent is "no", then we need to set the texstyle-file to the filename of the texstyle file, which is the code value.
-        else:
-            journal_info["texstyle-file"] =  journal_info.get("texstyle") + ".xml"
-            log.debug("Using texstyle-file {}.".format(journal_info["texstyle-file"]))
-
-    return journal_info
-
-def place_latex_package_files(dest_dir, journal_name, cache_dir):
+def place_latex_package_files(dest_dir, texstyle_file, cache_dir):
     """
     Check whether the latex requires additional files specified in a texstyle file.
     If so, either copy them from cache_dir or download them from the internet (and also store a copy in the cache_dir).
+
+    Arguments:
+    texstyle_file: the journal's texstyle file, as a path within journals/texstyles, from the publisher variable 'journal-texstyle-file'.  Empty when the journal has no texstyle file.
     """
-    # Get the texstyle file for the journal name
-    texstyle_file = get_journal_info(journal_name).get("texstyle-file")
     # Double check that there is a texstyle file
-    if texstyle_file is None:
+    if not texstyle_file:
         return
     # Otherwise, parse this file and check for any <file> elements.
     texstyle_tree = ET.parse(os.path.join(common.get_ptx_path(), "journals", "texstyles", texstyle_file))

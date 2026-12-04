@@ -274,6 +274,77 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:apply-templates select="$publisher-attribute-options/common/journal/pi:pub-attribute[@name='name']" mode="set-pubfile-variable"/>
 </xsl:variable>
 
+<!-- Journal codes are matched regardless of case -->
+<xsl:variable name="journal-code" select="translate($journal-name, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz')"/>
+
+<!-- The list of supported journals, journals/journals.xml, says how -->
+<!-- each journal is supported.  These variables are the one place   -->
+<!-- a journal's code is resolved, for every conversion, and the      -->
+<!-- Python routines read them in the report of publisher variables. -->
+<!-- No file is read unless the publication file names a journal.    -->
+
+<!-- The LaTeX style ("latex-style") for the journal: a "method" -->
+<!-- may name one, and "texstyle" is the default.  Empty when no -->
+<!-- journal is named, or the journal is not in the list.        -->
+<xsl:variable name="journal-latex-style">
+    <xsl:if test="not($journal-code = '')">
+        <xsl:variable name="journal" select="document('../journals/journals.xml')/ptx-journals/journal[code = $journal-code]"/>
+        <xsl:choose>
+            <xsl:when test="not($journal)"/>
+            <xsl:when test="$journal/method/@latex-style">
+                <xsl:value-of select="$journal/method/@latex-style"/>
+            </xsl:when>
+            <xsl:otherwise>
+                <xsl:text>texstyle</xsl:text>
+            </xsl:otherwise>
+        </xsl:choose>
+    </xsl:if>
+</xsl:variable>
+
+<!-- The journal's style (texstyle) file, as a path within          -->
+<!-- journals/texstyles, such as "ams.xml" or "dependents/x.xml".   -->
+<!-- A "method" may name the file, else it is named by the journal's -->
+<!-- code, and it is in "dependents" when the method says so.        -->
+<!-- Empty unless the journal's LaTeX style is "texstyle".           -->
+<xsl:variable name="journal-texstyle-file">
+    <xsl:if test="$journal-latex-style = 'texstyle'">
+        <xsl:variable name="journal" select="document('../journals/journals.xml')/ptx-journals/journal[code = $journal-code]"/>
+        <xsl:if test="$journal/method/@dependent = 'yes'">
+            <xsl:text>dependents/</xsl:text>
+        </xsl:if>
+        <xsl:choose>
+            <xsl:when test="$journal/method/@texstyle">
+                <xsl:value-of select="$journal/method/@texstyle"/>
+            </xsl:when>
+            <xsl:otherwise>
+                <xsl:value-of select="$journal/code"/>
+            </xsl:otherwise>
+        </xsl:choose>
+        <xsl:text>.xml</xsl:text>
+    </xsl:if>
+</xsl:variable>
+
+<!-- A journal may number divisions, blocks, or equations in its   -->
+<!-- own way, which its class or package enforces.  The journal's  -->
+<!-- texstyle file records its numbering in a "numbering" element, -->
+<!-- with children and attributes from the "numbering" element of  -->
+<!-- a publication file.  A style file that extends another        -->
+<!-- inherits the element of its base, unless it has its own.      -->
+<xsl:variable name="journal-numbering-rtf">
+    <xsl:if test="not($journal-texstyle-file = '')">
+        <xsl:variable name="texstyle" select="document(concat('../journals/texstyles/', $journal-texstyle-file))/texstyle"/>
+        <xsl:choose>
+            <xsl:when test="$texstyle/numbering">
+                <xsl:copy-of select="$texstyle/numbering"/>
+            </xsl:when>
+            <xsl:when test="$texstyle/metadata/extends">
+                <xsl:copy-of select="document(concat('../journals/texstyles/', $texstyle/metadata/extends, '.xml'))/texstyle/numbering"/>
+            </xsl:when>
+        </xsl:choose>
+    </xsl:if>
+</xsl:variable>
+<xsl:variable name="journal-numbering" select="exsl:node-set($journal-numbering-rtf)/numbering"/>
+
 <!-- This is the minimum information to locate a     -->
 <!-- Citation Style Language (CSL) style file        -->
 <!-- in the CSL repository.  It is not expected to   -->
@@ -286,11 +357,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 </xsl:variable>
 <!-- A journal named in the publication file supplies a default  -->
 <!-- style, as recorded in the list of supported journals, and a -->
-<!-- style named in the publication file still wins.  Journal    -->
-<!-- codes are matched regardless of case, as in the Python      -->
-<!-- get_journal_info() function.                                -->
+<!-- style named in the publication file still wins.             -->
 <xsl:template match="common/citation-stylesheet-language/pi:pub-attribute[@name='style']" mode="get-default-pub-variable">
-    <xsl:variable name="journal-code" select="translate($journal-name, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz')"/>
     <xsl:if test="not($journal-code = '')">
         <xsl:value-of select="document('../journals/journals.xml')/ptx-journals/journal[code = $journal-code]/citation-stylesheet-language/@style"/>
     </xsl:if>
@@ -1522,7 +1590,23 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!--   book:              c.s.ss.sss => 4          -->
 <!--   book/part:         p.c.s.ss.sss => 5        -->
 <!--   slideshow/section: s.n => 1                 -->
+<!-- The numbering in force, a "numbering" element: a journal's,  -->
+<!-- else the publication file's.  A journal's element is the     -->
+<!-- whole of the journal's numbering, for every conversion, so   -->
+<!-- that numbers and cross-references agree with the journal's   -->
+<!-- pages.  Nothing in the publication file's element is used,   -->
+<!-- nor any legacy analog of it, and what the journal's element  -->
+<!-- does not record takes its default.                           -->
+<xsl:variable name="numbering-source" select="$journal-numbering | $publication/numbering[not($journal-numbering)]"/>
+
 <xsl:variable name="numbering-maxlevel-entered">
+    <!-- Every conversion with numbers needs this variable, so an    -->
+    <!-- author whose numbering is replaced by a journal's hears so  -->
+    <!-- here, once, and only if their publication file sets some    -->
+    <!-- numbering.                                                  -->
+    <xsl:if test="$journal-numbering and $publication/numbering/*/@*">
+        <xsl:message>PTX:WARNING: the journal "<xsl:value-of select="$journal-name"/>" has its own numbering, which is used in place of the "numbering" element of the publication file</xsl:message>
+    </xsl:if>
     <!-- these are the maximum possible for a given document type, -->
     <!-- an error-check upper-limit, and usually the default       -->
     <xsl:variable name="max-feasible">
@@ -1553,8 +1637,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:variable name="candidate-maxlevel">
         <xsl:choose>
             <!-- go with publisher file, check for numerical value -->
-            <xsl:when test="$publication/numbering/divisions/@level">
-                <xsl:variable name="the-number" select="$publication/numbering/divisions/@level"/>
+            <xsl:when test="$numbering-source/divisions/@level">
+                <xsl:variable name="the-number" select="$numbering-source/divisions/@level"/>
                 <xsl:choose>
                     <!-- NaN does not equal *anything*, so tests if a number -->
                     <xsl:when test="not(number($the-number) = number($the-number)) or ($the-number &lt; 0)">
@@ -1562,12 +1646,12 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                         <xsl:value-of select="$default-level"/>
                         </xsl:when>
                     <xsl:otherwise>
-                        <xsl:value-of select="$publication/numbering/divisions/@level"/>
+                        <xsl:value-of select="$numbering-source/divisions/@level"/>
                     </xsl:otherwise>
                 </xsl:choose>
             </xsl:when>
-            <!-- respect deprecated analog -->
-            <xsl:when test="not($numbering.maximum.level = '')">
+            <!-- respect deprecated analog, unless a journal decides -->
+            <xsl:when test="not($numbering.maximum.level = '') and not($journal-numbering)">
                 <xsl:value-of select="$numbering.maximum.level" />
             </xsl:when>
             <!-- various defaults, usually the maximum possible -->
@@ -1625,13 +1709,14 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </xsl:choose>
 </xsl:variable>
 
-<!-- Resolve one family's numbering level: the publisher file's  -->
-<!-- entry, else a legacy analog (a string parameter, or in some -->
-<!-- cases a "docinfo" attribute), else the shared default.  An  -->
-<!-- authored value must be numeric, non-negative, and no more   -->
-<!-- than $numbering-maxlevel; the default conforms by           -->
-<!-- construction, so only an authored value can provoke a       -->
-<!-- message.                                                    -->
+<!-- Resolve one family's numbering level: the entry of the       -->
+<!-- numbering in force (a journal's, else the publisher file's), -->
+<!-- else a legacy analog (a string parameter, or in some cases   -->
+<!-- a "docinfo" attribute) when no journal decides, else the     -->
+<!-- shared default.  An authored value must be numeric,          -->
+<!-- non-negative, and no more than $numbering-maxlevel; the      -->
+<!-- default conforms by construction, so only an authored value  -->
+<!-- can provoke a message.                                       -->
 <xsl:template name="numbering-level">
     <xsl:param name="family"/>
     <xsl:param name="entered"/>
@@ -1651,8 +1736,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     </xsl:otherwise>
                 </xsl:choose>
             </xsl:when>
-            <!-- respect a legacy analog -->
-            <xsl:when test="$legacy != ''">
+            <!-- respect a legacy analog, unless a journal decides -->
+            <xsl:when test="$legacy != '' and not($journal-numbering)">
                 <xsl:value-of select="$legacy"/>
             </xsl:when>
             <!-- use the conforming default, no message possible -->
@@ -1676,7 +1761,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <xsl:variable name="numbering-blocks-entered">
     <xsl:call-template name="numbering-level">
         <xsl:with-param name="family" select="'blocks'"/>
-        <xsl:with-param name="entered" select="$publication/numbering/blocks/@level"/>
+        <xsl:with-param name="entered" select="$numbering-source/blocks/@level"/>
         <xsl:with-param name="legacy" select="$numbering.theorems.level"/>
     </xsl:call-template>
 </xsl:variable>
@@ -1685,7 +1770,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <xsl:variable name="numbering-projects-entered">
     <xsl:call-template name="numbering-level">
         <xsl:with-param name="family" select="'projects'"/>
-        <xsl:with-param name="entered" select="$publication/numbering/projects/@level"/>
+        <xsl:with-param name="entered" select="$numbering-source/projects/@level"/>
         <xsl:with-param name="legacy" select="$numbering.projects.level"/>
     </xsl:call-template>
 </xsl:variable>
@@ -1694,7 +1779,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <xsl:variable name="numbering-equations-entered">
     <xsl:call-template name="numbering-level">
         <xsl:with-param name="family" select="'equations'"/>
-        <xsl:with-param name="entered" select="$publication/numbering/equations/@level"/>
+        <xsl:with-param name="entered" select="$numbering-source/equations/@level"/>
         <xsl:with-param name="legacy" select="$numbering.equations.level"/>
     </xsl:call-template>
 </xsl:variable>
@@ -1703,7 +1788,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <xsl:variable name="numbering-footnotes-entered">
     <xsl:call-template name="numbering-level">
         <xsl:with-param name="family" select="'footnotes'"/>
-        <xsl:with-param name="entered" select="$publication/numbering/footnotes/@level"/>
+        <xsl:with-param name="entered" select="$numbering-source/footnotes/@level"/>
         <xsl:with-param name="legacy" select="$numbering.footnotes.level"/>
     </xsl:call-template>
 </xsl:variable>
@@ -1712,7 +1797,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <xsl:variable name="numbering-figures-entered">
     <xsl:call-template name="numbering-level">
         <xsl:with-param name="family" select="'figures'"/>
-        <xsl:with-param name="entered" select="$publication/numbering/figures/@level"/>
+        <xsl:with-param name="entered" select="$numbering-source/figures/@level"/>
     </xsl:call-template>
 </xsl:variable>
 <xsl:variable name="numbering-figures" select="number($numbering-figures-entered)"/>
@@ -1720,7 +1805,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <xsl:variable name="numbering-exercises-entered">
     <xsl:call-template name="numbering-level">
         <xsl:with-param name="family" select="'inline exercises'"/>
-        <xsl:with-param name="entered" select="$publication/numbering/exercises/@level"/>
+        <xsl:with-param name="entered" select="$numbering-source/exercises/@level"/>
     </xsl:call-template>
 </xsl:variable>
 <xsl:variable name="numbering-exercises" select="number($numbering-exercises-entered)"/>
@@ -1728,7 +1813,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <xsl:variable name="numbering-openproblems-entered">
     <xsl:call-template name="numbering-level">
         <xsl:with-param name="family" select="'open problems'"/>
-        <xsl:with-param name="entered" select="$publication/numbering/openproblems/@level"/>
+        <xsl:with-param name="entered" select="$numbering-source/openproblems/@level"/>
     </xsl:call-template>
 </xsl:variable>
 <xsl:variable name="numbering-openproblems" select="number($numbering-openproblems-entered)"/>
@@ -1738,15 +1823,15 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- figures and inline exercises, and the deprecated              -->
 <!-- debug.project.number parameter, are ignored; warnings live    -->
 <!-- with the other deprecations.                                  -->
-<xsl:variable name="b-number-figure-distinct"      select="$publication/numbering/figures/@distinct = 'yes'"/>
-<xsl:variable name="b-number-project-distinct"     select="$publication/numbering/projects/@distinct = 'yes'"/>
-<xsl:variable name="b-number-exercise-distinct"    select="$publication/numbering/exercises/@distinct = 'yes'"/>
-<xsl:variable name="b-number-openproblem-distinct" select="$publication/numbering/openproblems/@distinct = 'yes'"/>
+<xsl:variable name="b-number-figure-distinct"      select="$numbering-source/figures/@distinct = 'yes'"/>
+<xsl:variable name="b-number-project-distinct"     select="$numbering-source/projects/@distinct = 'yes'"/>
+<xsl:variable name="b-number-exercise-distinct"    select="$numbering-source/exercises/@distinct = 'yes'"/>
+<xsl:variable name="b-number-openproblem-distinct" select="$numbering-source/openproblems/@distinct = 'yes'"/>
 
 <xsl:variable name="chapter-start-entered">
     <xsl:choose>
-        <xsl:when test="$publication/numbering/divisions/@chapter-start">
-            <xsl:variable name="the-number" select="$publication/numbering/divisions/@chapter-start"/>
+        <xsl:when test="$numbering-source/divisions/@chapter-start">
+            <xsl:variable name="the-number" select="$numbering-source/divisions/@chapter-start"/>
             <xsl:choose>
                 <!-- NaN does not equal *anything*, so tests if a number -->
                 <xsl:when test="not(number($the-number) = number($the-number)) or ($the-number &lt; 0)">
@@ -1754,7 +1839,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     <xsl:value-of select="1"/>
                 </xsl:when>
                 <xsl:otherwise>
-                    <xsl:value-of select="$publication/numbering/divisions/@chapter-start"/>
+                    <xsl:value-of select="$numbering-source/divisions/@chapter-start"/>
                 </xsl:otherwise>
             </xsl:choose>
         </xsl:when>
@@ -1776,7 +1861,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <!-- but warn of ill-advised attempts  -->
         <xsl:when test="not($version-has-parts)">
             <xsl:choose>
-                <xsl:when test="$publication/numbering/divisions/@part-structure">
+                <xsl:when test="$numbering-source/divisions/@part-structure">
                     <xsl:message>PTX:FALLBACK: your document is not a book with parts, so the publisher file  numbering/divisions/@part-structure  entry is being ignored</xsl:message>
                 </xsl:when>
             </xsl:choose>
@@ -1785,16 +1870,16 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         </xsl:when>
         <!-- now we have parts to deal with -->
         <!-- first via publisher file       -->
-        <xsl:when test="$publication/numbering/divisions/@part-structure">
+        <xsl:when test="$numbering-source/divisions/@part-structure">
             <xsl:choose>
-                <xsl:when test="$publication/numbering/divisions/@part-structure = 'structural'">
+                <xsl:when test="$numbering-source/divisions/@part-structure = 'structural'">
                     <xsl:text>structural</xsl:text>
                 </xsl:when>
-                <xsl:when test="$publication/numbering/divisions/@part-structure = 'decorative'">
+                <xsl:when test="$numbering-source/divisions/@part-structure = 'decorative'">
                     <xsl:text>decorative</xsl:text>
                 </xsl:when>
                 <xsl:otherwise>
-                    <xsl:message>PTX:FALLBACK: the publisher file  numbering/divisions/@part-structure  entry should be "decorative" or "structural", not "<xsl:value-of select="$publication/numbering/divisions/@part-structure" />".  The default will be used instead.</xsl:message>
+                    <xsl:message>PTX:FALLBACK: the publisher file  numbering/divisions/@part-structure  entry should be "decorative" or "structural", not "<xsl:value-of select="$numbering-source/divisions/@part-structure" />".  The default will be used instead.</xsl:message>
                     <xsl:text>decorative</xsl:text>
                 </xsl:otherwise>
             </xsl:choose>
