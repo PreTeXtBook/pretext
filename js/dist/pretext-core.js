@@ -1602,6 +1602,10 @@
     const paragraphsSections = printout.querySelectorAll("section.paragraphs");
     paragraphsSections.forEach((section) => {
       const parent = section.parentNode;
+      const heading = section.querySelector(":scope > .heading");
+      if (heading) {
+        heading.classList.add("paragraphs-heading");
+      }
       while (section.firstChild) {
         parent.insertBefore(section.firstChild, section);
       }
