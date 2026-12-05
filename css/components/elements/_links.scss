@@ -56,4 +56,10 @@ a[href^="mailto:"] {
     background-color: var(--link-alt-active-background);
     font-weight: bold;
   }
+  // inline code in the text of a cross-reference, such as a
+  // filename, takes the color of the link, not of body text
+  a.internal code.code-inline,
+  a.xref code.code-inline {
+    color: inherit;
+  }
 }
