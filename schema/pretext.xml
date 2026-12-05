@@ -2948,14 +2948,16 @@
                 }
             BlockStatement |= Datafile
             # a "listing" may hold a "datafile" of text, but
-            # not an image, and not one that starts hidden
+            # not an image, and not one that starts hidden;
+            # @label is required, since a "datafile" without
+            # it is the deprecated form of a "dataurl"
             FigureListing |=
                 element listing {
                     MetaDataAltTitle,
                     Landscape?,
                     element datafile {
                         UniqueID?,
-                        LabelID?,
+                        LabelID,
                         Component?,
                         attribute filename {text},
                         attribute rows {xsd:integer}?,

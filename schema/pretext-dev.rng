@@ -1729,7 +1729,9 @@
   </define>
   <!--
     a "listing" may hold a "datafile" of text, but
-    not an image, and not one that starts hidden
+    not an image, and not one that starts hidden;
+    @label is required, since a "datafile" without
+    it is the deprecated form of a "dataurl"
   -->
   <define name="FigureListing" combine="choice">
     <element name="listing">
@@ -1741,9 +1743,7 @@
         <optional>
           <ref name="UniqueID"/>
         </optional>
-        <optional>
-          <ref name="LabelID"/>
-        </optional>
+        <ref name="LabelID"/>
         <optional>
           <ref name="Component"/>
         </optional>
