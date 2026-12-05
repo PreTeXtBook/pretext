@@ -99,7 +99,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <!-- favicon "svg" scheme expects -->
     <!--     favicon/favicon.svg      -->
     <!-- in external images directory -->
-    <html favicon="svg" embed-button="yes">
+    <!-- unlisted "yes" asks search   -->
+    <!-- engines to not index pages;  -->
+    <!-- "no" is the default, stated  -->
+    <!-- here since this is public    -->
+    <html favicon="svg" embed-button="yes" unlisted="no">
         <!-- A picture or logo for the upper-left corner of each page.    -->
         <!-- An image of a cover for a physical version is a good choice: -->
         <!-- 16th Century Art Book Cover, 176x240 pixels, Public Domain,  -->
