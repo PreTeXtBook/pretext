@@ -152,6 +152,20 @@
             <p>The base <init>URL</init> of a hosted version of <init>HTML</init> output may be specified as an entry in a publication file.  Then certain aspects of other output (typically <init>PDF</init>/<latex/>) will link to corresponding aspects of the <init>HTML</init> output.  See <xref ref="online-baseurl"/> for the specifics of this entry.  Examples of use include links from Asymptote graphics (<xref ref="latex-asymptote-links"/>), and <init>URL</init>s pointing to locally-hosted data files (<xref ref="topic-datafile"/>).</p>
         </subsection>
 
+        <subsection xml:id="online-html-unlisted">
+            <title>Unlisted Publication</title>
+            <idx><h>unlisted publication</h></idx>
+            <idx><h>search engines</h><h>excluding a publication</h></idx>
+
+            <p>Sometimes a publication belongs on the web but not in search results: a draft shared with reviewers, a book for a single course, or a version not ready for a wide audience.  An <term>unlisted</term> publication is one that anybody with its address can read, but that asks search engines and other automated crawlers to leave it alone.  Set the <attr>unlisted</attr> attribute of the <tag>html</tag> element of the publication file to <c>yes</c> (<xref ref="online-unlisted-options"/>).</p>
+
+            <p>Every page of the <init>HTML</init> output then carries an instruction for crawlers, a <tag>meta</tag> element named <c>robots</c>, asking them to not index the page and to not follow its links.</p>
+
+            <p>This is a request, not a lock.  Search engines from major companies honor it, but nothing forces a crawler to, and a page that is already in a search index leaves it only after the search engine visits again.  Anybody who has the address, or finds a link to it posted elsewhere, can still read every page.  For material that must stay private, host it behind a login, such as on a course management system.</p>
+
+            <p>A file named <c>robots.txt</c> is another way to address crawlers, and some crawlers consult only that file.  It must sit at the root of a web site, so it is not part of the <init>HTML</init> output; a publisher who controls the whole site can add one there.</p>
+        </subsection>
+
         <subsection xml:id="video-embedding">
             <title>Privacy Options for Video Embedding</title>
             <idx><h>video</h><h>HTML</h></idx>

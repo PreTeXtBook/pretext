@@ -1039,6 +1039,18 @@
             </ul>See <xref ref="short-answer-exercises"/> for details.</p>
         </subsection>
 
+        <subsection xml:id="online-unlisted-options">
+            <title>Unlisted Publication</title>
+            <idx><h>unlisted publication</h></idx>
+
+            <p>The<cd>
+                <cline>/publication/html</cline>
+            </cd>element can have an attribute <attr>unlisted</attr> with values:<ul>
+                <li><c>no</c>: the default, pages carry no instruction for search engines.</li>
+                <li><c>yes</c>: every page asks search engines and other crawlers to not index it and to not follow its links.</li>
+            </ul>See <xref ref="online-html-unlisted"/> for details.</p>
+        </subsection>
+
         <subsection xml:id="html-asymptote-link-options">
             <title><latex/> Asymptote <q>Click to Enlarge</q> Links</title>
             <idx><h>Asymptote links</h><h>HTML</h></idx>
