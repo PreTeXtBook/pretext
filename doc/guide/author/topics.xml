@@ -4366,7 +4366,7 @@
         <paragraphs xml:id="topic-datafile-listing" label="topic-datafile-listing">
             <title>Text Data Files in a Listing</title>
 
-            <p>A <tag>datafile</tag> that holds text, in a <tag>pre</tag>, may be the content of a <tag>listing</tag> (see <xref ref="topic-listing"/>), just as a <tag>program</tag> may be.  The <tag>listing</tag> supplies a number and a title, and is then the natural target of a cross-reference to the file.  The <tag>datafile</tag> keeps its <attr>xml:id</attr>, so programs still name it in <attr>add-files</attr>, and it displays just as it does outside a <tag>listing</tag>, in every output format.  A <tag>datafile</tag> that holds an <tag>image</tag> may not be the content of a <tag>listing</tag>, nor may a <tag>datafile</tag> with a <attr>hide</attr> attribute.</p>
+            <p>A <tag>datafile</tag> that holds text, in a <tag>pre</tag>, and has its required <attr>label</attr>, may be the content of a <tag>listing</tag> (see <xref ref="topic-listing"/>), just as a <tag>program</tag> may be.  The <tag>listing</tag> supplies a number and a title, and is then the natural target of a cross-reference to the file.  The <tag>datafile</tag> keeps its <attr>xml:id</attr>, so programs still name it in <attr>add-files</attr>, and it displays just as it does outside a <tag>listing</tag>, in every output format.  A <tag>datafile</tag> that holds an <tag>image</tag> may not be the content of a <tag>listing</tag>, nor may a <tag>datafile</tag> with a <attr>hide</attr> attribute.</p>
         </paragraphs>
 
         <paragraphs>
@@ -4380,7 +4380,7 @@
         <paragraphs xml:id="topic-datafile-xref" label="topic-datafile-xref">
             <title>Cross-References to Data Files</title>
 
-            <p>A <tag>datafile</tag> with an <attr>xml:id</attr> is a target of a cross-reference, whether it holds text or an image.  It has no number and no title, so in every style the text of the cross-reference is the filename, such as <c>poem.txt</c>.  Content of the <tag>xref</tag> goes before the filename, except with the <c>custom</c> style, where the content alone replaces the filename (see <xref ref="topic-cross-referencing"/>).</p>
+            <p>A <tag>datafile</tag> with an <attr>xml:id</attr>, in addition to the <attr>label</attr> every <tag>datafile</tag> requires, is a target of a cross-reference, whether it holds text or an image.  It has no number and no title, so in every style the text of the cross-reference is the filename, such as <c>poem.txt</c>.  Content of the <tag>xref</tag> goes before the filename, except with the <c>custom</c> style, where the content alone replaces the filename (see <xref ref="topic-cross-referencing"/>).</p>
 
             <p>In <init>HTML</init> output the cross-reference is a knowl, or a link, that displays the file.  The copy in a knowl cannot be edited, and programs do not read it, so it does not interfere with the original.  In static outputs, such as <init>PDF</init> and <init>EPUB</init>, the cross-reference links to the place where the file is displayed.  A <tag>datafile</tag> that starts hidden, with <attr>hide</attr> set to <c>yes</c>, is meant for programs and not for the reader, so it should not be a target, and validation warns of a cross-reference to one.  To give a file a number and a title, place it in a <tag>listing</tag> (see <xref ref="topic-datafile-listing" text="title"/>).</p>
         </paragraphs>
