@@ -462,6 +462,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     attribute favicon { "none" | "simple" | "svg" }?,
                     attribute read-aloud { "yes" | "no" }?,
                     attribute short-answer-responses { "graded" | "always" }?,
+                    attribute unlisted { "yes" | "no" }?,
                     (
                         Analytics? &amp;
                         Annotation? &amp;

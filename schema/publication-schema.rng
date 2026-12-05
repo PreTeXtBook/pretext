@@ -814,6 +814,14 @@
           </choice>
         </attribute>
       </optional>
+      <optional>
+        <attribute name="unlisted">
+          <choice>
+            <value>yes</value>
+            <value>no</value>
+          </choice>
+        </attribute>
+      </optional>
       <interleave>
         <optional>
           <ref name="Analytics"/>

@@ -256,6 +256,7 @@
                     attribute favicon { "none" | "simple" | "svg" }?,
                     attribute read-aloud { "yes" | "no" }?,
                     attribute short-answer-responses { "graded" | "always" }?,
+                    attribute unlisted { "yes" | "no" }?,
                     (
                         Analytics? &
                         Annotation? &
