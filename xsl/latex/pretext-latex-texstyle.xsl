@@ -46,16 +46,14 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!--%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%-->
 
 
-<!-- stringparam that pretext.py will override with the texstyle file name -->
-<!-- (including "dependents/" if appropriate and ".xml")                   -->
-<xsl:param name="journal.texstyle.file" select="''"/>
-
 <!-- Base texstyle folder -->
 <xsl:variable name="texstyle-file-path" select="'../../journals/texstyles/'"/>
 
 
-<!-- Read in the original texstyle file -->
-<xsl:variable name="orig-texstyle-root" select="document(concat($texstyle-file-path, $journal.texstyle.file))"/>
+<!-- Read in the original texstyle file, which the publisher   -->
+<!-- variables find from the journal named in the publication  -->
+<!-- file (including "dependents/" if appropriate, and ".xml") -->
+<xsl:variable name="orig-texstyle-root" select="document(concat($texstyle-file-path, $journal-texstyle-file))"/>
 
 <!-- We create a texstyle-root element which is either the root of the     -->
 <!-- original texstyle file, or is the root of a texstyle file that the    -->
@@ -147,6 +145,12 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:apply-templates select="name"/>
     <xsl:text>."&#xa;%&#xa;%&#xa;</xsl:text>
 </xsl:template>
+
+
+<!-- The numbering a journal enforces is read with the publisher -->
+<!-- variables, where it replaces what a publication file gives, -->
+<!-- for every conversion, so nothing is written here.           -->
+<xsl:template match="texstyle/numbering"/>
 
 
 <!-- - - - - - - - - -->
@@ -284,7 +288,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:if test="not(preceding-sibling::theoremstyle) and not(@define-counter='no')">
         <xsl:text>\newtheorem{theorem}{</xsl:text>
         <xsl:apply-templates select="($document-root//theorem)[1]" mode="type-name"/>
-        <xsl:text>}[section]&#xa;</xsl:text>
+        <xsl:text>}</xsl:text>
+        <xsl:call-template name="theorem-counter-within"/>
+        <xsl:text>&#xa;</xsl:text>
     </xsl:if>
     <!-- Read in all the names of theorems in the @environments attribute -->
     <xsl:variable name="thm-envs" select="str:tokenize(@environments, ', ')"/>
