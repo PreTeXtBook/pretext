@@ -2915,6 +2915,17 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <xsl:variable name="b-read-aloud" select="not($read-aloud = 'no')"/>
 
 <!--                            -->
+<!-- HTML Unlisted publication  -->
+<!--                            -->
+
+<!-- An unlisted publication asks search engines and other -->
+<!-- crawlers to not index its pages nor follow its links  -->
+<xsl:variable name="unlisted">
+    <xsl:apply-templates select="$publisher-attribute-options/html/pi:pub-attribute[@name='unlisted']" mode="set-pubfile-variable"/>
+</xsl:variable>
+<xsl:variable name="b-unlisted" select="$unlisted = 'yes'"/>
+
+<!--                            -->
 <!-- HTML Banner options        -->
 <!--                            -->
 <xsl:variable name="html-banner-subtitle">
@@ -3719,6 +3730,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <pi:pub-attribute name="read-aloud" default="yes" options="no"/>
         <pi:pub-attribute name="favicon" default="none" options="simple svg"/>
         <pi:pub-attribute name="embed-button" default="no" options="yes"/>
+        <pi:pub-attribute name="unlisted" default="no" options="yes"/>
         <pi:pub-attribute name="design-width" freeform="yes"/>
         <calculator>
             <pi:pub-attribute name="model" default="none" options="geogebra-classic geogebra-graphing geogebra-geometry geogebra-3d" legacy-stringparam="html.calculator"/>
