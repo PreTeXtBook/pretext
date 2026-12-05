@@ -18654,7 +18654,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <statement>
                     <p>The program reads <xref ref="regression-poem"/> and prints how many lines the file has.  Change the program to print the longest line of the file.</p>
                 </statement>
-                <program label="regression-poem-lines-program" interactive="activecode" language="python">
+                <program label="regression-poem-lines-program" interactive="activecode" language="python" add-files="regression-poem">
                     <code>
                     poem = open("poem.txt", "r")
                     lines = poem.readlines()
