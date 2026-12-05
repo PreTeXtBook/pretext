@@ -131,6 +131,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:text> </xsl:text>
     <xsl:value-of select="$b-cdn-resources"/>
     <xsl:text>&#xa;</xsl:text>
+    <!-- 2026-12-02 local/cdn theme CSS, apart from other resources -->
+    <xsl:text>b-cdn-css</xsl:text>
+    <xsl:text> </xsl:text>
+    <xsl:value-of select="$b-cdn-css"/>
+    <xsl:text>&#xa;</xsl:text>
     <!-- 2025-05-10 CSL style indicator -->
     <xsl:text>b-using-csl-styles</xsl:text>
     <xsl:text> </xsl:text>

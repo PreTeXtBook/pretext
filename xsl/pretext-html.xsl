@@ -111,28 +111,38 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- So the name says "dir", but effectively it is "location". -->
 <!-- But this is not the intent, nor supported, and thus can   -->
 <!-- change without warning.                                   -->
-<xsl:variable name="html.css.dir" select="concat($cdn-prefix, '_static/pretext/css')"/>
+<xsl:variable name="html.css.dir" select="concat($css-cdn-prefix, '_static/pretext/css')"/>
 <!-- Root of the static JS tree (js/ from the pretext core repo) -->
 <xsl:variable name="html.js.root" select="concat($cdn-prefix, '_static/pretext/js')"/>
 <!-- Built distribution files live in a dist/ subdirectory -->
 <xsl:variable name="html.js.dir" select="concat($html.js.root, '/dist')"/>
 
-<!-- Add a prefix for the cdn url, which is empty unless the portable html variable is true -->
+<!-- Add a prefix for the cdn url, which is empty unless CDN resources are selected -->
 <!-- We use version "latest" unless the CLI provides a version -->
 <xsl:param name="cli.version" select="'latest'"/>
+<xsl:variable name="cdn-url">
+    <xsl:text>https://cdn.jsdelivr.net/gh/PreTeXtBook/html-static@</xsl:text>
+    <xsl:value-of select="$cli.version"/>
+    <xsl:text>/dist/</xsl:text>
+</xsl:variable>
 <xsl:variable name="cdn-prefix">
     <xsl:if test="$b-cdn-resources">
-        <xsl:text>https://cdn.jsdelivr.net/gh/PreTeXtBook/html-static@</xsl:text>
-        <xsl:value-of select="$cli.version"/>
-        <xsl:text>/dist/</xsl:text>
+        <xsl:value-of select="$cdn-url"/>
+    </xsl:if>
+</xsl:variable>
+<!-- The theme's CSS has its own switch, so it can be built locally -->
+<!-- while the Javascript comes from the CDN                        -->
+<xsl:variable name="css-cdn-prefix">
+    <xsl:if test="$b-cdn-css">
+        <xsl:value-of select="$cdn-url"/>
     </xsl:if>
 </xsl:variable>
 
-<!-- The css file name is usually "theme.css", but if cdn resources are selected, -->
+<!-- The css file name is usually "theme.css", but if the CSS comes from the CDN, -->
 <!-- then we use a minified version and need to give the full theme name.         -->
 <xsl:variable name="html-css-theme-file">
     <xsl:choose>
-        <xsl:when test="$b-cdn-resources">
+        <xsl:when test="$b-cdn-css">
             <xsl:text>theme-</xsl:text>
             <xsl:value-of select="$html-theme-name"/>
             <xsl:text>.min.css</xsl:text>
@@ -142,6 +152,30 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         </xsl:otherwise>
     </xsl:choose>
 </xsl:variable>
+
+<!-- Warn about publisher choices that a theme from the CDN cannot honor. -->
+<!-- Called from the entry template, so the warnings are printed by a     -->
+<!-- conversion that links to the theme CSS, and not by every stylesheet  -->
+<!-- that imports this one.                                               -->
+<xsl:template name="theme-css-warnings">
+    <xsl:if test="$b-cdn-css">
+        <xsl:if test="$b-portable-html and ($publication/html/resources/@css-host = 'local')">
+            <xsl:message>PTX:WARNING: portable HTML always takes its theme CSS from a CDN, so the publisher file entry  html/resources/@css-host="local"  is ignored.</xsl:message>
+        </xsl:if>
+        <xsl:choose>
+            <!-- the CDN has only the built-in themes -->
+            <xsl:when test="$html-theme-name = 'custom'">
+                <xsl:message>PTX:WARNING: a custom HTML theme is built from your own files, so it cannot come from a CDN, and your pages will link to a theme file that does not exist.<xsl:if test="not($b-portable-html)">  Set  html/resources/@css-host="local"  in your publisher file to build the theme with your output.</xsl:if></xsl:message>
+            </xsl:when>
+            <!-- @theme selects the CDN file, @style and @shell are   -->
+            <!-- deprecated ways to select a theme, any other option  -->
+            <!-- (@palette, @primary-color, ...) customizes the theme -->
+            <xsl:when test="$publication/html/css/@*[not(name() = 'theme' or name() = 'style' or name() = 'shell')]">
+                <xsl:message>PTX:WARNING: the HTML theme CSS comes from a CDN, which has only the basic themes, so these options on  html/css  in your publisher file are ignored:  <xsl:for-each select="$publication/html/css/@*[not(name() = 'theme' or name() = 'style' or name() = 'shell')]"><xsl:value-of select="name()"/><xsl:if test="position() != last()"><xsl:text>, </xsl:text></xsl:if></xsl:for-each>.<xsl:if test="not($b-portable-html)">  Set  html/resources/@css-host="local"  to build a customized theme with your output.</xsl:if></xsl:message>
+            </xsl:when>
+        </xsl:choose>
+    </xsl:if>
+</xsl:template>
 
 <!-- Should we build the SCORM manifest file? -->
 <xsl:param name="html.scorm" select="'no'" />
@@ -290,6 +324,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:apply-templates select="$original" mode="generic-warnings"/>
     <xsl:apply-templates select="$original" mode="element-deprecation-warnings"/>
     <xsl:apply-templates select="$original" mode="parameter-deprecation-warnings"/>
+    <!-- publisher choices that a theme from the CDN cannot honor -->
+    <xsl:call-template name="theme-css-warnings"/>
     <!-- Usually no manifest is created -->
     <xsl:call-template name="runestone-manifest"/>
     <!-- A structured Table of Contents for a React app approach -->

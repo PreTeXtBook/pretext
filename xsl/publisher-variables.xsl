@@ -2821,6 +2821,18 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- Always use cdn when "b-portable-html" is true or "resources-host" is "cdn" -->
 <xsl:variable name="b-cdn-resources" select="$b-portable-html or $resources-host = 'cdn'"/>
 
+<!-- The theme's CSS may be hosted apart from the other resources, so a   -->
+<!-- publisher can build a customized theme locally while the Javascript  -->
+<!-- comes from the CDN.  Its default is whatever "resources/@host" says. -->
+<xsl:variable name="resources-css-host">
+    <xsl:apply-templates select="$publisher-attribute-options/html/resources/pi:pub-attribute[@name='css-host']" mode="set-pubfile-variable"/>
+</xsl:variable>
+<xsl:template match="html/resources/pi:pub-attribute[@name='css-host']" mode="get-default-pub-variable">
+    <xsl:value-of select="$resources-host"/>
+</xsl:template>
+<!-- Portable HTML is a single file, so its CSS always comes from the CDN -->
+<xsl:variable name="b-cdn-css" select="$b-portable-html or $resources-css-host = 'cdn'"/>
+
 <!-- The chunk level a document's structure implies, with no publisher -->
 <!-- or command-line choice consulted.  A conversion that accepts such -->
 <!-- a choice layers it over this; one that does not, such as EPUB,    -->
@@ -3731,6 +3743,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         </css>
         <resources>
             <pi:pub-attribute name="host" default="local" options="cdn"/>
+            <pi:pub-attribute name="css-host" options="local cdn"/>
         </resources>
         <knowl>
             <pi:pub-attribute name="theorem" default="no" options="yes" legacy-stringparam="html.knowl.theorem"/>
