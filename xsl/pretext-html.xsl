@@ -10006,22 +10006,15 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </xsl:apply-templates>
 </xsl:template>
 
-<!-- A data file has no number or title, its filename identifies it -->
-<xsl:template match="datafile" mode="tooltip-text">
+<!-- A data file has no number or title, its filename identifies it. -->
+<!-- A static conversion replaces a "datafile" by a "sidebyside",    -->
+<!-- which carries the filename in @pi:datafile-filename.            -->
+<xsl:template match="datafile|sidebyside[@pi:datafile-filename]" mode="tooltip-text">
     <xsl:apply-templates select="." mode="type-name">
         <xsl:with-param name="string-id" select="'data'"/>
     </xsl:apply-templates>
     <xsl:text>: </xsl:text>
-    <xsl:value-of select="@filename"/>
-</xsl:template>
-
-<!-- A static conversion replaces a "datafile" by a marked "sidebyside" -->
-<xsl:template match="sidebyside[@pi:datafile-filename]" mode="tooltip-text">
-    <xsl:apply-templates select="." mode="type-name">
-        <xsl:with-param name="string-id" select="'data'"/>
-    </xsl:apply-templates>
-    <xsl:text>: </xsl:text>
-    <xsl:value-of select="@pi:datafile-filename"/>
+    <xsl:value-of select="@filename|@pi:datafile-filename"/>
 </xsl:template>
 
 <!-- Queries -->
