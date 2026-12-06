@@ -159,8 +159,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <!-- Runestone for All build -->
         <!-- Hosted without a Runestone Server, just using Javascript -->
         <xsl:when test="not($b-host-runestone)">
-            <xsl:comment>** eBookCongig is necessary to configure interactive       **</xsl:comment><xsl:text>&#xa;</xsl:text>
-            <xsl:comment>** Runestone components to run locally in reader's browser **</xsl:comment><xsl:text>&#xa;</xsl:text>
+            <xsl:comment>** eBookConfig configures Runestone components to run      **</xsl:comment><xsl:text>&#xa;</xsl:text>
+            <xsl:comment>** locally in the reader's browser                         **</xsl:comment><xsl:text>&#xa;</xsl:text>
             <xsl:comment>** No external communication:                              **</xsl:comment><xsl:text>&#xa;</xsl:text>
             <xsl:comment>**     log level is 0, Runestone Services are disabled     **</xsl:comment><xsl:text>&#xa;</xsl:text>
             <script type="text/javascript">
@@ -168,20 +168,14 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <xsl:text>eBookConfig = {};&#xa;</xsl:text>
                 <xsl:text>eBookConfig.useRunestoneServices = false;&#xa;</xsl:text>
                 <xsl:text>eBookConfig.host = 'http://127.0.0.1:8000';&#xa;</xsl:text>
-                <!-- no .app -->
                 <!-- scratch Active Code fails if these faux strings have spaces or colons -->
                 <xsl:text>eBookConfig.course = 'PTX_Course_Title_Here';&#xa;</xsl:text>
                 <xsl:text>eBookConfig.basecourse = 'PTX_Base_Course';&#xa;</xsl:text>
                 <xsl:text>eBookConfig.isLoggedIn = false;&#xa;</xsl:text>
                 <xsl:text>eBookConfig.email = '';&#xa;</xsl:text>
-                <xsl:text>eBookConfig.isInstructor = false;&#xa;</xsl:text>
-                <!-- no .ajaxURL since no .app -->
                 <xsl:text>eBookConfig.logLevel = 0;&#xa;</xsl:text>
+                <!-- PreTeXt's WeBWorK and SCORM scripts read an empty name as logged out -->
                 <xsl:text>eBookConfig.username = '';&#xa;</xsl:text>
-                <xsl:text>eBookConfig.readings = null;&#xa;</xsl:text>
-                <xsl:text>eBookConfig.activities = null;&#xa;</xsl:text>
-                <xsl:text>eBookConfig.downloadsEnabled = false;&#xa;</xsl:text>
-                <xsl:text>eBookConfig.allow_pairs = false;&#xa;</xsl:text>
                 <!-- Scratch ActiveCode windows are a publisher option -->
                 <xsl:text>eBookConfig.enableScratchAC = </xsl:text>
                 <xsl:choose>
@@ -200,15 +194,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     <xsl:text>';&#xa;</xsl:text>
                 </xsl:if>
                 <!-- end Scratch ActiveCode windows -->
-                <xsl:text>eBookConfig.build_info = "";&#xa;</xsl:text>
-                <xsl:text>eBookConfig.python3 = null;&#xa;</xsl:text>
                 <xsl:text>eBookConfig.runestone_version = '</xsl:text>
                 <xsl:value-of select="$runestone-version"/>
                 <xsl:text>';&#xa;</xsl:text>
-                <xsl:text>eBookConfig.jobehost = '';&#xa;</xsl:text>
-                <xsl:text>eBookConfig.proxyuri_runs = '';&#xa;</xsl:text>
-                <xsl:text>eBookConfig.proxyuri_files = '';&#xa;</xsl:text>
-                <xsl:text>eBookConfig.enable_chatcodes =  false;&#xa;</xsl:text>
             </script>
             <xsl:text>&#xa;</xsl:text>
         </xsl:when>
