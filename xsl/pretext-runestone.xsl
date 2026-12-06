@@ -77,11 +77,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- a URI.  (We can turn off URI-escaping with XSLT 2.0, but the    -->
 <!-- AVT confusion may still be a problem.)                          -->
 
-<!-- These are used two places, so defined globally, not  -->
-<!-- conditionally.  Due to their ubiquity in these two   -->
-<!-- concentrated locations, the variable names are       -->
-<!-- intentionally cryptic, contrary to usual practice.   -->
-<!-- rs = Runestone, o = open, c = close.                 -->
+<!-- The server's templating fills a single marker, which places -->
+<!-- the values only a Runestone server knows into the           -->
+<!-- "eBookConfig" object of the "runestone-header" template.    -->
+<!-- The variable names are terse, contrary to usual practice:   -->
+<!-- rs = Runestone, o = open, c = close.                        -->
 
 <xsl:variable name="rso" select="'~._'"/>
 <xsl:variable name="rsc" select="'_.~'"/>
@@ -110,33 +110,20 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <!-- no Sphinx {% %} templating for build system at all, -->
     <!-- conditional on $b-host-runestone                    -->
     <!-- 'true'  - hosted on a Runestone server,             -->
-    <!--           {{ }} templating replaced by $rso, $rsc   -->
+    <!--           server values supplied by an override     -->
     <!-- 'false' - local viewing, no server,                 -->
-    <!--           just Runestone Services, so dummy values  -->
+    <!--           defaults for browser-only interactives    -->
     <xsl:choose>
         <!-- Runestone Server build -->
         <xsl:when test="$b-host-runestone">
             <script type="text/javascript">
                 <xsl:text>&#xa;</xsl:text>
                 <xsl:text>eBookConfig = {};&#xa;</xsl:text>
-                <xsl:text>eBookConfig.useRunestoneServices = true;&#xa;</xsl:text>
+                <!-- Runestone supplies course, user, and course settings in -->
+                <!-- ebook_config_override.  URLs used by interactives and   -->
+                <!-- publisher settings belong to the book template.         -->
                 <xsl:text>eBookConfig.host = '';&#xa;</xsl:text>
                 <xsl:text>eBookConfig.app = eBookConfig.host + '/runestone';&#xa;</xsl:text>
-                <xsl:text>eBookConfig.course = '</xsl:text><xsl:value-of select="$rso"/><xsl:text> course_name </xsl:text><xsl:value-of select="$rsc"/><xsl:text>';&#xa;</xsl:text>
-                <xsl:text>eBookConfig.termStartDate = '</xsl:text><xsl:value-of select="$rso"/><xsl:text> term_start_date </xsl:text><xsl:value-of select="$rsc"/><xsl:text>';&#xa;</xsl:text>
-                <xsl:text>eBookConfig.basecourse = '</xsl:text><xsl:value-of select="$rso"/><xsl:text> base_course </xsl:text><xsl:value-of select="$rsc"/><xsl:text>';&#xa;</xsl:text>
-                <xsl:text>eBookConfig.isLoggedIn = </xsl:text><xsl:value-of select="$rso"/><xsl:text> is_logged_in|default('false') </xsl:text><xsl:value-of select="$rsc"/><xsl:text>;&#xa;</xsl:text>
-                <xsl:text>eBookConfig.email = '</xsl:text><xsl:value-of select="$rso"/><xsl:text> user_email </xsl:text><xsl:value-of select="$rsc"/><xsl:text>';&#xa;</xsl:text>
-                <xsl:text>eBookConfig.isInstructor = </xsl:text><xsl:value-of select="$rso"/><xsl:text> is_instructor|default('false') </xsl:text><xsl:value-of select="$rsc"/><xsl:text>;&#xa;</xsl:text>
-                <xsl:text>eBookConfig.logLevel = 10;&#xa;</xsl:text>
-                <xsl:text>eBookConfig.ajaxURL = eBookConfig.app + "/ajax/";&#xa;</xsl:text>
-                <!-- no .loglevel -->
-                <xsl:text>eBookConfig.username = '</xsl:text><xsl:value-of select="$rso"/><xsl:text> user_id </xsl:text><xsl:value-of select="$rsc"/><xsl:text>';&#xa;</xsl:text>
-                <xsl:text>eBookConfig.readings = </xsl:text><xsl:value-of select="$rso"/><xsl:text> readings|default([])|safe </xsl:text><xsl:value-of select="$rsc"/><xsl:text>;&#xa;</xsl:text>
-                <xsl:text>eBookConfig.activities = </xsl:text><xsl:value-of select="$rso"/><xsl:text> activity_info|default({})|safe </xsl:text><xsl:value-of select="$rsc"/><xsl:text>;&#xa;</xsl:text>
-                <xsl:text>eBookConfig.downloadsEnabled = </xsl:text><xsl:value-of select="$rso"/><xsl:text> downloads_enabled|default('false') </xsl:text><xsl:value-of select="$rsc"/><xsl:text>;&#xa;</xsl:text>
-                <xsl:text>eBookConfig.allow_pairs = </xsl:text><xsl:value-of select="$rso"/><xsl:text> allow_pairs|default('false') </xsl:text><xsl:value-of select="$rsc"/><xsl:text>;&#xa;</xsl:text>
-                <xsl:text>eBookConfig.course_attrs = </xsl:text><xsl:value-of select="$rso"/><xsl:text> course_attrs|default({})|tojson|safe </xsl:text><xsl:value-of select="$rsc"/><xsl:text>;&#xa;</xsl:text>
                 <!-- Scratch ActiveCode windows are a publisher option -->
                 <xsl:text>eBookConfig.enableScratchAC = </xsl:text>
                 <xsl:choose>
@@ -159,13 +146,6 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <xsl:text>eBookConfig.runestone_version = '</xsl:text>
                 <xsl:value-of select="$runestone-version"/>
                 <xsl:text>';&#xa;</xsl:text>
-                <!-- no .build_info -->
-                <!-- no .python3 -->
-                <!-- no .jobehost -->
-                <!-- no .proxyuri_runs -->
-                <!-- no .proxyuri_files -->
-                <!-- no .enable_chatcodes -->
-
                 <!-- Inject a marker that RS will use to place eBookConfig values -->
                 <xsl:value-of select="$rso"/><xsl:text> ebook_config_override | safe </xsl:text><xsl:value-of select="$rsc"/><xsl:text>&#xa;</xsl:text>
             </script>
@@ -179,8 +159,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <!-- Runestone for All build -->
         <!-- Hosted without a Runestone Server, just using Javascript -->
         <xsl:when test="not($b-host-runestone)">
-            <xsl:comment>** eBookCongig is necessary to configure interactive       **</xsl:comment><xsl:text>&#xa;</xsl:text>
-            <xsl:comment>** Runestone components to run locally in reader's browser **</xsl:comment><xsl:text>&#xa;</xsl:text>
+            <xsl:comment>** eBookConfig configures Runestone components to run      **</xsl:comment><xsl:text>&#xa;</xsl:text>
+            <xsl:comment>** locally in the reader's browser                         **</xsl:comment><xsl:text>&#xa;</xsl:text>
             <xsl:comment>** No external communication:                              **</xsl:comment><xsl:text>&#xa;</xsl:text>
             <xsl:comment>**     log level is 0, Runestone Services are disabled     **</xsl:comment><xsl:text>&#xa;</xsl:text>
             <script type="text/javascript">
@@ -188,20 +168,14 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <xsl:text>eBookConfig = {};&#xa;</xsl:text>
                 <xsl:text>eBookConfig.useRunestoneServices = false;&#xa;</xsl:text>
                 <xsl:text>eBookConfig.host = 'http://127.0.0.1:8000';&#xa;</xsl:text>
-                <!-- no .app -->
                 <!-- scratch Active Code fails if these faux strings have spaces or colons -->
                 <xsl:text>eBookConfig.course = 'PTX_Course_Title_Here';&#xa;</xsl:text>
                 <xsl:text>eBookConfig.basecourse = 'PTX_Base_Course';&#xa;</xsl:text>
                 <xsl:text>eBookConfig.isLoggedIn = false;&#xa;</xsl:text>
                 <xsl:text>eBookConfig.email = '';&#xa;</xsl:text>
-                <xsl:text>eBookConfig.isInstructor = false;&#xa;</xsl:text>
-                <!-- no .ajaxURL since no .app -->
                 <xsl:text>eBookConfig.logLevel = 0;&#xa;</xsl:text>
+                <!-- PreTeXt's WeBWorK and SCORM scripts read an empty name as logged out -->
                 <xsl:text>eBookConfig.username = '';&#xa;</xsl:text>
-                <xsl:text>eBookConfig.readings = null;&#xa;</xsl:text>
-                <xsl:text>eBookConfig.activities = null;&#xa;</xsl:text>
-                <xsl:text>eBookConfig.downloadsEnabled = false;&#xa;</xsl:text>
-                <xsl:text>eBookConfig.allow_pairs = false;&#xa;</xsl:text>
                 <!-- Scratch ActiveCode windows are a publisher option -->
                 <xsl:text>eBookConfig.enableScratchAC = </xsl:text>
                 <xsl:choose>
@@ -220,15 +194,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     <xsl:text>';&#xa;</xsl:text>
                 </xsl:if>
                 <!-- end Scratch ActiveCode windows -->
-                <xsl:text>eBookConfig.build_info = "";&#xa;</xsl:text>
-                <xsl:text>eBookConfig.python3 = null;&#xa;</xsl:text>
                 <xsl:text>eBookConfig.runestone_version = '</xsl:text>
                 <xsl:value-of select="$runestone-version"/>
                 <xsl:text>';&#xa;</xsl:text>
-                <xsl:text>eBookConfig.jobehost = '';&#xa;</xsl:text>
-                <xsl:text>eBookConfig.proxyuri_runs = '';&#xa;</xsl:text>
-                <xsl:text>eBookConfig.proxyuri_files = '';&#xa;</xsl:text>
-                <xsl:text>eBookConfig.enable_chatcodes =  false;&#xa;</xsl:text>
             </script>
             <xsl:text>&#xa;</xsl:text>
         </xsl:when>
