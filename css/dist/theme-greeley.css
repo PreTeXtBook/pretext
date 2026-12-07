@@ -836,12 +836,9 @@ img.contained {
   font-size: 0.9em;
 }
 .image-box img,
-.image-box svg {
+.image-box svg.ptx-embedded-svg,
+.image-box .ChemAccess-element svg {
   background: var(--ptx-image-bg);
-}
-.image-box .mermaid > svg,
-.image-box .ptx-mermaid-dialog > svg {
-  background: none;
 }
 .image-description summary {
   list-style: none;
@@ -1254,9 +1251,6 @@ mjx-container {
 .displaymath mjx-container[jax=CHTML][display=true] {
   margin: 0 0 0 0;
   padding-top: 0.3em;
-}
-.process-math mjx-container svg {
-  background: none;
 }
 [data-knowl] > mjx-mrow .TEX-I {
   font-family: MJXZERO !important;
