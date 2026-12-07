@@ -790,6 +790,10 @@ a[href^="mailto:"] {
   background-color: var(--link-alt-active-background);
   font-weight: bold;
 }
+.ptx-content a.internal code.code-inline,
+.ptx-content a.xref code.code-inline {
+  color: inherit;
+}
 .ptx-content table {
   border-spacing: 0;
   border-collapse: collapse;
