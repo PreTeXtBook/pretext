@@ -14,6 +14,22 @@
         <date>2025-03-23</date>
     </metadata>
 
+    <!-- The journal's package, e-jc.sty, defines the theorem-like        -->
+    <!-- environments itself, on one counter that runs through an article -->
+    <!-- ("\newtheorem{theorem}{Theorem}"), so blocks are numbered at     -->
+    <!-- level 0.  As in the article class, figures and tables are not   -->
+    <!-- numbered with theorems, so they have a counter of their own.     -->
+    <!-- The package leaves the rest to the article                       -->
+    <!-- class, which runs figures, tables, equations, and footnotes      -->
+    <!-- through an article, and numbers divisions to the greatest depth, -->
+    <!-- the default.                                                     -->
+    <numbering>
+        <blocks level="0"/>
+        <equations level="0"/>
+        <footnotes level="0"/>
+        <figures level="0" distinct="yes"/>
+    </numbering>
+
 <documentclass name="article"/>
 
 <packages>

@@ -162,6 +162,20 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:call-template name="late-preamble-adjustments"/>
 </xsl:template>
 
+<!-- The "theorem" counter, which all theorem-like environments share,    -->
+<!-- resets at the division given by the publisher's numbering of blocks. -->
+<!-- Level 0 numbers through the whole article, so the counter is never   -->
+<!-- reset and the optional argument is omitted.                          -->
+<xsl:template name="theorem-counter-within">
+    <xsl:if test="not($numbering-blocks = 0)">
+        <xsl:text>[</xsl:text>
+        <xsl:call-template name="level-to-name">
+            <xsl:with-param name="level" select="$numbering-blocks" />
+        </xsl:call-template>
+        <xsl:text>]</xsl:text>
+    </xsl:if>
+</xsl:template>
+
 <!-- No journal-packages by default; can be overridden by importing xsl -->
 <xsl:template name="journal-packages"/>
 
@@ -416,7 +430,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <!-- what it is called, so we can still use this and it will just have a blank name.  -->
     <xsl:text>\newtheorem{theorem}{</xsl:text>
     <xsl:apply-templates select="($document-root//theorem)[1]" mode="type-name"/>
-    <xsl:text>}[section]&#xa;</xsl:text>
+    <xsl:text>}</xsl:text>
+    <xsl:call-template name="theorem-counter-within"/>
+    <xsl:text>&#xa;</xsl:text>
     <!-- Now continue with the remaining elements, checking to see if they are present -->
     <xsl:variable name="theoremstyle-plain" select="
         ($document-root//lemma)[1]|
@@ -763,20 +779,19 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:text>%%&#xa;</xsl:text>
 
     <!--  -->
+    <!-- The theorem-like environments are amsthm environments, on the -->
+    <!-- "theorem" counter, which is defined before this point, by     -->
+    <!-- "latex-theorem-environments", by a texstyle's first           -->
+    <!-- "theoremstyle", or by a journal's own package.  The faux      -->
+    <!-- "block" tcolorbox uses that counter, as it is, so a figure or -->
+    <!-- a table takes the next number after a theorem, as in other    -->
+    <!-- conversions.  The counter already resets where blocks are     -->
+    <!-- numbered.                                                     -->
     <xsl:text>%%&#xa;</xsl:text>
     <xsl:text>%% A faux tcolorbox whose only purpose is to provide common numbering&#xa;</xsl:text>
     <xsl:text>%% facilities for most blocks (possibly not projects, 2D displays)&#xa;</xsl:text>
-    <xsl:text>%% Controlled by  numbering.theorems.level  processing parameter&#xa;</xsl:text>
-    <xsl:text>\newtcolorbox[auto counter</xsl:text>
-    <!-- control the levels of the numbering -->
-    <!-- global (no periods) is the default  -->
-    <xsl:if test="not($numbering-blocks = 0)">
-        <xsl:text>, number within=</xsl:text>
-        <xsl:call-template name="level-to-name">
-            <xsl:with-param name="level" select="$numbering-blocks" />
-        </xsl:call-template>
-    </xsl:if>
-    <xsl:text>]{block}{}&#xa;</xsl:text>
+    <xsl:text>%% It shares the "theorem" counter of the theorem-like environments&#xa;</xsl:text>
+    <xsl:text>\newtcolorbox[use counter*=theorem]{block}{}&#xa;</xsl:text>
     <!-- tcolorbox names each auto counter after its box, so the names     -->
     <!-- below reappear in the LaTeX as counters, "tcb@cnt@figuredistinct" -->
     <!-- for one, and as macros, "\thetcb@cnt@figuredistinct", which       -->
@@ -856,14 +871,15 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <!-- global (no periods) is the default  -->
     <!-- The subnumbers nest within the counter that numbers figures, -->
     <!-- and the full number, a figure number followed by a letter,   -->
-    <!-- is built from that same counter                              -->
+    <!-- is built from that same counter.  Without a distinct number  -->
+    <!-- for figures, that is the "theorem" counter (see "block")     -->
     <xsl:variable name="figure-counter">
         <xsl:choose>
             <xsl:when test="$b-number-figure-distinct">
                 <xsl:text>tcb@cnt@figuredistinct</xsl:text>
             </xsl:when>
             <xsl:otherwise>
-                <xsl:text>tcb@cnt@block</xsl:text>
+                <xsl:text>theorem</xsl:text>
             </xsl:otherwise>
         </xsl:choose>
     </xsl:variable>
