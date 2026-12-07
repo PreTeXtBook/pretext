@@ -4795,6 +4795,8 @@
 
             <!-- Details at: https://groups.google.com/g/sage-cell/c/ETeONQMYbQM/m/Tzl-rFmkAQAJ -->
             <p>Unfortunately, the ability to read files <em>anywhere</em> on the internet was abused, so this capability had to be restricted to a finite list of servers.  These include <url href="https://www.dropbox.com" visual="www.dropbox.com">DropBox</url> and <url href="https://github.com" visual="github.com">GitHub</url> where you might find it convenient to place files supporting your code.  Note that for GitHub, you likely want to use a <init>URL</init> which is a <q>raw</q> file such as for the <pretext/> repository <url href="https://github.com/PreTeXtBook/pretext/raw/master/README.md" visual="github.com/PreTeXtBook/pretext/raw/master/README.md">README</url> file, written with Markdown.</p>
+
+            <p>A book hosted on Runestone (<xref ref="runestone"/>) normally uses the Sage Cell Server of the Runestone server, not the public Sage Cell Server described in this subsection.  The Sage Cell Server of a Runestone server may have different packages, and may read nothing from the internet.  <xref ref="runestone-sage-server"/> describes the choice of server.</p>
         </subsection>
     </section>
 
