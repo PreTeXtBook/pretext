@@ -442,7 +442,7 @@
             <ul>
                 <li>
                     <p>
-                        Use hosted (CDN) versions of the <init>CSS</init> and javascript files rather than including them in your output directory.
+                        Use hosted (CDN) versions of the <init>CSS</init> and javascript files rather than including them in your output directory (see <xref ref="online-resource-host-options"/>).
                     </p>
                 </li>
                 <li>
