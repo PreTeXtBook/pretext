@@ -10514,7 +10514,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- Sage Interact header libraries -->
 <!-- ".sage-interact" must match use in "slate" -->
 <xsl:template match="interactive[@platform = 'sage']" mode="header-libraries">
-    <script src="https://sagecell.sagemath.org/static/embedded_sagecell.js"></script>
+    <script src="{$sagecell-server-url}static/embedded_sagecell.js"></script>
     <script>
         <xsl:text>sagecell.makeSagecell(</xsl:text>
         <xsl:call-template name="json">
@@ -10532,7 +10532,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         </xsl:call-template>
         <xsl:text>);&#xa;</xsl:text>
     </script>
-    <link rel="stylesheet" type="text/css" href="https://sagecell.sagemath.org/static/sagecell_embed.css" />
+    <link rel="stylesheet" type="text/css" href="{$sagecell-server-url}static/sagecell_embed.css" />
 </xsl:template>
 
 <!-- JSXGraph header libraries -->
@@ -14402,13 +14402,32 @@ TODO:
     </script>
 </xsl:template>
 
+<!-- The server for Sage cells and Sage interactives, as the publication -->
+<!-- file chooses.  The SageCell server of a Runestone server is reached -->
+<!-- through the Runestone server, which passes "/sagecell/" on to the   -->
+<!-- SageCell server named in the configuration of the Runestone server. -->
+<!-- The SageCell script takes the server for every later request from   -->
+<!-- the address the script was loaded from, so the path is exactly      -->
+<!-- "/sagecell/", with no host.                                         -->
+<xsl:variable name="sagecell-public-server-url" select="'https://sagecell.sagemath.org/'"/>
+<xsl:variable name="sagecell-server-url">
+    <xsl:choose>
+        <xsl:when test="$b-sage-server-runestone">
+            <xsl:text>/sagecell/</xsl:text>
+        </xsl:when>
+        <xsl:otherwise>
+            <xsl:value-of select="$sagecell-public-server-url"/>
+        </xsl:otherwise>
+    </xsl:choose>
+</xsl:variable>
+
 <!-- SageCell Javascript-->
 <!-- We never know if a Sage cell might be inside a knowl, -->
 <!-- so we load the relevant JavaScript onto every page if -->
 <!-- a cell occurs *anywhere* in the entire document       -->
 <xsl:template name="sagecell-code">
     <xsl:if test="$b-has-sage">
-        <script src="https://sagecell.sagemath.org/static/embedded_sagecell.js"></script>
+        <script src="{$sagecell-server-url}static/embedded_sagecell.js"></script>
     </xsl:if>
 </xsl:template>
 
