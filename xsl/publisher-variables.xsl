@@ -3012,6 +3012,18 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <xsl:variable name="b-read-aloud" select="not($read-aloud = 'no')"/>
 
 <!--                            -->
+<!-- HTML Visibility            -->
+<!--                            -->
+
+<!-- "public" invites search engines and other crawlers to index  -->
+<!-- pages and follow their links, "unlisted" asks them to not.   -->
+<!-- No default: empty means the publisher has made no choice,    -->
+<!-- and then the pages say nothing to crawlers.                  -->
+<xsl:variable name="visibility">
+    <xsl:apply-templates select="$publisher-attribute-options/html/pi:pub-attribute[@name='visibility']" mode="set-pubfile-variable"/>
+</xsl:variable>
+
+<!--                            -->
 <!-- HTML Banner options        -->
 <!--                            -->
 <xsl:variable name="html-banner-subtitle">
@@ -3816,6 +3828,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <pi:pub-attribute name="read-aloud" default="yes" options="no"/>
         <pi:pub-attribute name="favicon" default="none" options="simple svg"/>
         <pi:pub-attribute name="embed-button" default="no" options="yes"/>
+        <pi:pub-attribute name="visibility" default="" options="public unlisted"/>
         <pi:pub-attribute name="design-width" freeform="yes"/>
         <calculator>
             <pi:pub-attribute name="model" default="none" options="geogebra-classic geogebra-graphing geogebra-geometry geogebra-3d" legacy-stringparam="html.calculator"/>
