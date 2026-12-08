@@ -2892,6 +2892,40 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <xsl:variable name="b-host-web"       select="$host-platform = 'web'"/>
 <xsl:variable name="b-host-runestone" select="$host-platform = 'runestone'"/>
 
+<!-- The SageCell server for Sage cells and Sage interactives.  A build -->
+<!-- hosted on Runestone may use the SageCell server of the Runestone   -->
+<!-- server ("runestone", the default for a Runestone build) or the     -->
+<!-- public server ("public").  A build not hosted on Runestone can     -->
+<!-- only use the public server, so an explicit "runestone" is replaced -->
+<!-- by "public", with a message.                                       -->
+<xsl:variable name="sage-server-entered">
+    <xsl:apply-templates select="$publisher-attribute-options/html/platform/pi:pub-attribute[@name='sage-server']" mode="set-pubfile-variable"/>
+</xsl:variable>
+<xsl:variable name="sage-server">
+    <xsl:choose>
+        <xsl:when test="($sage-server-entered = 'runestone') and not($b-host-runestone)">
+            <xsl:message>PTX:FALLBACK: HTML platform/@sage-server in publisher file requests "runestone", but the SageCell server of a Runestone server is only available when the publisher file also indicates the build is meant to be hosted on a Runestone server (platform/@host).  Proceeding with the public SageCell server: "public"</xsl:message>
+            <xsl:text>public</xsl:text>
+        </xsl:when>
+        <xsl:otherwise>
+            <xsl:value-of select="$sage-server-entered"/>
+        </xsl:otherwise>
+    </xsl:choose>
+</xsl:variable>
+<xsl:variable name="b-sage-server-runestone" select="$sage-server = 'runestone'"/>
+
+<!-- "runestone" is the default only for a build hosted on Runestone -->
+<xsl:template match="html/platform/pi:pub-attribute[@name='sage-server']" mode="get-default-pub-variable">
+    <xsl:choose>
+        <xsl:when test="$b-host-runestone">
+            <xsl:text>runestone</xsl:text>
+        </xsl:when>
+        <xsl:otherwise>
+            <xsl:text>public</xsl:text>
+        </xsl:otherwise>
+    </xsl:choose>
+</xsl:template>
+
 <!-- To create a standalone html document with all css and js served by CDN -->
 <!-- we can select platform/@portable to "yes"                              -->
 <xsl:variable name="portable-html">
@@ -3874,6 +3908,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <platform>
             <pi:pub-attribute name="host" default="web" options="runestone" legacy-options="aim"/>
             <pi:pub-attribute name="portable" default="no" options="yes"/>
+            <pi:pub-attribute name="sage-server" default="runestone" options="public"/>
         </platform>
         <interactives>
             <pi:pub-attribute name="resize-behavior" default="fixed-height" options="responsive"/>

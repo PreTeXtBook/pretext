@@ -446,10 +446,13 @@
                     attribute logic { "linear" | "tree" }?,
                     attribute upbutton { "yes" | "no" }?
                 }
+
+            # "@sage-server" is "runestone" only when "@host" is "runestone"
             Platform =
                 element platform {
                     attribute host { "web" | "runestone" }?,
-                    attribute portable { "yes" | "no" }?
+                    attribute portable { "yes" | "no" }?,
+                    attribute sage-server { "runestone" | "public" }?
                 }
 
             # The theme's CSS may be hosted apart from the Javascript, so a
