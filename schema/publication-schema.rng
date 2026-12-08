@@ -814,6 +814,14 @@
           </choice>
         </attribute>
       </optional>
+      <optional>
+        <attribute name="visibility">
+          <choice>
+            <value>public</value>
+            <value>unlisted</value>
+          </choice>
+        </attribute>
+      </optional>
       <interleave>
         <optional>
           <ref name="Analytics"/>
