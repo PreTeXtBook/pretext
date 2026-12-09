@@ -164,7 +164,7 @@
 
             <p>Unlisting is a request, not a lock.  Search engines from major companies honor it, but nothing forces a crawler to, and a page that is already in a search index leaves it only after the search engine visits again.  Anybody who has the address, or finds a link to it posted elsewhere, can still read every page.  For material that must stay private, host it behind a login, such as on a course management system.</p>
 
-            <p>A file named <c>robots.txt</c> is another way to address crawlers, and some crawlers consult only that file.  It must sit at the root of a web site, so it is not part of the <init>HTML</init> output; a publisher who controls the whole site can add one there.</p>
+            <p>A file named <c>robots.txt</c> is another way to address crawlers, and some crawlers consult only that file.  It must sit at the root of a web site, so it is not part of the <init>HTML</init> output; a publisher who controls the whole site can add one there.  But do not use <c>robots.txt</c> to block the pages of an unlisted publication.  A crawler that obeys <c>robots.txt</c> never reads a blocked page, so the crawler never sees the request not to index the page, and a search engine can still list the address of a blocked page when another site links to that page.</p>
         </subsection>
 
         <subsection xml:id="video-embedding">
