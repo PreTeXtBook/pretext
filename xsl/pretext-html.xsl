@@ -493,6 +493,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <!-- Open Graph Protocol only in "meta" elements, within "head" -->
             <head xmlns:og="http://ogp.me/ns#" xmlns:book="https://ogp.me/ns/book#">
                 <meta http-equiv="refresh" content="0; URL='{$html-index-page}'" />
+                <xsl:call-template name="robots-meta-element"/>
                 <!-- Add a canonical link here, in generic build case? -->
                 <!-- more "meta" elements for discovery -->
                 <xsl:call-template name="social-meta-info"/>
@@ -11760,6 +11761,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
 <!-- Start with what is required by iframes -->
 <xsl:variable name="file-wrap-iframe-head-cache">
+    <xsl:call-template name="robots-meta-element"/>
     <xsl:call-template name="fonts"/>
     <xsl:call-template name="font-awesome"/>
     <xsl:call-template name="css"/>
@@ -12130,6 +12132,28 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <xsl:text>Authored in PreTeXt</xsl:text>
         </xsl:attribute>
     </meta>
+</xsl:template>
+
+<!-- ########### -->
+<!-- Meta robots -->
+<!-- ########### -->
+
+<!-- A publisher's choice of "html/@visibility" becomes an        -->
+<!-- instruction to search engines and other crawlers.  A public  -->
+<!-- publication invites them to index its pages and follow its   -->
+<!-- links.  An unlisted publication is readable by anybody with  -->
+<!-- its address, but asks them to not.  A crawler may ignore     -->
+<!-- the request.  With no choice made, there is no element, so   -->
+<!-- the output shows whether a publisher opted in or out.        -->
+<xsl:template name="robots-meta-element">
+    <xsl:choose>
+        <xsl:when test="$visibility = 'public'">
+            <meta name="robots" content="index, follow"/>
+        </xsl:when>
+        <xsl:when test="$visibility = 'unlisted'">
+            <meta name="robots" content="noindex, nofollow"/>
+        </xsl:when>
+    </xsl:choose>
 </xsl:template>
 
 <!-- ################### -->

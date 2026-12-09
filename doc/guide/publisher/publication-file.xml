@@ -1057,6 +1057,19 @@
             </ul>See <xref ref="short-answer-exercises"/> for details.</p>
         </subsection>
 
+        <subsection xml:id="online-visibility-options" label="online-visibility-options">
+            <title>Visibility to Search Engines</title>
+            <idx><h>visibility of a publication</h></idx>
+            <idx><h>unlisted publication</h></idx>
+
+            <p>The<cd>
+                <cline>/publication/html</cline>
+            </cd>element can have an attribute <attr>visibility</attr> with values:<ul>
+                <li><c>public</c>: every page invites search engines and other crawlers to index it and to follow its links.</li>
+                <li><c>unlisted</c>: every page asks search engines and other crawlers to not index it and to not follow its links.</li>
+            </ul>There is no default.  Without the attribute, pages carry no instruction for search engines.  See <xref ref="online-html-visibility"/> for details.</p>
+        </subsection>
+
         <subsection xml:id="html-asymptote-link-options">
             <title><latex/> Asymptote <q>Click to Enlarge</q> Links</title>
             <idx><h>Asymptote links</h><h>HTML</h></idx>
