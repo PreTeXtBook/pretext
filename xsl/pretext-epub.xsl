@@ -1288,6 +1288,7 @@
                 <xsl:attribute name="src">
                     <xsl:value-of select="$filename"/>
                 </xsl:attribute>
+                <xsl:apply-templates select="." mode="alternative-text"/>
                 <xsl:if test="@width">
                     <xsl:attribute name="style">
                         <xsl:text>width: </xsl:text>
@@ -1304,6 +1305,10 @@
                         </xsl:call-template>
                     </summary>
                     <div>
+                        <!-- the target of the image's "aria-describedby" -->
+                        <xsl:attribute name="id">
+                            <xsl:apply-templates select="." mode="describedby-id"/>
+                        </xsl:attribute>
                         <!-- 80% of the available width, however narrow    -->
                         <!-- the image; in a "sidebyside" panel, the panel -->
                         <xsl:if test="not(&SBS-LAYOUT-FILTER;)">
