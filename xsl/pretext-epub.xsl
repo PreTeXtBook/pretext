@@ -1299,10 +1299,12 @@
             </xsl:element>
             <xsl:if test="description">
                 <details class="image-description">
+                    <!-- A word, not an icon: an EPUB carries no icon font, -->
+                    <!-- and the word names the control for a screen reader -->
                     <summary>
-                        <xsl:call-template name="insert-symbol">
-                            <xsl:with-param name="name" select="'description'"/>
-                        </xsl:call-template>
+                        <xsl:apply-templates select="." mode="type-name">
+                            <xsl:with-param name="string-id" select="'description'"/>
+                        </xsl:apply-templates>
                     </summary>
                     <div>
                         <!-- the target of the image's "aria-describedby" -->
