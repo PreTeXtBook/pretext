@@ -874,7 +874,16 @@
                     <xsl:when test="$b-authored-cover">
                         <section epub:type="cover">
                             <!-- https://ebookflightdeck.com/handbook/coverimage   -->
-                            <img src="{$epub-cover-dest}" alt="cover image"/>
+                            <!-- The alternative text is the title the cover shows -->
+                            <img src="{$epub-cover-dest}" role="doc-cover">
+                                <xsl:attribute name="alt">
+                                    <xsl:apply-templates select="$document-root" mode="title-plain"/>
+                                    <xsl:if test="$document-root/subtitle">
+                                        <xsl:text>: </xsl:text>
+                                        <xsl:apply-templates select="$document-root" mode="subtitle-plain"/>
+                                    </xsl:if>
+                                </xsl:attribute>
+                            </img>
                         </section>
                     </xsl:when>
                     <xsl:otherwise>
