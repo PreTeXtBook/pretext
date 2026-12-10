@@ -6538,25 +6538,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <xsl:attribute name="class">
                     <xsl:text>contained</xsl:text>
                 </xsl:attribute>
-                <!-- alt attribute for accessibility -->
-                <xsl:choose>
-                    <xsl:when test="@decorative = 'yes'">
-                        <xsl:attribute name="alt"/>
-                    </xsl:when>
-                    <xsl:when test="not(string(shortdescription) = '')">
-                        <xsl:attribute name="alt">
-                            <xsl:apply-templates select="shortdescription" />
-                        </xsl:attribute>
-                    </xsl:when>
-                    <xsl:when test="description">
-                        <xsl:attribute name="alt">
-                            <xsl:text>described in detail following the image</xsl:text>
-                        </xsl:attribute>
-                        <xsl:attribute name="aria-describedby">
-                            <xsl:apply-templates select="." mode="describedby-id"/>
-                        </xsl:attribute>
-                    </xsl:when>
-                </xsl:choose>
+                <xsl:apply-templates select="." mode="alternative-text"/>
                 <xsl:if test="@rotate">
                     <xsl:attribute name="style">
                         <xsl:text>transform: rotate(</xsl:text>
@@ -6802,25 +6784,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <xsl:attribute name="class">
             <xsl:text>contained</xsl:text>
         </xsl:attribute>
-        <!-- alt attribute for accessibility -->
-        <xsl:choose>
-            <xsl:when test="@decorative = 'yes'">
-                <xsl:attribute name="alt"/>
-            </xsl:when>
-            <xsl:when test="shortdescription">
-                <xsl:attribute name="alt">
-                    <xsl:apply-templates select="shortdescription"/>
-                </xsl:attribute>
-            </xsl:when>
-            <xsl:when test="description">
-                <xsl:attribute name="alt">
-                    <xsl:text>described in detail following the image</xsl:text>
-                </xsl:attribute>
-                <xsl:attribute name="aria-describedby">
-                    <xsl:apply-templates select="." mode="describedby-id"/>
-                </xsl:attribute>
-            </xsl:when>
-        </xsl:choose>
+        <xsl:apply-templates select="." mode="alternative-text"/>
     </img>
 </xsl:template>
 
@@ -7021,6 +6985,33 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
 <!-- In a panel of a "sidebyside" a description fills the panel -->
 <xsl:template match="image|interactive" mode="description-style"/>
+
+<!-- The "alt" attribute of an "img" for an image, the text a  -->
+<!-- screen reader speaks in place of the picture.  An empty   -->
+<!-- value marks a decorative image, which is skipped.  An     -->
+<!-- image with neither description gets no attribute at all,  -->
+<!-- rather than an empty one that would hide information, and -->
+<!-- validation warns its author.                              -->
+<xsl:template match="image" mode="alternative-text">
+    <xsl:choose>
+        <xsl:when test="@decorative = 'yes'">
+            <xsl:attribute name="alt"/>
+        </xsl:when>
+        <xsl:when test="not(string(shortdescription) = '')">
+            <xsl:attribute name="alt">
+                <xsl:apply-templates select="shortdescription"/>
+            </xsl:attribute>
+        </xsl:when>
+        <xsl:when test="description">
+            <xsl:attribute name="alt">
+                <xsl:text>described in detail following the image</xsl:text>
+            </xsl:attribute>
+            <xsl:attribute name="aria-describedby">
+                <xsl:apply-templates select="." mode="describedby-id"/>
+            </xsl:attribute>
+        </xsl:when>
+    </xsl:choose>
+</xsl:template>
 
 <!-- Utility template so "aria-describedby" values are consistent -->
 <xsl:template match="image|interactive[@platform|@desmos|@calcplot3d|@circuitjs|@iframe]" mode="describedby-id">
