@@ -240,6 +240,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <figure xml:id="figure-prefigure-tangent">
                     <caption>The graph of a function and a tangent line</caption>
                     <image width="60%">
+                        <shortdescription>The graph of a wavy function, with its tangent line at the point where x is 1</shortdescription>
                         <prefigure label="prefigure-tangent"
                                    xmlns="https://prefigure.org">
                             <diagram dimensions="(300,300)" margins="5">
@@ -271,12 +272,15 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <p>A Scalable Vector Graphics (SVG) image created externally in Sage and then included here as a vector image (no file extension given).</p>
                 <figure xml:id="complete-graph">
                     <caption>A complete graph on 16 vertices</caption>
-                    <image source="complete-graph" width="70%"/>
+                    <image source="complete-graph" width="70%">
+                        <shortdescription>Sixteen vertices evenly spaced around a circle, with an edge joining every pair</shortdescription>
+                    </image>
                 </figure>
                 <p>A Scalable Vector Graphics (SVG) image described by Sage commands, which is produced by the <c>pretext</c> script.</p>
                 <figure xml:id="figure-sage-multigraph">
                     <caption>A Sage multigraph of a sentence</caption>
                     <image xml:id="sageplot-sentence-multigraph" width="50%">
+                        <shortdescription>A directed graph on the characters of a sentence, each character joined to the next</shortdescription>
                         <sageplot>
                             stnc = 'I am a cool multiedge graph with loops'
                             g = DiGraph({}, loops=True, multiedges=True)
@@ -290,7 +294,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <figure xml:id="figure-tikz-electronics">
                     <caption>TikZ Electronics Diagram</caption>
                     <image xml:id="tikz-electronics">
-                        <alttext>A pile of electronic components wired together</alttext>
+                        <shortdescription>Block diagram of a first-order noise shaper feeding a second-order noise shaper</shortdescription>
                         <latex-image><!-- CDATA prevents certain LaTeX code from being interpreted as xml --><![CDATA[\tikzset{%
                       block/.style    = {draw, thick, rectangle, minimum height = 3em,
                         minimum width = 3em},
@@ -400,7 +404,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <section>
                 <title>Additional stress testing</title>
                 <p>We repeat an image created from an external file, because the EPUB format only wants the file noted once.</p>
-                <image source="complete-graph" width="70%"/>
+                <image source="complete-graph" width="70%">
+                    <shortdescription>Sixteen vertices evenly spaced around a circle, with an edge joining every pair</shortdescription>
+                </image>
                 <p>We like to put <init>URL</init>s into footnotes, especially for formats like this where they may not be active.  This output is from <url href="https://pretextbook.org"><pretext/></url><fn><c>pretextbook.org</c></fn>.</p>
                 <p>We make a reference to some math in another chapter
                 <xref ref="equation-conclude"/> in order to test that
