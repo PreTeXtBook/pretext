@@ -460,7 +460,66 @@
             <xsl:text>Z</xsl:text>
         </xsl:element>
         <meta name="cover" content="{$xhtml-dir}/{$epub-cover-dest}" />
+        <xsl:call-template name="accessibility-metadata"/>
     </metadata>
+</xsl:template>
+
+<!-- Accessibility metadata, required of every EPUB, which reading -->
+<!-- systems and stores show to a reader before a purchase.  The   -->
+<!-- vocabulary is schema.org's, as EPUB Accessibility specifies.  -->
+<!-- Each value is written only when the source makes it true.  An -->
+<!-- image counts as described when the template that writes its   -->
+<!-- "alt" attribute writes one.  Mathematics always has a text    -->
+<!-- form: speech inside an SVG image, MathML, or speech as text.  -->
+<xsl:template name="accessibility-metadata" xmlns="http://www.idpf.org/2007/opf">
+    <xsl:variable name="images" select="$document-root//image"/>
+    <xsl:variable name="alternative-texts-rtf">
+        <xsl:for-each select="$images">
+            <pi:image>
+                <xsl:apply-templates select="." mode="alternative-text"/>
+            </pi:image>
+        </xsl:for-each>
+    </xsl:variable>
+    <xsl:variable name="b-images-described" select="not(exsl:node-set($alternative-texts-rtf)/pi:image[not(@alt)])"/>
+    <xsl:variable name="b-has-math" select="boolean($document-root//m|$document-root//md)"/>
+    <xsl:variable name="b-visual" select="$images or ($b-has-math and ($math.format = 'svg'))"/>
+    <!-- how the content is perceived -->
+    <meta property="schema:accessMode">textual</meta>
+    <xsl:if test="$b-visual">
+        <meta property="schema:accessMode">visual</meta>
+    </xsl:if>
+    <!-- which ways of perceiving suffice for the whole -->
+    <xsl:if test="$b-visual">
+        <meta property="schema:accessModeSufficient">textual,visual</meta>
+    </xsl:if>
+    <xsl:if test="$b-images-described">
+        <meta property="schema:accessModeSufficient">textual</meta>
+    </xsl:if>
+    <!-- features, each one a promise -->
+    <meta property="schema:accessibilityFeature">tableOfContents</meta>
+    <meta property="schema:accessibilityFeature">readingOrder</meta>
+    <meta property="schema:accessibilityFeature">structuralNavigation</meta>
+    <xsl:if test="$images and $b-images-described">
+        <meta property="schema:accessibilityFeature">alternativeText</meta>
+    </xsl:if>
+    <xsl:if test="$images/description">
+        <meta property="schema:accessibilityFeature">longDescription</meta>
+    </xsl:if>
+    <xsl:if test="$b-has-math">
+        <xsl:choose>
+            <xsl:when test="$math.format = 'svg'">
+                <meta property="schema:accessibilityFeature">describedMath</meta>
+            </xsl:when>
+            <xsl:when test="($math.format = 'mml') or $b-kindle">
+                <meta property="schema:accessibilityFeature">MathML</meta>
+            </xsl:when>
+        </xsl:choose>
+    </xsl:if>
+    <xsl:if test="$document-root/backmatter/index">
+        <meta property="schema:accessibilityFeature">index</meta>
+    </xsl:if>
+    <!-- no conversion can see a hazard inside an author's image -->
+    <meta property="schema:accessibilityHazard">unknown</meta>
 </xsl:template>
 
 <!-- manifest element required as second element of package    -->
