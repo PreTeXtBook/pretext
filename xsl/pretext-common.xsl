@@ -6561,8 +6561,11 @@ Book (with parts), "section" at level 3
                 </xsl:variable>
                 <!-- lowercase first letter of primary sort key    -->
                 <!-- used later to group items by letter in output -->
+                <!-- Leading whitespace is never the letter: math  -->
+                <!-- rendered as MathML begins with a newline, and -->
+                <!-- the letter becomes part of an HTML id         -->
                 <xsl:attribute name="letter">
-                    <xsl:value-of select="translate(substring($letter-content,1,1), &UPPERCASE;, &LOWERCASE;)"/>
+                    <xsl:value-of select="translate(substring(normalize-space($letter-content),1,1), &UPPERCASE;, &LOWERCASE;)"/>
                 </xsl:attribute>
                 <xsl:choose>
                     <!-- simple mixed-content first, no structure -->
