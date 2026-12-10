@@ -936,9 +936,49 @@
                         <xsl:apply-templates select="$document-root" mode="nav-entry"/>
                     </ol>
                 </nav>
+                <!-- The places a reading system offers as direct jumps.  -->
+                <!-- "hidden" keeps the list off the page, since reading  -->
+                <!-- systems read it from the markup, not from the screen -->
+                <nav epub:type="landmarks" hidden="">
+                    <ol>
+                        <li>
+                            <a epub:type="toc" href="#toc">
+                                <xsl:apply-templates select="$document-root" mode="type-name">
+                                    <xsl:with-param name="string-id" select="'toc'"/>
+                                </xsl:apply-templates>
+                            </a>
+                        </li>
+                        <xsl:call-template name="landmark-entry">
+                            <xsl:with-param name="division" select="($document-root/part|$document-root/chapter|$document-root/section|$document-root[not(part|chapter|section)])[1]"/>
+                            <xsl:with-param name="type" select="'bodymatter'"/>
+                        </xsl:call-template>
+                        <xsl:call-template name="landmark-entry">
+                            <xsl:with-param name="division" select="$document-root/backmatter/index[1]"/>
+                            <xsl:with-param name="type" select="'index'"/>
+                        </xsl:call-template>
+                    </ol>
+                </nav>
             </body>
         </html>
     </exsl:document>
+</xsl:template>
+
+<!-- One entry of the landmarks, for a division that is present; -->
+<!-- the start of the main matter, or the index                  -->
+<xsl:template name="landmark-entry">
+    <xsl:param name="division"/>
+    <xsl:param name="type"/>
+
+    <xsl:if test="$division">
+        <li>
+            <a epub:type="{$type}">
+                <xsl:attribute name="href">
+                    <xsl:apply-templates select="$division" mode="containing-filename"/>
+                </xsl:attribute>
+                <xsl:apply-templates select="$division" mode="title-simple"/>
+            </a>
+        </li>
+    </xsl:if>
 </xsl:template>
 
 <!-- One "li" of the navigation document per file of the spine. -->
