@@ -1439,7 +1439,12 @@
         <xsl:attribute name="id">
             <xsl:value-of select="$hid"/>
         </xsl:attribute>
-        <a class="url" epub:type="noteref" role="doc-noteref" href="{$endnote-file}#{$hid}">
+        <a class="url" epub:type="noteref" role="doc-noteref">
+            <xsl:attribute name="href">
+                <xsl:value-of select="$endnote-file"/>
+                <xsl:text>#</xsl:text>
+                <xsl:apply-templates select="." mode="endnote-id"/>
+            </xsl:attribute>
             <!-- Older Kindles don't always support pop-ups, so -->
             <!-- create infrastructure for endnotes to jump back-->
             <xsl:if test="$b-kindle">
@@ -1471,7 +1476,10 @@
             <xsl:apply-templates select="." mode="heading-full"/>
         </a>
     </xsl:if>
-    <aside epub:type="footnote" role="doc-footnote" id="{$hid}">
+    <aside epub:type="footnote" role="doc-footnote">
+        <xsl:attribute name="id">
+            <xsl:apply-templates select="." mode="endnote-id"/>
+        </xsl:attribute>
         <!-- mode="body" gets too much CSS -->
         <xsl:apply-templates select="." mode="wrapped-content"/>
     </aside>
@@ -1491,7 +1499,12 @@
         <xsl:attribute name="id">
             <xsl:apply-templates select="." mode="html-id" />
         </xsl:attribute>
-        <a epub:type="noteref" role="doc-noteref" href="{$endnote-file}#{$hid}">
+        <a epub:type="noteref" role="doc-noteref">
+            <xsl:attribute name="href">
+                <xsl:value-of select="$endnote-file"/>
+                <xsl:text>#</xsl:text>
+                <xsl:apply-templates select="." mode="endnote-id"/>
+            </xsl:attribute>
             <xsl:if test="$b-kindle">
                 <xsl:attribute name="id">
                     <xsl:value-of select="$hid"/>
@@ -1508,7 +1521,10 @@
     <xsl:variable name="hid">
         <xsl:apply-templates select="." mode="html-id" />
     </xsl:variable>
-    <aside epub:type="footnote" role="doc-footnote" id="{$hid}">
+    <aside epub:type="footnote" role="doc-footnote">
+        <xsl:attribute name="id">
+            <xsl:apply-templates select="." mode="endnote-id"/>
+        </xsl:attribute>
         <xsl:choose>
             <xsl:when test="$b-kindle">
                 <a epub:type="backlink" role="doc-backlink">
@@ -1529,6 +1545,15 @@
         <!-- process as mixed-content, don't yet allow paragraphs -->
         <xsl:apply-templates select="node()" />
     </aside>
+</xsl:template>
+
+<!-- The id of a note in the endnotes file.  The note's marker  -->
+<!-- has the plain id, and a marker can land in the endnotes    -->
+<!-- file too: a footnote inside an aside has its marker in the -->
+<!-- aside's own endnote.  So the note's id differs.            -->
+<xsl:template match="fn|&ASIDE-LIKE;" mode="endnote-id">
+    <xsl:apply-templates select="." mode="html-id"/>
+    <xsl:text>-endnote</xsl:text>
 </xsl:template>
 
 <!-- BackMatter Endnotes page -->
