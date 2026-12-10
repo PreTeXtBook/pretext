@@ -2637,7 +2637,10 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <stack>
                     <!-- 2023-02-07: wrapping in a URL failed    -->
                     <!-- for a LaTeX build of the sample article -->
-                    <image>
+                    <!-- The QR code is decorative: the links below -->
+                    <!-- carry the same addresses as text, so a     -->
+                    <!-- screen reader skips the picture            -->
+                    <image decorative="yes">
                         <xsl:attribute name="pi:generated">
                             <xsl:text>qrcode/</xsl:text>
                             <xsl:apply-templates select="." mode="assembly-id"/>
