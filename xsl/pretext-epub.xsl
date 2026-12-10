@@ -21,9 +21,10 @@
                 xmlns:epub="http://www.idpf.org/2007/ops"
                 xmlns:exsl="http://exslt.org/common"
                 xmlns:date="http://exslt.org/dates-and-times"
+                xmlns:str="http://exslt.org/strings"
                 xmlns:pf="https://prefigure.org"
                 exclude-result-prefixes="pi svg math epub pf"
-                extension-element-prefixes="exsl date">
+                extension-element-prefixes="exsl date str">
 
 <!-- Trade on HTML markup, numbering, chunking, etc. -->
 <!-- Override as pecularities of EPUB conversion arise -->
@@ -518,8 +519,95 @@
     <xsl:if test="$document-root/backmatter/index">
         <meta property="schema:accessibilityFeature">index</meta>
     </xsl:if>
-    <!-- no conversion can see a hazard inside an author's image -->
-    <meta property="schema:accessibilityHazard">unknown</meta>
+    <!-- Hazards are the author's to declare, in "docinfo", since no -->
+    <!-- conversion can see one inside an author's image.  A list    -->
+    <!-- names the hazards present, so a hazard the list omits is    -->
+    <!-- absent.  With no declaration, the hazards are unknown.      -->
+    <xsl:variable name="hazards" select="normalize-space($docinfo/accessibility/@hazards)"/>
+    <xsl:variable name="hazard-tokens" select="str:tokenize($hazards, ' ')"/>
+    <xsl:variable name="b-hazards-listed" select="$hazard-tokens and not($hazards = 'unknown') and not($hazards = 'none') and not($hazard-tokens[not(. = 'flashing') and not(. = 'motion-simulation') and not(. = 'sound')])"/>
+    <xsl:choose>
+        <xsl:when test="$hazards = 'none'">
+            <meta property="schema:accessibilityHazard">none</meta>
+        </xsl:when>
+        <xsl:when test="$b-hazards-listed">
+            <meta property="schema:accessibilityHazard">
+                <xsl:choose>
+                    <xsl:when test="$hazard-tokens[. = 'flashing']">
+                        <xsl:text>flashing</xsl:text>
+                    </xsl:when>
+                    <xsl:otherwise>
+                        <xsl:text>noFlashingHazard</xsl:text>
+                    </xsl:otherwise>
+                </xsl:choose>
+            </meta>
+            <meta property="schema:accessibilityHazard">
+                <xsl:choose>
+                    <xsl:when test="$hazard-tokens[. = 'motion-simulation']">
+                        <xsl:text>motionSimulation</xsl:text>
+                    </xsl:when>
+                    <xsl:otherwise>
+                        <xsl:text>noMotionSimulationHazard</xsl:text>
+                    </xsl:otherwise>
+                </xsl:choose>
+            </meta>
+            <meta property="schema:accessibilityHazard">
+                <xsl:choose>
+                    <xsl:when test="$hazard-tokens[. = 'sound']">
+                        <xsl:text>sound</xsl:text>
+                    </xsl:when>
+                    <xsl:otherwise>
+                        <xsl:text>noSoundHazard</xsl:text>
+                    </xsl:otherwise>
+                </xsl:choose>
+            </meta>
+        </xsl:when>
+        <xsl:otherwise>
+            <xsl:if test="not($hazards = '') and not($hazards = 'unknown')">
+                <xsl:message>PTX:WARNING: "docinfo/accessibility/@hazards" is "<xsl:value-of select="$hazards"/>", which is not "unknown", "none", or a list of "flashing", "motion-simulation" and "sound".  The EPUB declares its hazards unknown.</xsl:message>
+            </xsl:if>
+            <meta property="schema:accessibilityHazard">unknown</meta>
+        </xsl:otherwise>
+    </xsl:choose>
+    <!-- A claim of conformance is made of one format, so a claim   -->
+    <!-- for EPUB is in "docinfo/accessibility/epub".  The claim    -->
+    <!-- names who evaluated the EPUB, as EPUB Accessibility        -->
+    <!-- requires.  The value is a WCAG version and level, such as  -->
+    <!-- "wcag-2.2-aa", and any other value makes no claim.         -->
+    <xsl:variable name="conformance" select="normalize-space($docinfo/accessibility/epub/@conformance)"/>
+    <xsl:variable name="certifier" select="normalize-space($docinfo/accessibility/epub/@certifier)"/>
+    <xsl:variable name="wcag" select="substring-after($conformance, 'wcag-')"/>
+    <xsl:choose>
+        <xsl:when test="$conformance = ''"/>
+        <xsl:when test="not(contains(' wcag-2.0-a wcag-2.0-aa wcag-2.1-a wcag-2.1-aa wcag-2.2-a wcag-2.2-aa ', concat(' ', $conformance, ' ')))">
+            <xsl:message>PTX:WARNING: "docinfo/accessibility/epub/@conformance" is "<xsl:value-of select="$conformance"/>", which is not a version and level of WCAG, such as "wcag-2.2-aa".  The EPUB makes no claim of conformance.</xsl:message>
+        </xsl:when>
+        <xsl:when test="$certifier = ''">
+            <xsl:message>PTX:WARNING: a claim of conformance for an EPUB needs the name of whoever evaluated it, as "docinfo/accessibility/epub/@certifier".  The EPUB makes no claim of conformance.</xsl:message>
+        </xsl:when>
+        <xsl:otherwise>
+            <meta property="dcterms:conformsTo">
+                <xsl:text>EPUB Accessibility 1.1 - WCAG </xsl:text>
+                <xsl:value-of select="substring-before($wcag, '-')"/>
+                <xsl:text> Level </xsl:text>
+                <xsl:value-of select="translate(substring-after($wcag, '-'), 'a', 'A')"/>
+            </meta>
+            <meta property="a11y:certifiedBy">
+                <xsl:value-of select="$certifier"/>
+            </meta>
+        </xsl:otherwise>
+    </xsl:choose>
+    <!-- The summary is the author's, in "docinfo": prose that      -->
+    <!-- complements the metadata above and names any known         -->
+    <!-- deficiency (EPUB Accessibility 1.1,                        -->
+    <!-- https://www.w3.org/TR/epub-a11y-11/, section 2.2).         -->
+    <!-- Without one, the package has no summary.                   -->
+    <xsl:variable name="summary" select="normalize-space($docinfo/accessibility/summary)"/>
+    <xsl:if test="not($summary = '')">
+        <meta property="schema:accessibilitySummary">
+            <xsl:value-of select="$summary"/>
+        </meta>
+    </xsl:if>
 </xsl:template>
 
 <!-- manifest element required as second element of package    -->
