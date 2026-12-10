@@ -1529,7 +1529,16 @@
             <xsl:when test="$b-kindle">
                 <a epub:type="backlink" role="doc-backlink">
                     <xsl:attribute name="href">
-                        <xsl:apply-templates select="." mode="containing-filename"/>
+                        <!-- the marker of a footnote inside an aside -->
+                        <!-- is in the aside's endnote, in this file  -->
+                        <xsl:choose>
+                            <xsl:when test="ancestor::*[&ASIDE-FILTER;]">
+                                <xsl:value-of select="$endnote-file"/>
+                            </xsl:when>
+                            <xsl:otherwise>
+                                <xsl:apply-templates select="." mode="containing-filename"/>
+                            </xsl:otherwise>
+                        </xsl:choose>
                         <xsl:text>#</xsl:text>
                         <xsl:value-of select="$hid"/>
                         <xsl:text>-kindle-return</xsl:text>
