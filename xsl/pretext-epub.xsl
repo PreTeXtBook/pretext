@@ -1802,6 +1802,17 @@
 <!-- future changes.                                               -->
 <xsl:template match="svg:svg/@focusable" mode="svg-edit"/>
 
+<!-- MathJax 4.1.3 draws an equation that has a number in an SVG   -->
+<!-- of width "100%", and moves the "viewBox" of that SVG into     -->
+<!-- "data-mjx-viewBox", for the magnifier of the MathJax explorer -->
+<!-- to read.  An EPUB runs no MathJax script.  The name of a      -->
+<!-- custom data attribute may not contain a capital letter (HTML  -->
+<!-- Living Standard, section 3.2.6.6,                             -->
+<!-- https://html.spec.whatwg.org/multipage/dom.html).  A page of  -->
+<!-- an EPUB is XML, which keeps the capital, and EPUBCheck 5.3.0  -->
+<!-- reports the capital as an error (HTM_061).                    -->
+<xsl:template match="svg:svg/@data-mjx-viewBox" mode="svg-edit"/>
+
 <!-- We don't want any permalinks in epub -->
 <xsl:template match="*" mode="permalink"/>
 
