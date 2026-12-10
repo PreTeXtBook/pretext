@@ -917,7 +917,7 @@
                 <title>Table of Contents</title>
             </head>
             <body class="ptx-content epub" epub:type="frontmatter">
-                <nav epub:type="toc" id="toc">
+                <nav epub:type="toc" role="doc-toc" id="toc">
                     <h2>Table of Contents</h2>
                     <ol>
                         <!-- The whole document, so the navigation mirrors the spine:   -->
@@ -1390,7 +1390,7 @@
         <xsl:attribute name="id">
             <xsl:value-of select="$hid"/>
         </xsl:attribute>
-        <a class="url" epub:type="noteref" href="{$endnote-file}#{$hid}">
+        <a class="url" epub:type="noteref" role="doc-noteref" href="{$endnote-file}#{$hid}">
             <!-- Older Kindles don't always support pop-ups, so -->
             <!-- create infrastructure for endnotes to jump back-->
             <xsl:if test="$b-kindle">
@@ -1412,7 +1412,7 @@
     <!-- Older Kindles don't always support pop-ups, so -->
     <!-- create infrastructure for endnotes to jump back-->
     <xsl:if test="$b-kindle">
-        <a epub:type="noteref">
+        <a epub:type="backlink" role="doc-backlink">
             <xsl:attribute name="href">
                 <xsl:apply-templates select="." mode="containing-filename"/>
                 <xsl:text>#</xsl:text>
@@ -1422,14 +1422,17 @@
             <xsl:apply-templates select="." mode="heading-full"/>
         </a>
     </xsl:if>
-    <aside epub:type="footnote" id="{$hid}">
+    <aside epub:type="footnote" role="doc-footnote" id="{$hid}">
         <!-- mode="body" gets too much CSS -->
         <xsl:apply-templates select="." mode="wrapped-content"/>
     </aside>
 </xsl:template>
 
 <!-- Footnotes -->
-<!-- Drop a marker as a superscript -->
+<!-- Drop a marker as a superscript.  Here, and for the notes   -->
+<!-- themselves, each "epub:type" has beside it the "role" from -->
+<!-- Digital Publishing ARIA, which is what a screen reader     -->
+<!-- understands.                                               -->
 <xsl:template match="fn">
     <xsl:variable name="hid">
         <xsl:apply-templates select="." mode="html-id" />
@@ -1439,7 +1442,7 @@
         <xsl:attribute name="id">
             <xsl:apply-templates select="." mode="html-id" />
         </xsl:attribute>
-        <a epub:type="noteref" href="{$endnote-file}#{$hid}">
+        <a epub:type="noteref" role="doc-noteref" href="{$endnote-file}#{$hid}">
             <xsl:if test="$b-kindle">
                 <xsl:attribute name="id">
                     <xsl:value-of select="$hid"/>
@@ -1456,10 +1459,10 @@
     <xsl:variable name="hid">
         <xsl:apply-templates select="." mode="html-id" />
     </xsl:variable>
-    <aside epub:type="footnote" id="{$hid}">
+    <aside epub:type="footnote" role="doc-footnote" id="{$hid}">
         <xsl:choose>
             <xsl:when test="$b-kindle">
-                <a epub:type="noteref">
+                <a epub:type="backlink" role="doc-backlink">
                     <xsl:attribute name="href">
                         <xsl:apply-templates select="." mode="containing-filename"/>
                         <xsl:text>#</xsl:text>
