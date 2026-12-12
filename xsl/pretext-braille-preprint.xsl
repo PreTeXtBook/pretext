@@ -1876,6 +1876,12 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:apply-templates select="." mode="number"/>
 </xsl:template>
 
+<!-- The number of a one-line "md" is the number of its "mrow", which -->
+<!-- the meld puts inside "math-original".                            -->
+<xsl:template match="md[@pi:authored-one-line]" mode="serial-number">
+    <xsl:apply-templates select="math-original/mrow" mode="serial-number"/>
+</xsl:template>
+
 <!-- A local tag on display mathematics takes the place of a number.    -->
 <!-- The target of a cross-reference to a one-line "md" is the "md",    -->
 <!-- and the meld puts "math-original" between the "md" and its "mrow". -->
