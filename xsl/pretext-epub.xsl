@@ -342,7 +342,11 @@
             <!-- Heading, div for this structural subdivision -->
             <section class="{local-name(.)}">
                 <xsl:apply-templates select="." mode="html-id-attribute"/>
-                <xsl:apply-templates select="." mode="section-heading" />
+                <!-- the heading of each page starts at the same level, -->
+                <!-- so the chapter's title ranks with its sections'    -->
+                <xsl:apply-templates select="." mode="section-heading">
+                    <xsl:with-param name="heading-level" select="$chunk-heading-level"/>
+                </xsl:apply-templates>
                 <xsl:apply-templates select="author|titlepage|abstract" />
                 <!-- deleted "nav" and summary links here -->
                 <!-- division companions become their own files, in the spine -->
