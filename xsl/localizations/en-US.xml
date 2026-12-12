@@ -271,7 +271,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <!-- Runestone Activities -->
     <!-- These terms will appear in student activity/engagement -->
     <!-- reports for an instructor of a Runestone course.       -->
-    <!-- Normally they will not be apparent to a reader.        -->
+    <!-- Normally they will not be apparent to a reader.  But   -->
+    <!-- in an EPUB, a screen reader speaks the word "program"  -->
+    <!-- when a program listing receives the keyboard focus.    -->
     <localization string-id='video'>Video</localization>
     <localization string-id='program'>Program</localization>
     <!-- Runestone Exercises -->

@@ -1234,6 +1234,43 @@
     </xsl:if>
 </xsl:template>
 
+<!-- A block that scrolls sideways must be reachable by keyboard,  -->
+<!-- so that a reader without a pointer can scroll it: WCAG 2.2    -->
+<!-- Success Criterion 2.1.1, checked by the rule named            -->
+<!-- "scrollable-region-focusable" of axe-core 4.11, which Ace by  -->
+<!-- DAISY 1.4.6 runs.  Reading systems differ on whether such a   -->
+<!-- block takes the focus by itself, so @tabindex asks for it.    -->
+<!-- The block becomes a "group" named by its type, which a screen -->
+<!-- reader announces when the focus arrives.                      -->
+<xsl:template match="program|console|pre|cd|tabular" mode="scrolling-block-attributes">
+    <xsl:attribute name="tabindex">
+        <xsl:text>0</xsl:text>
+    </xsl:attribute>
+    <xsl:attribute name="role">
+        <xsl:text>group</xsl:text>
+    </xsl:attribute>
+    <xsl:attribute name="aria-label">
+        <xsl:apply-templates select="." mode="scrolling-block-name"/>
+    </xsl:attribute>
+</xsl:template>
+
+<!-- A "console" or a "cd" displays as a code block, and a "tabular" is a table -->
+<xsl:template match="program|pre" mode="scrolling-block-name">
+    <xsl:apply-templates select="." mode="type-name"/>
+</xsl:template>
+
+<xsl:template match="console|cd" mode="scrolling-block-name">
+    <xsl:apply-templates select="." mode="type-name">
+        <xsl:with-param name="string-id" select="'pre'"/>
+    </xsl:apply-templates>
+</xsl:template>
+
+<xsl:template match="tabular" mode="scrolling-block-name">
+    <xsl:apply-templates select="." mode="type-name">
+        <xsl:with-param name="string-id" select="'table'"/>
+    </xsl:apply-templates>
+</xsl:template>
+
 <!-- ###### -->
 <!-- Images -->
 <!-- ###### -->

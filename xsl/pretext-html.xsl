@@ -8268,6 +8268,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <!-- the "natural width" case                       -->
             <!-- 100% width allows paragraph cells to be widest -->
             <div class="tabular-box natural-width">
+                <xsl:apply-templates select="." mode="scrolling-block-attributes"/>
                 <xsl:apply-templates select="." mode="tabular-inclusion">
                     <xsl:with-param name="b-original" select="$b-original" />
                     <xsl:with-param name="width" select="'100%'" />
@@ -8291,6 +8292,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     <xsl:value-of select="$layout/right-margin"/>
                     <xsl:text>%;</xsl:text>
                 </xsl:attribute>
+                <xsl:apply-templates select="." mode="scrolling-block-attributes"/>
                 <xsl:apply-templates select="." mode="tabular-inclusion">
                     <xsl:with-param name="b-original" select="$b-original"/>
                     <xsl:with-param name="width" select="concat($layout/width, '%')"/>
@@ -9337,6 +9339,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <xsl:text>code-display tex2jax_ignore</xsl:text>
             <xsl:call-template name="insert-clipboardable-class" />
         </xsl:attribute>
+        <xsl:apply-templates select="." mode="scrolling-block-attributes"/>
         <xsl:choose>
             <xsl:when test="not(@showspaces) or (@showspaces = 'none')">
                 <xsl:value-of select="." />
@@ -9358,6 +9361,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <xsl:text>code-display tex2jax_ignore</xsl:text>
             <xsl:call-template name="insert-clipboardable-class" />
         </xsl:attribute>
+        <xsl:apply-templates select="." mode="scrolling-block-attributes"/>
         <xsl:apply-templates select="cline" />
     </xsl:element>
 </xsl:template>
@@ -9380,9 +9384,15 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <xsl:text>code-block tex2jax_ignore</xsl:text>
             <xsl:call-template name="insert-clipboardable-class" />
         </xsl:attribute>
+        <xsl:apply-templates select="." mode="scrolling-block-attributes"/>
         <xsl:apply-templates select="." mode="interior"/>
     </pre>
 </xsl:template>
+
+<!-- A block that may scroll sideways, a program or a table, can carry -->
+<!-- attributes that make the block reachable by keyboard.  HTML adds  -->
+<!-- none; the EPUB conversion supplies them.                          -->
+<xsl:template match="*" mode="scrolling-block-attributes"/>
 
 <!-- ################## -->
 <!-- Special Characters -->
@@ -9968,6 +9978,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     <xsl:text> line-numbers</xsl:text>
                 </xsl:if>
             </xsl:attribute>
+            <xsl:apply-templates select="." mode="scrolling-block-attributes"/>
             <!-- Setup line highlighting and numbering -->
             <xsl:if test="@highlight-lines != ''">
                 <xsl:attribute name="data-line">
@@ -10080,6 +10091,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <xsl:text>console</xsl:text>
             <xsl:call-template name="insert-clipboardable-class" />
         </xsl:attribute>
+        <xsl:apply-templates select="." mode="scrolling-block-attributes"/>
         <xsl:apply-templates select="input|output"/>
     </pre>
 </xsl:template>
