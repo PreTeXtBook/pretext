@@ -37,7 +37,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0"
     xmlns:xml="http://www.w3.org/XML/1998/namespace"
     xmlns:str="http://exslt.org/strings"
+    xmlns:pi="http://pretextbook.org/2020/pretext/internal"
     extension-element-prefixes="str"
+    exclude-result-prefixes="pi"
 >
 
 <!-- Get internal ID's for filenames, etc -->
@@ -91,6 +93,21 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- (HTML, EPUB) needs a filename, not a bare fragment, and not     -->
 <!-- every reader honors the SVG link.                               -->
 <xsl:param name="math.cross-references" select="'no'"/>
+
+<!-- Braille places the label of a numbered display at the left of its   -->
+<!-- expression, wherever print puts it, as the first symbol of its      -->
+<!-- braille line [Nemeth Code 2022, 26.4.4].  With 'column', a display  -->
+<!-- with a numbered or tagged row is written as an alignment whose      -->
+<!-- first column holds the labels, so the Speech Rule Engine translates -->
+<!-- each label and pads the columns, keeping labels and the author's    -->
+<!-- alignment in line.  The default, 'tag', writes \tag{} for the right -->
+<!-- margin of print.                                                    -->
+<!--                                                                     -->
+<!-- [Nemeth Code 2022]  Braille Authority of North America, "The Nemeth -->
+<!-- Braille Code for Mathematics and Science Notation, 2022",           -->
+<!-- https://www.brailleauthority.org/sites/default/files/2024-02/       -->
+<!--     Nemeth_2022.pdf                                                 -->
+<xsl:param name="math.display-labels" select="'tag'"/>
 
 <!-- We import the HTML stylesheet since we want HTML versions of -->
 <!-- the math bits, but we don't need all the chunking machinery  -->
@@ -205,8 +222,77 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <xsl:attribute name="id">
             <xsl:apply-templates select="." mode="unique-id"/>
         </xsl:attribute>
-        <xsl:apply-templates select="."/>
+        <xsl:choose>
+            <xsl:when test="($math.display-labels = 'column') and self::md[mrow[(@pi:numbered = 'yes') or @tag]]">
+                <xsl:apply-templates select="." mode="labels-in-column"/>
+            </xsl:when>
+            <xsl:otherwise>
+                <xsl:apply-templates select="."/>
+            </xsl:otherwise>
+        </xsl:choose>
     </div>
+</xsl:template>
+
+<!-- A leading pair of columns holds the label: an empty right-aligned   -->
+<!-- column, then the label, so the author's own pairs of columns keep   -->
+<!-- their places.  "align*" accepts any number of columns and makes no  -->
+<!-- numbers of its own.  A row with no label has an empty group in its  -->
+<!-- place: with both leading cells empty, the Speech Rule Engine moves  -->
+<!-- the row left, out of alignment.  The label is mathematics, so it is -->
+<!-- in Nemeth like the display around it, as [Nemeth Code 2022, 26.4.4] -->
+<!-- permits, and its period is a decimal point.  Each "mrow" supplies   -->
+<!-- its own line break.  The behavior of the Speech Rule Engine         -->
+<!-- described here was found by testing its version 5.0.0-rc.4.         -->
+<xsl:template match="md" mode="labels-in-column">
+    <xsl:text>&#xa;\begin{align*}&#xa;</xsl:text>
+    <xsl:for-each select="mrow">
+        <xsl:text>&amp;</xsl:text>
+        <xsl:choose>
+            <xsl:when test="@tag">
+                <xsl:text>(</xsl:text>
+                <xsl:apply-templates select="@tag" mode="tag-symbol"/>
+                <xsl:text>)</xsl:text>
+            </xsl:when>
+            <xsl:when test="@pi:numbered = 'yes'">
+                <xsl:text>(</xsl:text>
+                <xsl:apply-templates select="." mode="number"/>
+                <xsl:text>)</xsl:text>
+            </xsl:when>
+            <xsl:otherwise>
+                <xsl:text>{}</xsl:text>
+            </xsl:otherwise>
+        </xsl:choose>
+        <xsl:text>&amp;</xsl:text>
+        <xsl:apply-templates select=".">
+            <xsl:with-param name="b-needs-tags" select="false()"/>
+        </xsl:apply-templates>
+    </xsl:for-each>
+    <xsl:text>\end{align*}&#xa;</xsl:text>
+</xsl:template>
+
+<!-- The symbols of a local tag come from the HTML conversion, characters  -->
+<!-- for the text of a \tag{}.  With labels in a column, the Speech Rule   -->
+<!-- Engine also reads a symbol, in the label column and in the \text{} of -->
+<!-- a cross-reference inside mathematics.  The Speech Rule Engine makes   -->
+<!-- the HTML dagger, double dagger and \# into the Nemeth dagger, double  -->
+<!-- dagger and number sign [Nemeth Code 2022, 9.1 and 20.3] in both       -->
+<!-- places, but has no braille for the HTML star (U+2736).  A "star" is   -->
+<!-- shorthand for the typographic asterisk, so with labels in a column    -->
+<!-- it is the character "*", which becomes the Nemeth asterisk            -->
+<!-- [Nemeth Code 2022, 9.1], not the Nemeth star; a macro such as \ast    -->
+<!-- fails in a \text{}.  The other branch repeats the HTML character,     -->
+<!-- since an override cannot call the template it replaces.  The          -->
+<!-- behavior of the Speech Rule Engine was found by testing its version   -->
+<!-- 5.0.0-rc.4.                                                           -->
+<xsl:template name="tag-star">
+    <xsl:choose>
+        <xsl:when test="$math.display-labels = 'column'">
+            <xsl:text>*</xsl:text>
+        </xsl:when>
+        <xsl:otherwise>
+            <xsl:text>&#x2736;</xsl:text>
+        </xsl:otherwise>
+    </xsl:choose>
 </xsl:template>
 
 
