@@ -187,6 +187,11 @@ def mathjax_latex(xml_source, pub_file, out_file, dest_dir, math_format, math_cr
         punctuation = "none"
     params = {}
     params["math.punctuation"] = punctuation
+    # braille puts the label of a numbered display at the left of its
+    # expression, as a column of the display, rather than in a \tag{}
+    # [Nemeth Code 2022, 26.4.4]; "extract-math.xsl" has the full citation
+    if math_format == "nemeth":
+        params["math.display-labels"] = "column"
     # a single-file target (XSL-FO/PDF) can ask that cross-references
     # inside mathematics become active internal links (an SVG "a")
     if math_cross_references:
