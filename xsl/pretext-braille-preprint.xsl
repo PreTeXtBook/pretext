@@ -452,6 +452,17 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <xsl:text>Tabular material is always implemented using a "linear table format".  A human transcriber may be able to improve small tables, or larger tables that could use multiple pages when embossed, by using a different format.</xsl:text>
             </segment>
         </xsl:if>
+        <!-- [Nemeth Code 2022, 26.4.4] the label of a displayed equation moves -->
+        <!-- to its left, and a transcriber's note, in the words of the sample  -->
+        <!-- note of the Code, says so.  Braille Authority of North America,    -->
+        <!-- "The Nemeth Braille Code for Mathematics and Science Notation,     -->
+        <!-- 2022", https://www.brailleauthority.org/sites/default/files/       -->
+        <!--     2024-02/Nemeth_2022.pdf                                        -->
+        <xsl:if test="//mrow[(@pi:numbered = 'yes') or @tag]">
+            <segment indentation="2">
+                <xsl:text>An identifier printed to the right of an expression is transcribed on the left.</xsl:text>
+            </segment>
+        </xsl:if>
         <!-- process segments and blocks of "brf" -->
         <xsl:apply-templates select="*"/>
     </brf>
