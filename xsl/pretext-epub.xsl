@@ -1942,53 +1942,54 @@
 <!--       numbers/tags of numbered equations, so we only enrich -->
 <!--       "top-level" SVG - that is the point of the filter.    -->
 <!--   3.  The id of the math element will be used as the base   -->
-<!--       of (unique) ids necessary to point to the speech.     -->
-<!--       Pattern 11 at:                                        -->
-<!--       https://www.deque.com/blog/creating-accessible-svgs/  -->
-<!--   4.  Seems                                                 -->
-<!--           "title" + @aria-labelledby                        -->
-<!--           "desc"  + @aria-describedby                       -->
-<!--       cover all the bases.  It is suggested that the two    -->
-<!--       elements alone would be recognized by screen readers. -->
+<!--       of a (unique) id necessary to point to the speech.    -->
+<!--   4.  The speech is the accessible name of the image, the   -->
+<!--       text alternative of WCAG 2.2 Success Criterion 1.1.1  -->
+<!--       (https://www.w3.org/TR/WCAG22/).                      -->
+<!--       A screen reader always speaks a name, but may skip a  -->
+<!--       description, so the speech goes in the "title", which -->
+<!--       supplies the name (SVG Accessibility API Mappings,    -->
+<!--       https://www.w3.org/TR/svg-aam-1.0/, section 7.1);     -->
+<!--       @aria-labelledby points to it as well, for reading    -->
+<!--       systems that look only for ARIA.                      -->
+<!--   5.  An expression with no speech, such as one whose only  -->
+<!--       content is an empty "eval", draws nothing and has no  -->
+<!--       name, so it is hidden from assistive technology.      -->
 <xsl:template match="svg:svg[not(ancestor::svg:svg)]" mode="svg-edit">
     <xsl:param name="speech"/>
     <xsl:param name="base-id"/>
 
-    <!-- manufacture id values for consistency, uniqueness -->
+    <!-- manufacture an id value for consistency, uniqueness -->
     <xsl:variable name="title-id">
         <xsl:value-of select="$base-id"/>
         <xsl:text>-title</xsl:text>
-    </xsl:variable>
-    <xsl:variable name="desc-id">
-        <xsl:value-of select="$base-id"/>
-        <xsl:text>-desc</xsl:text>
     </xsl:variable>
 
     <xsl:copy>
         <!-- attributes first -->
         <xsl:apply-templates select="@*" mode="svg-edit"/>
-        <xsl:attribute name="role">
-            <xsl:text>img</xsl:text>
-        </xsl:attribute>
-        <xsl:attribute name="aria-labelledby">
-            <xsl:value-of select="$title-id"/>
-        </xsl:attribute>
-        <xsl:attribute name="aria-describedby">
-            <xsl:value-of select="$desc-id"/>
-        </xsl:attribute>
-        <!-- now additional metadata, of sorts -->
-        <xsl:element name="title" namespace="http://www.w3.org/2000/svg">
-            <xsl:attribute name="id">
-                <xsl:value-of select="$title-id"/>
-            </xsl:attribute>
-            <xsl:text>Math Expression</xsl:text>
-        </xsl:element>
-        <xsl:element name="desc" namespace="http://www.w3.org/2000/svg">
-            <xsl:attribute name="id">
-                <xsl:value-of select="$desc-id"/>
-            </xsl:attribute>
-            <xsl:value-of select="$speech"/>
-        </xsl:element>
+        <xsl:choose>
+            <xsl:when test="normalize-space($speech) = ''">
+                <xsl:attribute name="aria-hidden">
+                    <xsl:text>true</xsl:text>
+                </xsl:attribute>
+            </xsl:when>
+            <xsl:otherwise>
+                <xsl:attribute name="role">
+                    <xsl:text>img</xsl:text>
+                </xsl:attribute>
+                <xsl:attribute name="aria-labelledby">
+                    <xsl:value-of select="$title-id"/>
+                </xsl:attribute>
+                <!-- now the name, as the first child -->
+                <xsl:element name="title" namespace="http://www.w3.org/2000/svg">
+                    <xsl:attribute name="id">
+                        <xsl:value-of select="$title-id"/>
+                    </xsl:attribute>
+                    <xsl:value-of select="$speech"/>
+                </xsl:element>
+            </xsl:otherwise>
+        </xsl:choose>
         <!-- and all the rest of the nodes -->
         <xsl:apply-templates select="node()" mode="svg-edit"/>
     </xsl:copy>
