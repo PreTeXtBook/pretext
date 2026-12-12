@@ -7010,6 +7010,16 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <xsl:apply-templates select="." mode="describedby-id"/>
             </xsl:attribute>
         </xsl:when>
+        <!-- the picture standing in for a video, an audio recording -->
+        <!-- or an interactive, in a static version, with nothing to -->
+        <!-- describe it, is named for the kind of media             -->
+        <xsl:when test="@pi:preview">
+            <xsl:attribute name="alt">
+                <xsl:apply-templates select="." mode="type-name">
+                    <xsl:with-param name="string-id" select="@pi:preview"/>
+                </xsl:apply-templates>
+            </xsl:attribute>
+        </xsl:when>
     </xsl:choose>
 </xsl:template>
 

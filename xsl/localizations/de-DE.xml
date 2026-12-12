@@ -236,6 +236,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <localization string-id='incontext'>Im Zusammenhang</localization>
     <localization string-id='standalone'>Eigenständig</localization>
     <localization string-id='embed'>Einbinden</localization>
+    <!-- <localization string-id='audio'>Audio</localization> -->
+    <!-- <localization string-id='interactive'>Interactive</localization> -->
     <localization string-id='embed-this-page'>Diese Seite einbetten</localization>
     <localization string-id='copy'>Kopie</localization>
     <localization string-id='profile'>Profil</localization>
