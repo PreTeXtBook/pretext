@@ -2343,6 +2343,30 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 </md>Here are the local cross-references: <xref ref="equation-local-star" text="global"/>, <xref ref="equation-local-dagger" text="global"/>, <xref ref="equation-local-daggerdbl" text="global"/>, <xref ref="equation-local-hash" text="global"/>, <xref ref="equation-local-maltese" text="global"/>.  We test another farther away in <xref ref="section-cross-referencing"/>, contrary to our advice above.</p>
 
                 <p>When there is nothing to align, the <attr>tag</attr> attribute may live directly on a single-line <tag>md</tag>: <md xml:id="equation-tag-on-md" tag="star">c^2 = a^2 + b^2</md>.  This is equivalent to placing the content in a single <tag>mrow</tag> child carrying the <attr>tag</attr>.  A cross-reference to this equation looks like <xref ref="equation-tag-on-md" text="global"/>.  Note that <attr>tag</attr> and <attr>number</attr> are mutually exclusive on a single-line <tag>md</tag>.</p>
+
+                <p>Every value of the <attr>tag</attr> attribute, single, double and triple, so that each symbol can be checked in each output format:<md>
+                    <mrow xml:id="equation-tag-star"       tag="star">c^2 \amp = a^2+b^2</mrow>
+                    <mrow xml:id="equation-tag-dstar"      tag="dstar">c^2 \amp = a^2+b^2</mrow>
+                    <mrow xml:id="equation-tag-tstar"      tag="tstar">c^2 \amp = a^2+b^2</mrow>
+                    <mrow xml:id="equation-tag-dagger"     tag="dagger">c^2 \amp = a^2+b^2</mrow>
+                    <mrow xml:id="equation-tag-ddagger"    tag="ddagger">c^2 \amp = a^2+b^2</mrow>
+                    <mrow xml:id="equation-tag-tdagger"    tag="tdagger">c^2 \amp = a^2+b^2</mrow>
+                    <mrow xml:id="equation-tag-daggerdbl"  tag="daggerdbl">c^2 \amp = a^2+b^2</mrow>
+                    <mrow xml:id="equation-tag-ddaggerdbl" tag="ddaggerdbl">c^2 \amp = a^2+b^2</mrow>
+                    <mrow xml:id="equation-tag-tdaggerdbl" tag="tdaggerdbl">c^2 \amp = a^2+b^2</mrow>
+                    <mrow xml:id="equation-tag-hash"       tag="hash">c^2 \amp = a^2+b^2</mrow>
+                    <mrow xml:id="equation-tag-dhash"      tag="dhash">c^2 \amp = a^2+b^2</mrow>
+                    <mrow xml:id="equation-tag-thash"      tag="thash">c^2 \amp = a^2+b^2</mrow>
+                    <mrow xml:id="equation-tag-maltese"    tag="maltese">c^2 \amp = a^2+b^2</mrow>
+                    <mrow xml:id="equation-tag-dmaltese"   tag="dmaltese">c^2 \amp = a^2+b^2</mrow>
+                    <mrow xml:id="equation-tag-tmaltese"   tag="tmaltese">c^2 \amp = a^2+b^2</mrow>
+                </md>Cross-references to these equations: <xref ref="equation-tag-star" text="global"/>, <xref ref="equation-tag-dstar" text="global"/>, <xref ref="equation-tag-tstar" text="global"/>, <xref ref="equation-tag-dagger" text="global"/>, <xref ref="equation-tag-ddagger" text="global"/>, <xref ref="equation-tag-tdagger" text="global"/>, <xref ref="equation-tag-daggerdbl" text="global"/>, <xref ref="equation-tag-ddaggerdbl" text="global"/>, <xref ref="equation-tag-tdaggerdbl" text="global"/>, <xref ref="equation-tag-hash" text="global"/>, <xref ref="equation-tag-dhash" text="global"/>, <xref ref="equation-tag-thash" text="global"/>, <xref ref="equation-tag-maltese" text="global"/>, <xref ref="equation-tag-dmaltese" text="global"/>, <xref ref="equation-tag-tmaltese" text="global"/>.  Cross-references to the triple versions, from inside mathematics:<md>
+                    <mrow>a \amp = b \text{ by } <xref ref="equation-tag-tstar" text="global"/></mrow>
+                    <mrow>a \amp = b \text{ by } <xref ref="equation-tag-tdagger" text="global"/></mrow>
+                    <mrow>a \amp = b \text{ by } <xref ref="equation-tag-tdaggerdbl" text="global"/></mrow>
+                    <mrow>a \amp = b \text{ by } <xref ref="equation-tag-thash" text="global"/></mrow>
+                    <mrow>a \amp = b \text{ by } <xref ref="equation-tag-tmaltese" text="global"/></mrow>
+                </md></p>
             </subsection>
 
             <subsection xml:id="commutative-diagrams">

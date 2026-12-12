@@ -1076,86 +1076,52 @@ Book (with parts), "section" at level 3
     <xsl:text>&#xa;</xsl:text>
 </xsl:template>
 
-<!-- We convert a token into the LaTeX for a symbol     -->
-<!-- for use as a local tag. Since we need this to work -->
-<!-- in MathJax, we need symbols that are available in  -->
-<!-- its limited set of supported commands.  Generally, -->
-<!-- AMSMath symbols are the best description.  See     -->
-<!-- http://docs.mathjax.org/en/latest/tex.html         -->
-<!--     #supported-latex-commands                      -->
-<!-- Note: \tag{} expects text mode                     -->
-<!-- More? \checkmark, \bullet?                         -->
-<!-- TODO: if some text symbols are used, perhaps from  -->
-<!-- the textcomp package, then math delimiters will    -->
-<!-- move down into the "when" parts of the "choose"    -->
+<!-- The symbol of a local tag.  A value of @tag is the name of a symbol, -->
+<!-- perhaps after "d" or "t" for two or three copies; "dagger" and       -->
+<!-- "daggerdbl" are names themselves.  Each conversion supplies the five -->
+<!-- symbols, as text or as elements, in the named templates "tag-star",  -->
+<!-- "tag-dagger", "tag-daggerdbl", "tag-hash" and "tag-maltese".  A      -->
+<!-- symbol goes in the text of a cross-reference, and in a \tag{} of     -->
+<!-- LaTeX or MathJax, which expects text mode.                           -->
+<!-- More? \checkmark, \bullet?                                           -->
 <xsl:template match="@tag" mode="tag-symbol">
-    <xsl:choose>
-        <!-- Stars -->
-        <xsl:when test=". = 'star'">
-            <xsl:call-template name="tag-star"/>
-        </xsl:when>
-        <xsl:when test=". = 'dstar'">
-            <xsl:call-template name="tag-star"/>
-            <xsl:call-template name="tag-star"/>
-        </xsl:when>
-        <xsl:when test=". = 'tstar'">
-            <xsl:call-template name="tag-star"/>
-            <xsl:call-template name="tag-star"/>
-            <xsl:call-template name="tag-star"/>
-        </xsl:when>
-        <!-- Dagger -->
-        <xsl:when test=". = 'dagger'">
-            <xsl:call-template name="tag-dagger"/>
-        </xsl:when>
-        <xsl:when test=". = 'ddagger'">
-            <xsl:call-template name="tag-dagger"/>
-            <xsl:call-template name="tag-dagger"/>
-        </xsl:when>
-        <xsl:when test=". = 'tdagger'">
-            <xsl:call-template name="tag-dagger"/>
-            <xsl:call-template name="tag-dagger"/>
-            <xsl:call-template name="tag-dagger"/>
-        </xsl:when>
-        <!-- Double Dagger -->
-        <xsl:when test=". = 'daggerdbl'">
-            <xsl:call-template name="tag-daggerdbl"/>
-        </xsl:when>
-        <xsl:when test=". = 'ddaggerdbl'">
-            <xsl:call-template name="tag-daggerdbl"/>
-            <xsl:call-template name="tag-daggerdbl"/>
-        </xsl:when>
-        <xsl:when test=". = 'tdaggerdbl'">
-            <xsl:call-template name="tag-daggerdbl"/>
-            <xsl:call-template name="tag-daggerdbl"/>
-            <xsl:call-template name="tag-daggerdbl"/>
-        </xsl:when>
-        <!-- Hash -->
-        <xsl:when test=". = 'hash'">
-            <xsl:call-template name="tag-hash"/>
-        </xsl:when>
-        <xsl:when test=". = 'dhash'">
-            <xsl:call-template name="tag-hash"/>
-            <xsl:call-template name="tag-hash"/>
-        </xsl:when>
-        <xsl:when test=". = 'thash'">
-            <xsl:call-template name="tag-hash"/>
-            <xsl:call-template name="tag-hash"/>
-            <xsl:call-template name="tag-hash"/>
-        </xsl:when>
-        <!-- Maltese -->
-        <xsl:when test=". = 'maltese'">
-            <xsl:call-template name="tag-maltese"/>
-        </xsl:when>
-        <xsl:when test=". = 'dmaltese'">
-            <xsl:call-template name="tag-maltese"/>
-            <xsl:call-template name="tag-maltese"/>
-        </xsl:when>
-        <xsl:when test=". = 'tmaltese'">
-            <xsl:call-template name="tag-maltese"/>
-            <xsl:call-template name="tag-maltese"/>
-            <xsl:call-template name="tag-maltese"/>
-        </xsl:when>
-    </xsl:choose>
+    <xsl:variable name="name">
+        <xsl:choose>
+            <xsl:when test="contains('|star|dagger|daggerdbl|hash|maltese|', concat('|', ., '|'))">
+                <xsl:value-of select="."/>
+            </xsl:when>
+            <xsl:otherwise>
+                <xsl:value-of select="substring(., 2)"/>
+            </xsl:otherwise>
+        </xsl:choose>
+    </xsl:variable>
+    <xsl:variable name="symbol">
+        <xsl:choose>
+            <xsl:when test="$name = 'star'">
+                <xsl:call-template name="tag-star"/>
+            </xsl:when>
+            <xsl:when test="$name = 'dagger'">
+                <xsl:call-template name="tag-dagger"/>
+            </xsl:when>
+            <xsl:when test="$name = 'daggerdbl'">
+                <xsl:call-template name="tag-daggerdbl"/>
+            </xsl:when>
+            <xsl:when test="$name = 'hash'">
+                <xsl:call-template name="tag-hash"/>
+            </xsl:when>
+            <xsl:when test="$name = 'maltese'">
+                <xsl:call-template name="tag-maltese"/>
+            </xsl:when>
+        </xsl:choose>
+    </xsl:variable>
+    <xsl:copy-of select="$symbol"/>
+    <!-- a second copy for "d" and "t", a third for "t" -->
+    <xsl:if test="not($name = .)">
+        <xsl:copy-of select="$symbol"/>
+    </xsl:if>
+    <xsl:if test="starts-with(., 't')">
+        <xsl:copy-of select="$symbol"/>
+    </xsl:if>
 </xsl:template>
 
 <!-- ####################### -->

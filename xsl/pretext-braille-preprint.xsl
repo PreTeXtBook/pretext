@@ -452,6 +452,24 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <xsl:text>Tabular material is always implemented using a "linear table format".  A human transcriber may be able to improve small tables, or larger tables that could use multiple pages when embossed, by using a different format.</xsl:text>
             </segment>
         </xsl:if>
+        <!-- [Nemeth Code 2022, 26.4.4] the label of a displayed equation moves -->
+        <!-- to its left, and a transcriber's note, in the words of the sample  -->
+        <!-- note of the Code, says so.  Braille Authority of North America,    -->
+        <!-- "The Nemeth Braille Code for Mathematics and Science Notation,     -->
+        <!-- 2022", https://www.brailleauthority.org/sites/default/files/       -->
+        <!--     2024-02/Nemeth_2022.pdf                                        -->
+        <xsl:if test="//mrow[(@pi:numbered = 'yes') or @tag]">
+            <segment indentation="2">
+                <xsl:text>An identifier printed to the right of an expression is transcribed on the left.</xsl:text>
+            </segment>
+        </xsl:if>
+        <!-- [Nemeth Code 2022, 9.1] a symbol devised for a reference sign -->
+        <!-- that the Code lacks is explained in a transcriber's note      -->
+        <xsl:if test="//mrow[contains(@tag, 'maltese')]">
+            <segment indentation="2">
+                <xsl:text>A Maltese cross identifying an expression is represented by a transcriber-defined shape (dots 4, 1246, 134, 14).</xsl:text>
+            </segment>
+        </xsl:if>
         <!-- process segments and blocks of "brf" -->
         <xsl:apply-templates select="*"/>
     </brf>
@@ -1856,6 +1874,53 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- This device is just for the LaTeX conversion -->
 <xsl:template match="*" mode="xref-number">
     <xsl:apply-templates select="." mode="number"/>
+</xsl:template>
+
+<!-- The number of a one-line "md" is the number of its "mrow", which -->
+<!-- the meld puts inside "math-original".                            -->
+<xsl:template match="md[@pi:authored-one-line]" mode="serial-number">
+    <xsl:apply-templates select="math-original/mrow" mode="serial-number"/>
+</xsl:template>
+
+<!-- A local tag on display mathematics takes the place of a number.    -->
+<!-- The target of a cross-reference to a one-line "md" is the "md",    -->
+<!-- and the meld puts "math-original" between the "md" and its "mrow". -->
+<xsl:template match="mrow[@tag]" mode="xref-number">
+    <xsl:apply-templates select="@tag" mode="tag-symbol"/>
+</xsl:template>
+
+<xsl:template match="md[@pi:authored-one-line and math-original/mrow/@tag]" mode="xref-number">
+    <xsl:apply-templates select="math-original/mrow/@tag" mode="tag-symbol"/>
+</xsl:template>
+
+<!-- The symbols of a local tag, as print text that liblouis translates -->
+<!-- to UEB: asterisk 5-35, dagger 4-6-1456, double dagger 4-6-12456,   -->
+<!-- number sign 456-1456.  A "star" is shorthand for the typographic   -->
+<!-- asterisk, as in the label of a display.  The Maltese cross is the  -->
+<!-- transcriber-defined shape of the label of a display, braille cells -->
+<!-- that liblouis copies unchanged, since a devised shape is used in   -->
+<!-- every context [Nemeth Code 2022, 9.1], a sentence of the errata    -->
+<!-- approved August 2024.  The Nemeth Code is cited in full at the     -->
+<!-- transcriber's notes.                                               -->
+<xsl:template name="tag-star">
+    <xsl:text>*</xsl:text>
+</xsl:template>
+
+<xsl:template name="tag-dagger">
+    <xsl:text>&#x2020;</xsl:text>
+</xsl:template>
+
+<xsl:template name="tag-daggerdbl">
+    <xsl:text>&#x2021;</xsl:text>
+</xsl:template>
+
+<xsl:template name="tag-hash">
+    <xsl:text>#</xsl:text>
+</xsl:template>
+
+<!-- dots 4, 1246, 134, 14 -->
+<xsl:template name="tag-maltese">
+    <xsl:text>&#x2808;&#x282B;&#x280D;&#x2809;</xsl:text>
 </xsl:template>
 
 <!-- Nothing much to be done, we just -->
