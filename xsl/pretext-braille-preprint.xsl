@@ -463,6 +463,13 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <xsl:text>An identifier printed to the right of an expression is transcribed on the left.</xsl:text>
             </segment>
         </xsl:if>
+        <!-- [Nemeth Code 2022, 9.1] a symbol devised for a reference sign -->
+        <!-- that the Code lacks is explained in a transcriber's note      -->
+        <xsl:if test="//mrow[contains(@tag, 'maltese')]">
+            <segment indentation="2">
+                <xsl:text>A Maltese cross identifying an expression is represented by a transcriber-defined shape (dots 4, 1246, 134, 14).</xsl:text>
+            </segment>
+        </xsl:if>
         <!-- process segments and blocks of "brf" -->
         <xsl:apply-templates select="*"/>
     </brf>

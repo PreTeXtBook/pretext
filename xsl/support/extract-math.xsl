@@ -295,6 +295,25 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </xsl:choose>
 </xsl:template>
 
+<!-- The Nemeth Code has no Maltese cross, so a transcriber devises a     -->
+<!-- symbol [Nemeth Code 2022, 9.1]: here the indicator of a              -->
+<!-- transcriber-defined shape and the letters "mc", dots 4, 1246, 134,   -->
+<!-- 14, on the model of the checkmark that the errata to the Code,       -->
+<!-- approved August 2024, recommend in 9.1.  Such a shape is the same in -->
+<!-- Nemeth and in UEB [Nemeth Code 2022, 9.4], and a transcriber's note  -->
+<!-- describes it.  The Speech Rule Engine copies braille cells to its    -->
+<!-- output unchanged, in the label column and in a \text{}.              -->
+<xsl:template name="tag-maltese">
+    <xsl:choose>
+        <xsl:when test="$math.display-labels = 'column'">
+            <xsl:text>&#x2808;&#x282B;&#x280D;&#x2809;</xsl:text>
+        </xsl:when>
+        <xsl:otherwise>
+            <xsl:text>&#x2720;</xsl:text>
+        </xsl:otherwise>
+    </xsl:choose>
+</xsl:template>
+
 
 <!-- An "xref" inside of math is a delicate matter.                                   -->
 <!--                                                                                  -->
