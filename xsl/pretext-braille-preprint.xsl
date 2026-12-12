@@ -1876,6 +1876,47 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:apply-templates select="." mode="number"/>
 </xsl:template>
 
+<!-- A local tag on display mathematics takes the place of a number.    -->
+<!-- The target of a cross-reference to a one-line "md" is the "md",    -->
+<!-- and the meld puts "math-original" between the "md" and its "mrow". -->
+<xsl:template match="mrow[@tag]" mode="xref-number">
+    <xsl:apply-templates select="@tag" mode="tag-symbol"/>
+</xsl:template>
+
+<xsl:template match="md[@pi:authored-one-line and math-original/mrow/@tag]" mode="xref-number">
+    <xsl:apply-templates select="math-original/mrow/@tag" mode="tag-symbol"/>
+</xsl:template>
+
+<!-- The symbols of a local tag, as print text that liblouis translates -->
+<!-- to UEB: asterisk 5-35, dagger 4-6-1456, double dagger 4-6-12456,   -->
+<!-- number sign 456-1456.  A "star" is shorthand for the typographic   -->
+<!-- asterisk, as in the label of a display.  The Maltese cross is the  -->
+<!-- transcriber-defined shape of the label of a display, braille cells -->
+<!-- that liblouis copies unchanged, since a devised shape is used in   -->
+<!-- every context [Nemeth Code 2022, 9.1], a sentence of the errata    -->
+<!-- approved August 2024.  The Nemeth Code is cited in full at the     -->
+<!-- transcriber's notes.                                               -->
+<xsl:template name="tag-star">
+    <xsl:text>*</xsl:text>
+</xsl:template>
+
+<xsl:template name="tag-dagger">
+    <xsl:text>&#x2020;</xsl:text>
+</xsl:template>
+
+<xsl:template name="tag-daggerdbl">
+    <xsl:text>&#x2021;</xsl:text>
+</xsl:template>
+
+<xsl:template name="tag-hash">
+    <xsl:text>#</xsl:text>
+</xsl:template>
+
+<!-- dots 4, 1246, 134, 14 -->
+<xsl:template name="tag-maltese">
+    <xsl:text>&#x2808;&#x282B;&#x280D;&#x2809;</xsl:text>
+</xsl:template>
+
 <!-- Nothing much to be done, we just -->
 <!-- xerox the text representation    -->
 <xsl:template match="*" mode="xref-link">
