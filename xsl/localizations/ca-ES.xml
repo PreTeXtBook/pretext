@@ -188,6 +188,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <!-- Back matter components -->
     <localization string-id='index'>Índex alfabètico</localization>
     <localization string-id='jump-to'>Passeu a:</localization>
+    <!-- <localization string-id='endnotes'>Endnotes</localization> -->
     <!-- Parts of the Index -->
     <localization string-id='see'>Vegeu</localization>
     <localization string-id='also'>Vegeu també</localization>

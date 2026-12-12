@@ -183,6 +183,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <!-- Back matter components -->
     <localization string-id='index'>Indice analitico</localization>
     <localization string-id='jump-to'>Vai a:</localization>
+    <!-- <localization string-id='endnotes'>Endnotes</localization> -->
     <!-- Parts of the Index -->
     <localization string-id='see'>Vedi</localization>
     <localization string-id='also'>Vedi anche</localization>

@@ -182,6 +182,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <!-- Back matter components -->
     <localization string-id='index'>Indeks</localization>
     <localization string-id='jump-to'>Spring na</localization>
+    <!-- <localization string-id='endnotes'>Endnotes</localization> -->
     <!-- Parts of the Index -->
     <localization string-id='see'>Sien</localization>
     <localization string-id='also'>Sien ook</localization>

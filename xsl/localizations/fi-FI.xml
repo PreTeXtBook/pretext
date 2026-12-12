@@ -181,6 +181,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <!-- Back matter components -->
     <localization string-id='index'>Hakemisto</localization>
     <localization string-id='jump-to'>Mene kohtaan:</localization>
+    <!-- <localization string-id='endnotes'>Endnotes</localization> -->
     <!-- Parts of the Index -->
     <localization string-id='see'>Ks.</localization>
     <localization string-id='also'>Ks. myös</localization>

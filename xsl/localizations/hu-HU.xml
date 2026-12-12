@@ -184,6 +184,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <!-- Back matter components -->
     <localization string-id='index'>Index</localization>
     <localization string-id='jump-to'>Ugrás ide:</localization>
+    <!-- <localization string-id='endnotes'>Endnotes</localization> -->
     <!-- Parts of the Index -->
     <localization string-id='see'>Lásd</localization>
     <localization string-id='also'>Lásd még</localization>

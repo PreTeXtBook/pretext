@@ -293,6 +293,10 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <!-- NB: repurpose translations, maybe move appendix here -->
     <localization string-id='index'>Index</localization>
     <localization string-id='jump-to'>Jump to:</localization>
+    <!-- The title of one page of an EPUB (an electronic book).  The -->
+    <!-- page gathers, in one place, every footnote of the book and  -->
+    <!-- every aside (a short passage set apart from the text).      -->
+    <localization string-id='endnotes'>Endnotes</localization>
     <!-- Parts of the Index -->
     <localization string-id='see'>See</localization>
     <localization string-id='also'>See also</localization>

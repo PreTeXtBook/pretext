@@ -1074,11 +1074,19 @@
             <head>
                 <meta charset="utf-8"/>
                 <xsl:call-template name="epub-kindle-css"/>
-                <title>Table of Contents</title>
+                <title>
+                    <xsl:apply-templates select="$document-root" mode="type-name">
+                        <xsl:with-param name="string-id" select="'toc'"/>
+                    </xsl:apply-templates>
+                </title>
             </head>
             <body class="ptx-content epub" epub:type="frontmatter">
                 <nav epub:type="toc" role="doc-toc" id="toc">
-                    <h2>Table of Contents</h2>
+                    <h2>
+                        <xsl:apply-templates select="$document-root" mode="type-name">
+                            <xsl:with-param name="string-id" select="'toc'"/>
+                        </xsl:apply-templates>
+                    </h2>
                     <ol>
                         <!-- The whole document, so the navigation mirrors the spine:   -->
                         <!-- every file of the reading order earns an entry, nested by  -->
@@ -1729,11 +1737,19 @@
                     <xsl:text>&#xa;</xsl:text> <!-- a little formatting help -->
                     <xsl:call-template name="converter-blurb-html" />
                     <xsl:call-template name="epub-kindle-css"/>
-                    <title>Endnotes</title>
+                    <title>
+                        <xsl:apply-templates select="$document-root" mode="type-name">
+                            <xsl:with-param name="string-id" select="'endnotes'"/>
+                        </xsl:apply-templates>
+                    </title>
                 </head>
                 <!-- use class to repurpose HTML CSS work -->
                 <body class="ptx-content epub">
-                    <h2>Endnotes</h2>
+                    <h2>
+                        <xsl:apply-templates select="$document-root" mode="type-name">
+                            <xsl:with-param name="string-id" select="'endnotes'"/>
+                        </xsl:apply-templates>
+                    </h2>
                     <!-- structure according to footnote level -->
                     <xsl:apply-templates select="$document-root//fn|$document-root//aside|$document-root//biographical|$document-root//historical" mode="endnote-content"/>
                 </body>

@@ -193,6 +193,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <!-- Back matter components -->
     <localization string-id='index'>Índice Remissivo</localization>
     <!-- <localization string-id='jump-to'>Jump to:</localization> -->
+    <!-- <localization string-id='endnotes'>Endnotes</localization> -->
     <!-- Parts of the Index -->
     <localization string-id='see'>Veja</localization>
     <localization string-id='also'>Veja também</localization>
