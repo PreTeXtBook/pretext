@@ -129,6 +129,18 @@
         color: var(--body-text-color);
     }
 
+    // inline code wraps at the end of a line, like the words around it,
+    // rather than scroll within the line, which a reader without a
+    // pointer cannot do (WCAG 2.2 Success Criterion 2.1.1); its spaces
+    // are kept, and one at the end of a line wraps with the rest,
+    // rather than hang past the margin as "pre-wrap" would let it
+    code.code-inline {
+        display: inline;
+        white-space: break-spaces;
+        overflow-wrap: break-word;
+        overflow-x: visible;
+    }
+
     // upside down L doesn't reliably layout well
     .code-block::before {
         content: "";
