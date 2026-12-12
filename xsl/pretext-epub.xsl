@@ -1733,7 +1733,7 @@
                 </head>
                 <!-- use class to repurpose HTML CSS work -->
                 <body class="ptx-content epub">
-                    <h4>Endnotes</h4>
+                    <h2>Endnotes</h2>
                     <!-- structure according to footnote level -->
                     <xsl:apply-templates select="$document-root//fn|$document-root//aside|$document-root//biographical|$document-root//historical" mode="endnote-content"/>
                 </body>
