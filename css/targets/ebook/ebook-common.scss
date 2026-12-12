@@ -118,6 +118,11 @@
     pre.code.input {
         background: var(--code-inline-input-background);
         color: var(--body-text-color);
+        // a frame, as in LaTeX, tells input from output without color
+        // (WCAG 2.2 Success Criterion 1.4.1); this gray has a contrast
+        // of at least 3:1 against the input and the page in both themes
+        // (Success Criterion 1.4.11)
+        border: 1px solid #888;
     }
     pre.code.output {
         background: var(--code-inline-output-background);
