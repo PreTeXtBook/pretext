@@ -797,6 +797,26 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 </xsl:template>
 
 
+<!-- A journal may have its authors end the title of a division    -->
+<!-- with a period, as the template of The American Mathematical   -->
+<!-- Monthly does for its run-in headings.  Then the texstyle file -->
+<!-- says                                                          -->
+<!--     <mainmatter title-punctuation="yes"/>                     -->
+<!-- for the titles of sections, subsections, and subsubsections,  -->
+<!-- and has the same attribute on "appendices" for the titles of  -->
+<!-- appendices.  These two templates override the one in -common  -->
+<!-- that the "title-full" template consults, and "title-full"     -->
+<!-- then supplies the period, unless the title already ends with  -->
+<!-- a question mark or an exclamation point.                      -->
+<xsl:template match="section|subsection|subsubsection" mode="title-wants-punctuation">
+    <xsl:value-of select="$texstyle-root/texstyle/mainmatter/@title-punctuation = 'yes'"/>
+</xsl:template>
+
+<xsl:template match="appendix" mode="title-wants-punctuation">
+    <xsl:value-of select="$texstyle-root/texstyle/appendices/@title-punctuation = 'yes'"/>
+</xsl:template>
+
+
 <!-- Backmatter -->
 <xsl:template match="texstyle/backmatter">
     <xsl:apply-templates select="." mode="env-cmd-header-wrap" />
