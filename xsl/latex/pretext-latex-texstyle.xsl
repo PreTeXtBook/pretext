@@ -608,9 +608,17 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </xsl:apply-templates>
 </xsl:template>
 
+<!-- An author's email.  Text to go before and after it, such as -->
+<!-- parentheses, is given in "@before" and "@after", and is     -->
+<!-- written only when the author has an email, so an author     -->
+<!-- without one leaves nothing behind.                          -->
 <xsl:template match="ptx-email">
     <xsl:param name="ptx-node"/>
-    <xsl:apply-templates select="$ptx-node/email" mode="article-info"/>
+    <xsl:if test="$ptx-node/email">
+        <xsl:value-of select="@before"/>
+        <xsl:apply-templates select="$ptx-node/email" mode="article-info"/>
+        <xsl:value-of select="@after"/>
+    </xsl:if>
 </xsl:template>
 
 <xsl:template match="ptx-date">
