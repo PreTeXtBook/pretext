@@ -673,8 +673,25 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 </xsl:template>
 
 
+<!-- A "keywords" with "keywords" children wraps them, in an        -->
+<!-- environment such as Elsevier's "keyword" or SIAM's "MSCcodes". -->
+<!-- The wrapper is written only when the document has keywords to  -->
+<!-- go in it, since an empty environment still prints its heading. -->
 <xsl:template match="texstyle//keywords[keywords]">
-    <xsl:apply-templates select="." mode="env-cmd-header-wrap"/>
+    <!-- The document's "keywords" that some child of this wrapper   -->
+    <!-- writes, matched on "@authority".  The first line takes the  -->
+    <!-- document's MSC keywords, but only when a child of the       -->
+    <!-- wrapper asks for MSC keywords; the second line does the     -->
+    <!-- same for author keywords, where a document's "keywords"     -->
+    <!-- with no "@authority" counts as the author's.  Inside each   -->
+    <!-- predicate, current() is this wrapper in the texstyle file,  -->
+    <!-- not the document's "keywords" being filtered.               -->
+    <xsl:variable name="wrapped-keywords" select="
+          $bibinfo/keywords[@authority = 'msc'][current()/keywords/@authority = 'msc']
+        | $bibinfo/keywords[@authority = 'author' or not(@authority)][current()/keywords/@authority = 'author']"/>
+    <xsl:if test="$wrapped-keywords">
+        <xsl:apply-templates select="." mode="env-cmd-header-wrap"/>
+    </xsl:if>
 </xsl:template>
 
 
