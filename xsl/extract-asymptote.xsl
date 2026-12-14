@@ -43,6 +43,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- Output Asymptote code as text -->
 <xsl:output method="text" encoding="UTF-8"/>
 
+<!-- In "normal" circumstances, this variable is   -->
+<!-- set to "false()", but when employing this     -->
+<!-- specialized stylesheet, we override to "true" -->
+<xsl:variable name="b-extracting-asymptote" select="true()"/>
+
 <!-- Asymptote graphics to standalone file           -->
 <!-- Prepend document's macros, otherwise no changes -->
 <xsl:template match="asymptote" mode="extraction">
