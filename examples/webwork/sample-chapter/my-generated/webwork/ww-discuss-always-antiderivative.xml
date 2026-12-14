@@ -4,7 +4,7 @@
     <statement><p>Explain how we can use Corollary<nbsp/>1.4.3 to say that every continuous function <em>always</em> has a derivative. (And we will demonstrate here that you can use a  macro from <c>docinfo</c>: <m>\definiteintegral{1}{2}{\frac{1}{x}}{x}=\ln(2)\text{.}</m> It will work in the WeBWorK problem, regardless of whether you are using images, MathJax, or hardcopy.)</p>
 </statement>
   </static>
-  <rendering-data problemSource="Integrating_WeBWorK_into_Textbooks/1-Instructive_Examples/1_4-Antidifferentiation/1_4_2_2-Every_Continuous_Function_has_an_Antiderivative.pg" origin="generated" domain="https://webwork-ptx.aimath.org" course-id="anonymous" user-id="anonymous" passwd="anonymous" language="en-US"/>
+  <rendering-data problemSource="Integrating_WeBWorK_into_Textbooks/1-Instructive_Examples/1_4-Antidifferentiation/exercises-1_4_2_2-Every_Continuous_Function_has_an_Antiderivative.pg" origin="generated" domain="https://webwork-ptx.aimath.org" course-id="anonymous" user-id="anonymous" passwd="anonymous" language="en-US"/>
   <pg><![CDATA[
 #############################################
 ###       Generated from PreTeXt source      
