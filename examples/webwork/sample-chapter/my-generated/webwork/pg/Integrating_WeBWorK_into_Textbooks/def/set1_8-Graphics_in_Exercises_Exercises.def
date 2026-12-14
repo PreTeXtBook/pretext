@@ -6,10 +6,10 @@ screenHeaderFile  = Integrating_WeBWorK_into_Textbooks/header/1_8-Graphics_in_Ex
 description       = Graphics in Exercises
 problemListV2
 problem_start
-source_file = Integrating_WeBWorK_into_Textbooks/1-Instructive_Examples/1_8-Graphics_in_Exercises/1_8_1.pg
+source_file = Integrating_WeBWorK_into_Textbooks/1-Instructive_Examples/1_8-Graphics_in_Exercises/exercises-1_8_1.pg
 problem_id = 1
 problem_end
 problem_start
-source_file = Integrating_WeBWorK_into_Textbooks/1-Instructive_Examples/1_8-Graphics_in_Exercises/1_8_2.pg
+source_file = Integrating_WeBWorK_into_Textbooks/1-Instructive_Examples/1_8-Graphics_in_Exercises/exercises-1_8_2.pg
 problem_id = 2
 problem_end

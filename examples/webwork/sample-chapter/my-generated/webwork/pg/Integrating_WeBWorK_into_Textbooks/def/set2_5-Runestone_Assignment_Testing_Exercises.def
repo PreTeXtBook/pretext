@@ -6,6 +6,6 @@ screenHeaderFile  = Integrating_WeBWorK_into_Textbooks/header/2_5-Runestone_Assi
 description       = Runestone Assignment Testing
 problemListV2
 problem_start
-source_file = Integrating_WeBWorK_into_Textbooks/2-Technical_Examples/2_5-Runestone_Assignment_Testing/2_5_1.pg
+source_file = Integrating_WeBWorK_into_Textbooks/2-Technical_Examples/2_5-Runestone_Assignment_Testing/exercises-2_5_1.pg
 problem_id = 1
 problem_end
