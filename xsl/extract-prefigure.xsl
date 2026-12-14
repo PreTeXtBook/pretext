@@ -42,6 +42,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- Output PreFigure XML -->
 <xsl:output method="xml" encoding="UTF-8"/>
 
+<!-- In "normal" circumstances, this variable is   -->
+<!-- set to "false()", but when employing this     -->
+<!-- specialized stylesheet, we override to "true" -->
+<xsl:variable name="b-extracting-prefigure" select="true()"/>
+
 <!-- PreFigure graphics to standalone file            -->
 <!-- NB: don't match the empty element that is a text -->
 <!-- generator.  Once PreFigure has a namespace, then -->

@@ -43,6 +43,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
 <xsl:output method="text" encoding="UTF-8"/>
 
+<!-- In "normal" circumstances, this variable is   -->
+<!-- set to "false()", but when employing this     -->
+<!-- specialized stylesheet, we override to "true" -->
+<xsl:variable name="b-extracting-mermaid" select="true()"/>
+
 <xsl:template match="mermaid" mode="extraction">
     <xsl:variable name="filebase">
         <xsl:apply-templates select="." mode="image-source-basename"/>

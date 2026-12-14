@@ -46,6 +46,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- Output Sage code as text -->
 <xsl:output method="text" encoding="UTF-8"/>
 
+<!-- In "normal" circumstances, this variable is   -->
+<!-- set to "false()", but when employing this     -->
+<!-- specialized stylesheet, we override to "true" -->
+<xsl:variable name="b-extracting-sageplot" select="true()"/>
+
 <!-- This stylesheet is parameterized by a requested file format to be  -->
 <!-- produced by Sage, which Sage picks up from file extensions in the  -->
 <!-- filename argument in a .save() method.  We supply this from the    -->
