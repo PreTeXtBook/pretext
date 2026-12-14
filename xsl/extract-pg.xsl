@@ -293,12 +293,40 @@
         </xsl:when>
         <xsl:when test="statement|task|text()">
             <xsl:apply-templates select="." mode="directory-path" />
+            <xsl:apply-templates select="." mode="exercise-filename-prefix"/>
             <xsl:if test="parent::*[&PROJECT-FILTER;]">
                 <xsl:apply-templates select="parent::*" mode="type-name"/>
                 <xsl:text>-</xsl:text>
             </xsl:if>
             <xsl:apply-templates select="parent::*" mode="numbered-title-filesafe" />
             <xsl:text>.pg</xsl:text>
+        </xsl:when>
+    </xsl:choose>
+</xsl:template>
+
+<!-- Exercises of different kinds can carry the same number.  In a  -->
+<!-- division without subdivisions, the exercises of an "exercises", -->
+<!-- a "worksheet", and a "reading-questions" are each numbered from -->
+<!-- one, behind the number of the enclosing division, as are the    -->
+<!-- inline exercises ("Checkpoint").  So "Checkpoint 3.1.12" and    -->
+<!-- the twelfth exercise of the section's "Exercises" are both      -->
+<!-- 3.1.12.  Since a specialized division is usually below the      -->
+<!-- chunk level, it contributes no directory, and the two problems  -->
+<!-- would be written to the same file, the second overwriting the   -->
+<!-- first.  So we prefix the filename with the kind of exercise:    -->
+<!-- the name of the specialized division, or "checkpoint" for an    -->
+<!-- inline exercise.  These are fixed, not localized, strings.      -->
+<!-- (A project-like gets its own prefix elsewhere.)  Shared with    -->
+<!-- pretext-ww-problem-sets.xsl, which imports this stylesheet.     -->
+<xsl:template match="webwork" mode="exercise-filename-prefix">
+    <xsl:variable name="division" select="ancestor::*[&STRUCTURAL-FILTER;][1]"/>
+    <xsl:choose>
+        <xsl:when test="$division[self::exercises or self::worksheet or self::reading-questions or self::handout]">
+            <xsl:value-of select="local-name($division)"/>
+            <xsl:text>-</xsl:text>
+        </xsl:when>
+        <xsl:when test="parent::exercise">
+            <xsl:text>checkpoint-</xsl:text>
         </xsl:when>
     </xsl:choose>
 </xsl:template>

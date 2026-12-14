@@ -127,6 +127,7 @@
 <!-- Append a filename to the directory path              -->
 <xsl:template match="webwork[statement|task|text()]" mode="relative-filename">
     <xsl:apply-templates select="." mode="directory-path" />
+    <xsl:apply-templates select="." mode="exercise-filename-prefix"/>
     <xsl:if test="parent::*[&PROJECT-FILTER;]">
         <xsl:apply-templates select="parent::*" mode="type-name"/>
         <xsl:text>-</xsl:text>
