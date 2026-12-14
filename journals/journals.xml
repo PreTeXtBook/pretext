@@ -42,6 +42,12 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
   </journal>
 
   <journal>
+    <code>siam</code>
+    <name>SIAM journals</name>
+    <publisher>Society for Industrial and Applied Mathematics</publisher>
+  </journal>
+
+  <journal>
     <code>springer-nature</code>
     <name>Springer Nature journals</name>
     <publisher>Springer Nature</publisher>
@@ -161,6 +167,13 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <publisher>American Mathematical Society</publisher>
     <citation-stylesheet-language style="american-mathematical-society-numeric"/>
     <method dependent="yes"/>
+  </journal>
+
+  <journal>
+    <code>siam-rev</code>
+    <name>SIAM Review</name>
+    <publisher>Society for Industrial and Applied Mathematics</publisher>
+    <method texstyle="siam"/>
   </journal>
 
   <journal>
