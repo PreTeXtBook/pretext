@@ -1970,9 +1970,23 @@ Book (with parts), "section" at level 3
                     </xsl:otherwise>
                 </xsl:choose>
             </xsl:variable>
+            <!-- Index and notation elements are invisible, so a run of index    -->
+            <!-- and notation elements with whitespace on both sides needs only  -->
+            <!-- one of the two.  The whitespace before the run goes, so in      -->
+            <!-- LaTeX each "\index" sits tight against the word before it;      -->
+            <!-- LaTeX keeps both spaces around two or more "\index" written     -->
+            <!-- between spaces.  The variable below is the first node after a   -->
+            <!-- run that starts right after the current text node, passing over -->
+            <!-- whitespace between members of the run.                          -->
+            <xsl:variable name="after-index-run" select="following-sibling::node()[1][self::idx|self::notation]/following-sibling::node()[not(self::idx|self::notation) and not(self::text()[normalize-space() = ''][following-sibling::node()[1][self::idx|self::notation]])][1]"/>
             <xsl:variable name="back-cleaned">
                 <xsl:choose>
                     <xsl:when test="not(following-sibling::node()[self::*|self::text()])  or following-sibling::node()[self::*|self::text()][1][self::md|self::cd|self::pre|self::ol/parent::p|self::ul/parent::p|self::dl/parent::p]">
+                        <xsl:call-template name="strip-trailing-whitespace">
+                            <xsl:with-param name="text" select="$front-cleaned" />
+                        </xsl:call-template>
+                    </xsl:when>
+                    <xsl:when test="$after-index-run/self::text() and (translate(substring($after-index-run, 1, 1), '&#x20;&#x9;&#xa;&#xd;', '') = '')">
                         <xsl:call-template name="strip-trailing-whitespace">
                             <xsl:with-param name="text" select="$front-cleaned" />
                         </xsl:call-template>
