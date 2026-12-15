@@ -356,7 +356,11 @@
         </p>
 
       <p>
-        From the <q>PreTeXt Commands</q> dialog, select <q>Deploy</q>. This will automatically take the most recent build of your web target and host it through <url href="https://pages.github.com/">GitHub Pages</url>. Watch the output pane for a link to your published site; unlike the preview link you've been using on <c>github.dev</c> which is private to only you, this <c>github.io</c> link is ready to share with the world. (It can take a few minutes for the site to get set up or updated; there should be another link to view the progress of the GitHub <q>action</q> that reports the progress.)
+        From the <q>PreTeXt Commands</q> dialog, select <q>Deploy</q>. This will automatically take the most recent build of your web target and host it through <url href="https://pages.github.com/">GitHub Pages</url>. The output pane links to the published site and to the GitHub <q>action</q> that reports its progress. It can take a few minutes for GitHub Pages to set up or update the site.
+      </p>
+
+      <p>
+        Before sharing a site intended for public readers, open the published link while signed out of GitHub and check that the chapter you want to share appears. Use a private window or a temporary browser such as <url href="https://cloudbrowser.tv/browser-sandbox">Cloudbrowser Browser Sandbox</url> for the public link. If your organization publishes the site privately, readers need access under its <url href="https://docs.github.com/en/enterprise-cloud@latest/pages/getting-started-with-github-pages/changing-the-visibility-of-your-github-pages-site">GitHub Pages visibility settings</url>.
       </p>
 
       <p>
