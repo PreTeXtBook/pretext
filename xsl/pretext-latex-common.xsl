@@ -4869,6 +4869,14 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <xsl:apply-templates select="." mode="title-full"/>
         <xsl:text>}\par%&#xa;</xsl:text>
     </xsl:if>
+    <!-- Index entries are written where the task is born, so a     -->
+    <!-- solutions division adds no second locator.  A task of bare -->
+    <!-- content writes its index entries along with that content,  -->
+    <!-- so here only a structured task (a statement, or tasks)     -->
+    <!-- writes index entries.                                      -->
+    <xsl:if test="$b-original and (statement or task)">
+        <xsl:apply-templates select="idx"/>
+    </xsl:if>
     <!-- Identification in place, we can write the generic guts -->
     <xsl:apply-templates select="." mode="exercise-components">
         <xsl:with-param name="b-original" select="$b-original" />
@@ -5380,6 +5388,10 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <xsl:apply-templates select="." mode="title-full"/>
             <xsl:text>}\par%&#xa;</xsl:text>
         </xsl:if>
+        <!-- An open problem never reaches a solutions division, and   -->
+        <!-- each of its tasks is structured, so every task writes its -->
+        <!-- index entries here.                                       -->
+        <xsl:apply-templates select="idx"/>
         <!-- Note: context is *child* task due to context switch via "for-each" -->
         <xsl:apply-templates select="." mode="openproblem-components"/>
     </xsl:for-each>
