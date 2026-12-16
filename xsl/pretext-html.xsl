@@ -15240,15 +15240,22 @@ TODO:
 <!-- Language Direction -->
 <!-- ################## -->
 
-<!-- Note: perhaps this should begin in a localization file, -->
-<!-- and come through as a key; but perhaps this template    -->
-<!-- can stay as is.                                         -->
+<!-- A page declares the language of its content, and the direction -->
+<!-- of that language, for WCAG 2.2 Success Criterion 3.1.1         -->
+<!-- (Language of Page, https://www.w3.org/TR/WCAG22/).  The        -->
+<!-- language is the language in effect at the context element,     -->
+<!-- whose content fills the page, as "ambient-language" finds the  -->
+<!-- language: the nearest language, up the tree, that has a        -->
+<!-- localization.                                                  -->
 <xsl:template name="language-attributes">
+    <xsl:variable name="language">
+        <xsl:apply-templates select="." mode="ambient-language"/>
+    </xsl:variable>
     <xsl:attribute name="lang">
-        <xsl:value-of select="$document-language"/>
+        <xsl:value-of select="$language"/>
     </xsl:attribute>
     <xsl:attribute name="dir">
-        <xsl:value-of select="$document-language-direction"/>
+        <xsl:value-of select="$localizations/locale[@language = $language]/@direction"/>
     </xsl:attribute>
 </xsl:template>
 
