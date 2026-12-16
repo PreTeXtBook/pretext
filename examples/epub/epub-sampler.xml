@@ -31,6 +31,13 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             \usepackage{tikz}
             \usetikzlibrary{arrows}
         </latex-image-preamble>
+        <!-- The sampler has no flashing, no motion and no sound;     -->
+        <!-- a summary says what the metadata cannot.  A book whose   -->
+        <!-- EPUB has been evaluated could also claim conformance:    -->
+        <!--   <epub conformance="wcag-2.2-aa" certifier="Jane Doe"/> -->
+        <accessibility hazards="none">
+            <summary>A sampler of the EPUB constructions of PreTeXt, for testing.  It has not been evaluated for conformance to an accessibility standard.</summary>
+        </accessibility>
     </docinfo>
 
     <book>
