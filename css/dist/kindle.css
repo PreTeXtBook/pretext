@@ -1701,10 +1701,17 @@ section.solutions section > h6.heading {
 .ptx-content pre.code.input {
   background: var(--code-inline-input-background);
   color: var(--body-text-color);
+  border: 1px solid #888;
 }
 .ptx-content pre.code.output {
   background: var(--code-inline-output-background);
   color: var(--body-text-color);
+}
+.ptx-content code.code-inline {
+  display: inline;
+  white-space: break-spaces;
+  overflow-wrap: break-word;
+  overflow-x: visible;
 }
 .ptx-content .code-block::before {
   content: "";
