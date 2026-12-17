@@ -187,6 +187,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <!-- oder auch Index, siehe http://www.d-indexer.org/frag/grundsatz.html#index -->
     <localization string-id='index'>Register</localization>
     <localization string-id='jump-to'>Gehe zu:</localization>
+    <!-- <localization string-id='endnotes'>Endnotes</localization> -->
     <!-- Parts of the Index -->
     <!-- see https://online.liverpooluniversitypress.co.uk/doi/pdf/10.3828/indexer.2006.21 for lots more info on peculiarities of German indexing we cannot hope to follow -->
     <localization string-id='see'>siehe</localization>
@@ -235,6 +236,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <localization string-id='incontext'>Im Zusammenhang</localization>
     <localization string-id='standalone'>Eigenständig</localization>
     <localization string-id='embed'>Einbinden</localization>
+    <!-- <localization string-id='audio'>Audio</localization> -->
+    <!-- <localization string-id='interactive'>Interactive</localization> -->
     <localization string-id='embed-this-page'>Diese Seite einbetten</localization>
     <localization string-id='copy'>Kopie</localization>
     <localization string-id='profile'>Profil</localization>

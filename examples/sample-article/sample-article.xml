@@ -182,6 +182,15 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             This is a simple string (no markup is allowed) that describes
             this document, a sample article for the PreTeXt markup language.
         </blurb>
+
+        <!-- Facts about accessibility that no conversion can    -->
+        <!-- discover.  With no "hazards" attribute, the hazards -->
+        <!-- are unknown, as they are for videos made by others. -->
+        <accessibility>
+            <summary>
+                A test document that exercises the constructions of PreTeXt.  Many of its images have no description, and it has not been evaluated for conformance to an accessibility standard.
+            </summary>
+        </accessibility>
     </docinfo>
 
     <!--

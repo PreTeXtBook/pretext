@@ -2283,4 +2283,17 @@
                     text
                 }
 
+            Configuration |=
+                element accessibility {
+                    attribute hazards { "unknown" | "none" | list { ("flashing" | "motion-simulation" | "sound")+ } }?,
+                    (
+                        element summary {text}?
+                        &
+                        element epub {
+                            attribute conformance { "wcag-2.0-a" | "wcag-2.0-aa" | "wcag-2.1-a" | "wcag-2.1-aa" | "wcag-2.2-a" | "wcag-2.2-aa" },
+                            attribute certifier {text}
+                        }?
+                    )
+                }
+
                     }

@@ -5888,4 +5888,47 @@
       <text/>
     </element>
   </define>
+  <define name="Configuration" combine="choice">
+    <element name="accessibility">
+      <optional>
+        <attribute name="hazards">
+          <choice>
+            <value>unknown</value>
+            <value>none</value>
+            <list>
+              <oneOrMore>
+                <choice>
+                  <value>flashing</value>
+                  <value>motion-simulation</value>
+                  <value>sound</value>
+                </choice>
+              </oneOrMore>
+            </list>
+          </choice>
+        </attribute>
+      </optional>
+      <interleave>
+        <optional>
+          <element name="summary">
+            <text/>
+          </element>
+        </optional>
+        <optional>
+          <element name="epub">
+            <attribute name="conformance">
+              <choice>
+                <value>wcag-2.0-a</value>
+                <value>wcag-2.0-aa</value>
+                <value>wcag-2.1-a</value>
+                <value>wcag-2.1-aa</value>
+                <value>wcag-2.2-a</value>
+                <value>wcag-2.2-aa</value>
+              </choice>
+            </attribute>
+            <attribute name="certifier"/>
+          </element>
+        </optional>
+      </interleave>
+    </element>
+  </define>
 </grammar>

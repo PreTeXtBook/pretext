@@ -21,9 +21,10 @@
                 xmlns:epub="http://www.idpf.org/2007/ops"
                 xmlns:exsl="http://exslt.org/common"
                 xmlns:date="http://exslt.org/dates-and-times"
+                xmlns:str="http://exslt.org/strings"
                 xmlns:pf="https://prefigure.org"
                 exclude-result-prefixes="pi svg math epub pf"
-                extension-element-prefixes="exsl date">
+                extension-element-prefixes="exsl date str">
 
 <!-- Trade on HTML markup, numbering, chunking, etc. -->
 <!-- Override as pecularities of EPUB conversion arise -->
@@ -285,6 +286,7 @@
     <exsl:document href="{$file}" method="xml" omit-xml-declaration="yes" encoding="UTF-8" indent="no">
         <html>
             <xsl:call-template name="html-theme-attributes"/>
+            <xsl:call-template name="epub-language-attributes"/>
             <head>
                 <xsl:text>&#xa;</xsl:text> <!-- a little formatting help -->
                 <xsl:call-template name="converter-blurb-html" />
@@ -340,7 +342,11 @@
             <!-- Heading, div for this structural subdivision -->
             <section class="{local-name(.)}">
                 <xsl:apply-templates select="." mode="html-id-attribute"/>
-                <xsl:apply-templates select="." mode="section-heading" />
+                <!-- the heading of each page starts at the same level, -->
+                <!-- so the chapter's title ranks with its sections'    -->
+                <xsl:apply-templates select="." mode="section-heading">
+                    <xsl:with-param name="heading-level" select="$chunk-heading-level"/>
+                </xsl:apply-templates>
                 <xsl:apply-templates select="author|titlepage|abstract" />
                 <!-- deleted "nav" and summary links here -->
                 <!-- division companions become their own files, in the spine -->
@@ -380,6 +386,18 @@
     </exsl:document>
 </xsl:template>
 
+<!-- Every page declares the language of its content, and the        -->
+<!-- direction of that language, as an HTML page does.  XHTML has    -->
+<!-- two attributes for the language, "lang" and "xml:lang", and a   -->
+<!-- reading system may consult either attribute, so both attributes -->
+<!-- hold the same language.                                         -->
+<xsl:template name="epub-language-attributes">
+    <xsl:call-template name="language-attributes"/>
+    <xsl:attribute name="xml:lang">
+        <xsl:apply-templates select="." mode="ambient-language"/>
+    </xsl:attribute>
+</xsl:template>
+
 <!-- ############################## -->
 <!-- EPUB 3.0 Package Document file -->
 <!-- ############################## -->
@@ -391,7 +409,8 @@
     <!-- Trying with no encoding, Gitden rejects? -->
     <exsl:document href="{$content-dir}/{$package-file}" method="xml" omit-xml-declaration="yes" indent="no">
         <package xmlns="http://www.idpf.org/2007/opf"
-                 unique-identifier="{$uid-string}" version="3.0">
+                 unique-identifier="{$uid-string}" version="3.0"
+                 xml:lang="{$document-language}" dir="{$document-language-direction}">
             <xsl:call-template name="package-metadata" />
             <xsl:call-template name="package-manifest" />
             <xsl:call-template name="package-spine" />
@@ -446,7 +465,153 @@
             <xsl:text>Z</xsl:text>
         </xsl:element>
         <meta name="cover" content="{$xhtml-dir}/{$epub-cover-dest}" />
+        <xsl:call-template name="accessibility-metadata"/>
     </metadata>
+</xsl:template>
+
+<!-- Accessibility metadata, required of every EPUB, which reading -->
+<!-- systems and stores show to a reader before a purchase.  The   -->
+<!-- vocabulary is schema.org's, as EPUB Accessibility specifies.  -->
+<!-- Each value is written only when the source makes it true.  An -->
+<!-- image counts as described when the template that writes its   -->
+<!-- "alt" attribute writes one.  Mathematics always has a text    -->
+<!-- form: speech inside an SVG image, MathML, or speech as text.  -->
+<xsl:template name="accessibility-metadata" xmlns="http://www.idpf.org/2007/opf">
+    <xsl:variable name="images" select="$document-root//image"/>
+    <xsl:variable name="alternative-texts-rtf">
+        <xsl:for-each select="$images">
+            <pi:image>
+                <xsl:apply-templates select="." mode="alternative-text"/>
+            </pi:image>
+        </xsl:for-each>
+    </xsl:variable>
+    <xsl:variable name="b-images-described" select="not(exsl:node-set($alternative-texts-rtf)/pi:image[not(@alt)])"/>
+    <xsl:variable name="b-has-math" select="boolean($document-root//m|$document-root//md)"/>
+    <xsl:variable name="b-visual" select="$images or ($b-has-math and ($math.format = 'svg'))"/>
+    <!-- how the content is perceived -->
+    <meta property="schema:accessMode">textual</meta>
+    <xsl:if test="$b-visual">
+        <meta property="schema:accessMode">visual</meta>
+    </xsl:if>
+    <!-- which ways of perceiving suffice for the whole -->
+    <xsl:if test="$b-visual">
+        <meta property="schema:accessModeSufficient">textual,visual</meta>
+    </xsl:if>
+    <xsl:if test="$b-images-described">
+        <meta property="schema:accessModeSufficient">textual</meta>
+    </xsl:if>
+    <!-- features, each one a promise -->
+    <meta property="schema:accessibilityFeature">tableOfContents</meta>
+    <meta property="schema:accessibilityFeature">readingOrder</meta>
+    <meta property="schema:accessibilityFeature">structuralNavigation</meta>
+    <xsl:if test="$images and $b-images-described">
+        <meta property="schema:accessibilityFeature">alternativeText</meta>
+    </xsl:if>
+    <xsl:if test="$images/description">
+        <meta property="schema:accessibilityFeature">longDescription</meta>
+    </xsl:if>
+    <xsl:if test="$b-has-math">
+        <xsl:choose>
+            <xsl:when test="$math.format = 'svg'">
+                <meta property="schema:accessibilityFeature">describedMath</meta>
+            </xsl:when>
+            <xsl:when test="($math.format = 'mml') or $b-kindle">
+                <meta property="schema:accessibilityFeature">MathML</meta>
+            </xsl:when>
+        </xsl:choose>
+    </xsl:if>
+    <xsl:if test="$document-root/backmatter/index">
+        <meta property="schema:accessibilityFeature">index</meta>
+    </xsl:if>
+    <!-- Hazards are the author's to declare, in "docinfo", since no -->
+    <!-- conversion can see one inside an author's image.  A list    -->
+    <!-- names the hazards present, so a hazard the list omits is    -->
+    <!-- absent.  With no declaration, the hazards are unknown.      -->
+    <xsl:variable name="hazards" select="normalize-space($docinfo/accessibility/@hazards)"/>
+    <xsl:variable name="hazard-tokens" select="str:tokenize($hazards, ' ')"/>
+    <xsl:variable name="b-hazards-listed" select="$hazard-tokens and not($hazards = 'unknown') and not($hazards = 'none') and not($hazard-tokens[not(. = 'flashing') and not(. = 'motion-simulation') and not(. = 'sound')])"/>
+    <xsl:choose>
+        <xsl:when test="$hazards = 'none'">
+            <meta property="schema:accessibilityHazard">none</meta>
+        </xsl:when>
+        <xsl:when test="$b-hazards-listed">
+            <meta property="schema:accessibilityHazard">
+                <xsl:choose>
+                    <xsl:when test="$hazard-tokens[. = 'flashing']">
+                        <xsl:text>flashing</xsl:text>
+                    </xsl:when>
+                    <xsl:otherwise>
+                        <xsl:text>noFlashingHazard</xsl:text>
+                    </xsl:otherwise>
+                </xsl:choose>
+            </meta>
+            <meta property="schema:accessibilityHazard">
+                <xsl:choose>
+                    <xsl:when test="$hazard-tokens[. = 'motion-simulation']">
+                        <xsl:text>motionSimulation</xsl:text>
+                    </xsl:when>
+                    <xsl:otherwise>
+                        <xsl:text>noMotionSimulationHazard</xsl:text>
+                    </xsl:otherwise>
+                </xsl:choose>
+            </meta>
+            <meta property="schema:accessibilityHazard">
+                <xsl:choose>
+                    <xsl:when test="$hazard-tokens[. = 'sound']">
+                        <xsl:text>sound</xsl:text>
+                    </xsl:when>
+                    <xsl:otherwise>
+                        <xsl:text>noSoundHazard</xsl:text>
+                    </xsl:otherwise>
+                </xsl:choose>
+            </meta>
+        </xsl:when>
+        <xsl:otherwise>
+            <xsl:if test="not($hazards = '') and not($hazards = 'unknown')">
+                <xsl:message>PTX:WARNING: "docinfo/accessibility/@hazards" is "<xsl:value-of select="$hazards"/>", which is not "unknown", "none", or a list of "flashing", "motion-simulation" and "sound".  The EPUB declares its hazards unknown.</xsl:message>
+            </xsl:if>
+            <meta property="schema:accessibilityHazard">unknown</meta>
+        </xsl:otherwise>
+    </xsl:choose>
+    <!-- A claim of conformance is made of one format, so a claim   -->
+    <!-- for EPUB is in "docinfo/accessibility/epub".  The claim    -->
+    <!-- names who evaluated the EPUB, as EPUB Accessibility        -->
+    <!-- requires.  The value is a WCAG version and level, such as  -->
+    <!-- "wcag-2.2-aa", and any other value makes no claim.         -->
+    <xsl:variable name="conformance" select="normalize-space($docinfo/accessibility/epub/@conformance)"/>
+    <xsl:variable name="certifier" select="normalize-space($docinfo/accessibility/epub/@certifier)"/>
+    <xsl:variable name="wcag" select="substring-after($conformance, 'wcag-')"/>
+    <xsl:choose>
+        <xsl:when test="$conformance = ''"/>
+        <xsl:when test="not(contains(' wcag-2.0-a wcag-2.0-aa wcag-2.1-a wcag-2.1-aa wcag-2.2-a wcag-2.2-aa ', concat(' ', $conformance, ' ')))">
+            <xsl:message>PTX:WARNING: "docinfo/accessibility/epub/@conformance" is "<xsl:value-of select="$conformance"/>", which is not a version and level of WCAG, such as "wcag-2.2-aa".  The EPUB makes no claim of conformance.</xsl:message>
+        </xsl:when>
+        <xsl:when test="$certifier = ''">
+            <xsl:message>PTX:WARNING: a claim of conformance for an EPUB needs the name of whoever evaluated it, as "docinfo/accessibility/epub/@certifier".  The EPUB makes no claim of conformance.</xsl:message>
+        </xsl:when>
+        <xsl:otherwise>
+            <meta property="dcterms:conformsTo">
+                <xsl:text>EPUB Accessibility 1.1 - WCAG </xsl:text>
+                <xsl:value-of select="substring-before($wcag, '-')"/>
+                <xsl:text> Level </xsl:text>
+                <xsl:value-of select="translate(substring-after($wcag, '-'), 'a', 'A')"/>
+            </meta>
+            <meta property="a11y:certifiedBy">
+                <xsl:value-of select="$certifier"/>
+            </meta>
+        </xsl:otherwise>
+    </xsl:choose>
+    <!-- The summary is the author's, in "docinfo": prose that      -->
+    <!-- complements the metadata above and names any known         -->
+    <!-- deficiency (EPUB Accessibility 1.1,                        -->
+    <!-- https://www.w3.org/TR/epub-a11y-11/, section 2.2).         -->
+    <!-- Without one, the package has no summary.                   -->
+    <xsl:variable name="summary" select="normalize-space($docinfo/accessibility/summary)"/>
+    <xsl:if test="not($summary = '')">
+        <meta property="schema:accessibilitySummary">
+            <xsl:value-of select="$summary"/>
+        </meta>
+    </xsl:if>
 </xsl:template>
 
 <!-- manifest element required as second element of package    -->
@@ -843,6 +1008,7 @@
     <exsl:document href="{$content-dir}/{$xhtml-dir}/cover-page.xhtml" method="xml" omit-xml-declaration="yes" encoding="UTF-8" indent="no">
         <html>
             <xsl:call-template name="html-theme-attributes"/>
+            <xsl:call-template name="epub-language-attributes"/>
             <!-- head element should not be empty         -->
             <!-- and a "title" in the "head" is text only -->
             <head>
@@ -859,7 +1025,16 @@
                     <xsl:when test="$b-authored-cover">
                         <section epub:type="cover">
                             <!-- https://ebookflightdeck.com/handbook/coverimage   -->
-                            <img src="{$epub-cover-dest}" alt="cover image"/>
+                            <!-- The alternative text is the title the cover shows -->
+                            <img src="{$epub-cover-dest}" role="doc-cover">
+                                <xsl:attribute name="alt">
+                                    <xsl:apply-templates select="$document-root" mode="title-plain"/>
+                                    <xsl:if test="$document-root/subtitle">
+                                        <xsl:text>: </xsl:text>
+                                        <xsl:apply-templates select="$document-root" mode="subtitle-plain"/>
+                                    </xsl:if>
+                                </xsl:attribute>
+                            </img>
                         </section>
                     </xsl:when>
                     <xsl:otherwise>
@@ -895,14 +1070,23 @@
     <exsl:document href="{$content-dir}/{$xhtml-dir}/table-contents.xhtml" method="xml" omit-xml-declaration="yes" encoding="UTF-8" indent="no">
         <html xmlns:epub="http://www.idpf.org/2007/ops">
             <xsl:call-template name="html-theme-attributes"/>
+            <xsl:call-template name="epub-language-attributes"/>
             <head>
                 <meta charset="utf-8"/>
                 <xsl:call-template name="epub-kindle-css"/>
-                <title>Table of Contents</title>
+                <title>
+                    <xsl:apply-templates select="$document-root" mode="type-name">
+                        <xsl:with-param name="string-id" select="'toc'"/>
+                    </xsl:apply-templates>
+                </title>
             </head>
             <body class="ptx-content epub" epub:type="frontmatter">
-                <nav epub:type="toc" id="toc">
-                    <h2>Table of Contents</h2>
+                <nav epub:type="toc" role="doc-toc" id="toc">
+                    <h2>
+                        <xsl:apply-templates select="$document-root" mode="type-name">
+                            <xsl:with-param name="string-id" select="'toc'"/>
+                        </xsl:apply-templates>
+                    </h2>
                     <ol>
                         <!-- The whole document, so the navigation mirrors the spine:   -->
                         <!-- every file of the reading order earns an entry, nested by  -->
@@ -911,9 +1095,49 @@
                         <xsl:apply-templates select="$document-root" mode="nav-entry"/>
                     </ol>
                 </nav>
+                <!-- The places a reading system offers as direct jumps.  -->
+                <!-- "hidden" keeps the list off the page, since reading  -->
+                <!-- systems read it from the markup, not from the screen -->
+                <nav epub:type="landmarks" hidden="">
+                    <ol>
+                        <li>
+                            <a epub:type="toc" href="#toc">
+                                <xsl:apply-templates select="$document-root" mode="type-name">
+                                    <xsl:with-param name="string-id" select="'toc'"/>
+                                </xsl:apply-templates>
+                            </a>
+                        </li>
+                        <xsl:call-template name="landmark-entry">
+                            <xsl:with-param name="division" select="($document-root/part|$document-root/chapter|$document-root/section|$document-root[not(part|chapter|section)])[1]"/>
+                            <xsl:with-param name="type" select="'bodymatter'"/>
+                        </xsl:call-template>
+                        <xsl:call-template name="landmark-entry">
+                            <xsl:with-param name="division" select="$document-root/backmatter/index[1]"/>
+                            <xsl:with-param name="type" select="'index'"/>
+                        </xsl:call-template>
+                    </ol>
+                </nav>
             </body>
         </html>
     </exsl:document>
+</xsl:template>
+
+<!-- One entry of the landmarks, for a division that is present; -->
+<!-- the start of the main matter, or the index                  -->
+<xsl:template name="landmark-entry">
+    <xsl:param name="division"/>
+    <xsl:param name="type"/>
+
+    <xsl:if test="$division">
+        <li>
+            <a epub:type="{$type}">
+                <xsl:attribute name="href">
+                    <xsl:apply-templates select="$division" mode="containing-filename"/>
+                </xsl:attribute>
+                <xsl:apply-templates select="$division" mode="title-simple"/>
+            </a>
+        </li>
+    </xsl:if>
 </xsl:template>
 
 <!-- One "li" of the navigation document per file of the spine. -->
@@ -1008,6 +1232,43 @@
             <xsl:value-of select="$in" />
         </pre>
     </xsl:if>
+</xsl:template>
+
+<!-- A block that scrolls sideways must be reachable by keyboard,  -->
+<!-- so that a reader without a pointer can scroll it: WCAG 2.2    -->
+<!-- Success Criterion 2.1.1, checked by the rule named            -->
+<!-- "scrollable-region-focusable" of axe-core 4.11, which Ace by  -->
+<!-- DAISY 1.4.6 runs.  Reading systems differ on whether such a   -->
+<!-- block takes the focus by itself, so @tabindex asks for it.    -->
+<!-- The block becomes a "group" named by its type, which a screen -->
+<!-- reader announces when the focus arrives.                      -->
+<xsl:template match="program|console|pre|cd|tabular" mode="scrolling-block-attributes">
+    <xsl:attribute name="tabindex">
+        <xsl:text>0</xsl:text>
+    </xsl:attribute>
+    <xsl:attribute name="role">
+        <xsl:text>group</xsl:text>
+    </xsl:attribute>
+    <xsl:attribute name="aria-label">
+        <xsl:apply-templates select="." mode="scrolling-block-name"/>
+    </xsl:attribute>
+</xsl:template>
+
+<!-- A "console" or a "cd" displays as a code block, and a "tabular" is a table -->
+<xsl:template match="program|pre" mode="scrolling-block-name">
+    <xsl:apply-templates select="." mode="type-name"/>
+</xsl:template>
+
+<xsl:template match="console|cd" mode="scrolling-block-name">
+    <xsl:apply-templates select="." mode="type-name">
+        <xsl:with-param name="string-id" select="'pre'"/>
+    </xsl:apply-templates>
+</xsl:template>
+
+<xsl:template match="tabular" mode="scrolling-block-name">
+    <xsl:apply-templates select="." mode="type-name">
+        <xsl:with-param name="string-id" select="'table'"/>
+    </xsl:apply-templates>
 </xsl:template>
 
 <!-- ###### -->
@@ -1288,6 +1549,7 @@
                 <xsl:attribute name="src">
                     <xsl:value-of select="$filename"/>
                 </xsl:attribute>
+                <xsl:apply-templates select="." mode="alternative-text"/>
                 <xsl:if test="@width">
                     <xsl:attribute name="style">
                         <xsl:text>width: </xsl:text>
@@ -1298,12 +1560,18 @@
             </xsl:element>
             <xsl:if test="description">
                 <details class="image-description">
+                    <!-- A word, not an icon: an EPUB carries no icon font, -->
+                    <!-- and the word names the control for a screen reader -->
                     <summary>
-                        <xsl:call-template name="insert-symbol">
-                            <xsl:with-param name="name" select="'description'"/>
-                        </xsl:call-template>
+                        <xsl:apply-templates select="." mode="type-name">
+                            <xsl:with-param name="string-id" select="'description'"/>
+                        </xsl:apply-templates>
                     </summary>
                     <div>
+                        <!-- the target of the image's "aria-describedby" -->
+                        <xsl:attribute name="id">
+                            <xsl:apply-templates select="." mode="describedby-id"/>
+                        </xsl:attribute>
                         <!-- 80% of the available width, however narrow    -->
                         <!-- the image; in a "sidebyside" panel, the panel -->
                         <xsl:if test="not(&SBS-LAYOUT-FILTER;)">
@@ -1367,7 +1635,12 @@
         <xsl:attribute name="id">
             <xsl:value-of select="$hid"/>
         </xsl:attribute>
-        <a class="url" epub:type="noteref" href="{$endnote-file}#{$hid}">
+        <a class="url" epub:type="noteref" role="doc-noteref">
+            <xsl:attribute name="href">
+                <xsl:value-of select="$endnote-file"/>
+                <xsl:text>#</xsl:text>
+                <xsl:apply-templates select="." mode="endnote-id"/>
+            </xsl:attribute>
             <!-- Older Kindles don't always support pop-ups, so -->
             <!-- create infrastructure for endnotes to jump back-->
             <xsl:if test="$b-kindle">
@@ -1389,7 +1662,7 @@
     <!-- Older Kindles don't always support pop-ups, so -->
     <!-- create infrastructure for endnotes to jump back-->
     <xsl:if test="$b-kindle">
-        <a epub:type="noteref">
+        <a epub:type="backlink" role="doc-backlink">
             <xsl:attribute name="href">
                 <xsl:apply-templates select="." mode="containing-filename"/>
                 <xsl:text>#</xsl:text>
@@ -1399,14 +1672,20 @@
             <xsl:apply-templates select="." mode="heading-full"/>
         </a>
     </xsl:if>
-    <aside epub:type="footnote" id="{$hid}">
+    <aside epub:type="footnote" role="doc-footnote">
+        <xsl:attribute name="id">
+            <xsl:apply-templates select="." mode="endnote-id"/>
+        </xsl:attribute>
         <!-- mode="body" gets too much CSS -->
         <xsl:apply-templates select="." mode="wrapped-content"/>
     </aside>
 </xsl:template>
 
 <!-- Footnotes -->
-<!-- Drop a marker as a superscript -->
+<!-- Drop a marker as a superscript.  Here, and for the notes   -->
+<!-- themselves, each "epub:type" has beside it the "role" from -->
+<!-- Digital Publishing ARIA, which is what a screen reader     -->
+<!-- understands.                                               -->
 <xsl:template match="fn">
     <xsl:variable name="hid">
         <xsl:apply-templates select="." mode="html-id" />
@@ -1416,7 +1695,12 @@
         <xsl:attribute name="id">
             <xsl:apply-templates select="." mode="html-id" />
         </xsl:attribute>
-        <a epub:type="noteref" href="{$endnote-file}#{$hid}">
+        <a epub:type="noteref" role="doc-noteref">
+            <xsl:attribute name="href">
+                <xsl:value-of select="$endnote-file"/>
+                <xsl:text>#</xsl:text>
+                <xsl:apply-templates select="." mode="endnote-id"/>
+            </xsl:attribute>
             <xsl:if test="$b-kindle">
                 <xsl:attribute name="id">
                     <xsl:value-of select="$hid"/>
@@ -1433,12 +1717,24 @@
     <xsl:variable name="hid">
         <xsl:apply-templates select="." mode="html-id" />
     </xsl:variable>
-    <aside epub:type="footnote" id="{$hid}">
+    <aside epub:type="footnote" role="doc-footnote">
+        <xsl:attribute name="id">
+            <xsl:apply-templates select="." mode="endnote-id"/>
+        </xsl:attribute>
         <xsl:choose>
             <xsl:when test="$b-kindle">
-                <a epub:type="noteref">
+                <a epub:type="backlink" role="doc-backlink">
                     <xsl:attribute name="href">
-                        <xsl:apply-templates select="." mode="containing-filename"/>
+                        <!-- the marker of a footnote inside an aside -->
+                        <!-- is in the aside's endnote, in this file  -->
+                        <xsl:choose>
+                            <xsl:when test="ancestor::*[&ASIDE-FILTER;]">
+                                <xsl:value-of select="$endnote-file"/>
+                            </xsl:when>
+                            <xsl:otherwise>
+                                <xsl:apply-templates select="." mode="containing-filename"/>
+                            </xsl:otherwise>
+                        </xsl:choose>
                         <xsl:text>#</xsl:text>
                         <xsl:value-of select="$hid"/>
                         <xsl:text>-kindle-return</xsl:text>
@@ -1456,6 +1752,15 @@
     </aside>
 </xsl:template>
 
+<!-- The id of a note in the endnotes file.  The note's marker  -->
+<!-- has the plain id, and a marker can land in the endnotes    -->
+<!-- file too: a footnote inside an aside has its marker in the -->
+<!-- aside's own endnote.  So the note's id differs.            -->
+<xsl:template match="fn|&ASIDE-LIKE;" mode="endnote-id">
+    <xsl:apply-templates select="." mode="html-id"/>
+    <xsl:text>-endnote</xsl:text>
+</xsl:template>
+
 <!-- BackMatter Endnotes page -->
 <xsl:template name="endnotes">
     <!-- No footnotes or asides, don't bother -->
@@ -1464,15 +1769,24 @@
         <exsl:document href="{$content-dir}/{$xhtml-dir}/{$endnote-file}" method="xml" omit-xml-declaration="yes" encoding="UTF-8" indent="no">
             <html>
                 <xsl:call-template name="html-theme-attributes"/>
+                <xsl:call-template name="epub-language-attributes"/>
                 <head>
                     <xsl:text>&#xa;</xsl:text> <!-- a little formatting help -->
                     <xsl:call-template name="converter-blurb-html" />
                     <xsl:call-template name="epub-kindle-css"/>
-                    <title>Endnotes</title>
+                    <title>
+                        <xsl:apply-templates select="$document-root" mode="type-name">
+                            <xsl:with-param name="string-id" select="'endnotes'"/>
+                        </xsl:apply-templates>
+                    </title>
                 </head>
                 <!-- use class to repurpose HTML CSS work -->
                 <body class="ptx-content epub">
-                    <h4>Endnotes</h4>
+                    <h2>
+                        <xsl:apply-templates select="$document-root" mode="type-name">
+                            <xsl:with-param name="string-id" select="'endnotes'"/>
+                        </xsl:apply-templates>
+                    </h2>
                     <!-- structure according to footnote level -->
                     <xsl:apply-templates select="$document-root//fn|$document-root//aside|$document-root//biographical|$document-root//historical" mode="endnote-content"/>
                 </body>
@@ -1665,53 +1979,54 @@
 <!--       numbers/tags of numbered equations, so we only enrich -->
 <!--       "top-level" SVG - that is the point of the filter.    -->
 <!--   3.  The id of the math element will be used as the base   -->
-<!--       of (unique) ids necessary to point to the speech.     -->
-<!--       Pattern 11 at:                                        -->
-<!--       https://www.deque.com/blog/creating-accessible-svgs/  -->
-<!--   4.  Seems                                                 -->
-<!--           "title" + @aria-labelledby                        -->
-<!--           "desc"  + @aria-describedby                       -->
-<!--       cover all the bases.  It is suggested that the two    -->
-<!--       elements alone would be recognized by screen readers. -->
+<!--       of a (unique) id necessary to point to the speech.    -->
+<!--   4.  The speech is the accessible name of the image, the   -->
+<!--       text alternative of WCAG 2.2 Success Criterion 1.1.1  -->
+<!--       (https://www.w3.org/TR/WCAG22/).                      -->
+<!--       A screen reader always speaks a name, but may skip a  -->
+<!--       description, so the speech goes in the "title", which -->
+<!--       supplies the name (SVG Accessibility API Mappings,    -->
+<!--       https://www.w3.org/TR/svg-aam-1.0/, section 7.1);     -->
+<!--       @aria-labelledby points to it as well, for reading    -->
+<!--       systems that look only for ARIA.                      -->
+<!--   5.  An expression with no speech, such as one whose only  -->
+<!--       content is an empty "eval", draws nothing and has no  -->
+<!--       name, so it is hidden from assistive technology.      -->
 <xsl:template match="svg:svg[not(ancestor::svg:svg)]" mode="svg-edit">
     <xsl:param name="speech"/>
     <xsl:param name="base-id"/>
 
-    <!-- manufacture id values for consistency, uniqueness -->
+    <!-- manufacture an id value for consistency, uniqueness -->
     <xsl:variable name="title-id">
         <xsl:value-of select="$base-id"/>
         <xsl:text>-title</xsl:text>
-    </xsl:variable>
-    <xsl:variable name="desc-id">
-        <xsl:value-of select="$base-id"/>
-        <xsl:text>-desc</xsl:text>
     </xsl:variable>
 
     <xsl:copy>
         <!-- attributes first -->
         <xsl:apply-templates select="@*" mode="svg-edit"/>
-        <xsl:attribute name="role">
-            <xsl:text>img</xsl:text>
-        </xsl:attribute>
-        <xsl:attribute name="aria-labelledby">
-            <xsl:value-of select="$title-id"/>
-        </xsl:attribute>
-        <xsl:attribute name="aria-describedby">
-            <xsl:value-of select="$desc-id"/>
-        </xsl:attribute>
-        <!-- now additional metadata, of sorts -->
-        <xsl:element name="title" namespace="http://www.w3.org/2000/svg">
-            <xsl:attribute name="id">
-                <xsl:value-of select="$title-id"/>
-            </xsl:attribute>
-            <xsl:text>Math Expression</xsl:text>
-        </xsl:element>
-        <xsl:element name="desc" namespace="http://www.w3.org/2000/svg">
-            <xsl:attribute name="id">
-                <xsl:value-of select="$desc-id"/>
-            </xsl:attribute>
-            <xsl:value-of select="$speech"/>
-        </xsl:element>
+        <xsl:choose>
+            <xsl:when test="normalize-space($speech) = ''">
+                <xsl:attribute name="aria-hidden">
+                    <xsl:text>true</xsl:text>
+                </xsl:attribute>
+            </xsl:when>
+            <xsl:otherwise>
+                <xsl:attribute name="role">
+                    <xsl:text>img</xsl:text>
+                </xsl:attribute>
+                <xsl:attribute name="aria-labelledby">
+                    <xsl:value-of select="$title-id"/>
+                </xsl:attribute>
+                <!-- now the name, as the first child -->
+                <xsl:element name="title" namespace="http://www.w3.org/2000/svg">
+                    <xsl:attribute name="id">
+                        <xsl:value-of select="$title-id"/>
+                    </xsl:attribute>
+                    <xsl:value-of select="$speech"/>
+                </xsl:element>
+            </xsl:otherwise>
+        </xsl:choose>
         <!-- and all the rest of the nodes -->
         <xsl:apply-templates select="node()" mode="svg-edit"/>
     </xsl:copy>
@@ -1725,6 +2040,17 @@
 <!-- will remove @focusable just as an example, in case there are  -->
 <!-- future changes.                                               -->
 <xsl:template match="svg:svg/@focusable" mode="svg-edit"/>
+
+<!-- MathJax 4.1.3 draws an equation that has a number in an SVG   -->
+<!-- of width "100%", and moves the "viewBox" of that SVG into     -->
+<!-- "data-mjx-viewBox", for the magnifier of the MathJax explorer -->
+<!-- to read.  An EPUB runs no MathJax script.  The name of a      -->
+<!-- custom data attribute may not contain a capital letter (HTML  -->
+<!-- Living Standard, section 3.2.6.6,                             -->
+<!-- https://html.spec.whatwg.org/multipage/dom.html).  A page of  -->
+<!-- an EPUB is XML, which keeps the capital, and EPUBCheck 5.3.0  -->
+<!-- reports the capital as an error (HTM_061).                    -->
+<xsl:template match="svg:svg/@data-mjx-viewBox" mode="svg-edit"/>
 
 <!-- We don't want any permalinks in epub -->
 <xsl:template match="*" mode="permalink"/>

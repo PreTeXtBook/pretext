@@ -2582,6 +2582,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                             <xsl:attribute name="pi:generated">
                                 <xsl:text>play-button/play-button.png</xsl:text>
                             </xsl:attribute>
+                            <xsl:apply-templates select="." mode="preview-description"/>
                         </image>
                     </xsl:when>
                     <!--  -->
@@ -2590,6 +2591,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                             <xsl:attribute name="source">
                                 <xsl:value-of select="@preview"/>
                             </xsl:attribute>
+                            <xsl:apply-templates select="." mode="preview-description"/>
                         </image>
                     </xsl:when>
                     <!-- semi-automatic images vary by format     -->
@@ -2605,6 +2607,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                                 <xsl:apply-templates select="." mode="assembly-id"/>
                                 <xsl:text>-preview.png</xsl:text>
                             </xsl:attribute>
+                            <xsl:apply-templates select="." mode="preview-description"/>
                         </image>
                     </xsl:when>
                     <!--  -->
@@ -2615,6 +2618,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                                 <xsl:apply-templates select="." mode="assembly-id"/>
                                 <xsl:text>.jpg</xsl:text>
                             </xsl:attribute>
+                            <xsl:apply-templates select="." mode="preview-description"/>
                         </image>
                     </xsl:when>
                     <!--  -->
@@ -2623,6 +2627,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                             <xsl:attribute name="pi:generated">
                                 <xsl:text>play-button/play-button.png</xsl:text>
                             </xsl:attribute>
+                            <xsl:apply-templates select="." mode="preview-description"/>
                         </image>
                     </xsl:when>
                     <!--  -->
@@ -2637,7 +2642,10 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <stack>
                     <!-- 2023-02-07: wrapping in a URL failed    -->
                     <!-- for a LaTeX build of the sample article -->
-                    <image>
+                    <!-- The QR code is decorative: the links below -->
+                    <!-- carry the same addresses as text, so a     -->
+                    <!-- screen reader skips the picture            -->
+                    <image decorative="yes">
                         <xsl:attribute name="pi:generated">
                             <xsl:text>qrcode/</xsl:text>
                             <xsl:apply-templates select="." mode="assembly-id"/>
@@ -2690,6 +2698,17 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             </xsl:copy>
         </xsl:otherwise>
     </xsl:choose>
+</xsl:template>
+
+<!-- The picture that stands in for an "audio", a "video" or an -->
+<!-- "interactive" records which kind it stands for, so that a  -->
+<!-- conversion can name the picture, and the short description -->
+<!-- of an "interactive" describes the picture as well.         -->
+<xsl:template match="audio|video|interactive" mode="preview-description">
+    <xsl:attribute name="pi:preview">
+        <xsl:value-of select="local-name()"/>
+    </xsl:attribute>
+    <xsl:copy-of select="shortdescription"/>
 </xsl:template>
 
 <!-- If a "static" is given, just copy it's children -->

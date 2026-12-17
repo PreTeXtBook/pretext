@@ -271,7 +271,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <!-- Runestone Activities -->
     <!-- These terms will appear in student activity/engagement -->
     <!-- reports for an instructor of a Runestone course.       -->
-    <!-- Normally they will not be apparent to a reader.        -->
+    <!-- Normally they will not be apparent to a reader.  But   -->
+    <!-- in an EPUB, a screen reader speaks the word "program"  -->
+    <!-- when a program listing receives the keyboard focus,    -->
+    <!-- and may speak the word "video" for a picture, as the   -->
+    <!-- comment before "audio" and "interactive" explains.     -->
     <localization string-id='video'>Video</localization>
     <localization string-id='program'>Program</localization>
     <!-- Runestone Exercises -->
@@ -293,6 +297,10 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <!-- NB: repurpose translations, maybe move appendix here -->
     <localization string-id='index'>Index</localization>
     <localization string-id='jump-to'>Jump to:</localization>
+    <!-- The title of one page of an EPUB (an electronic book).  The -->
+    <!-- page gathers, in one place, every footnote of the book and  -->
+    <!-- every aside (a short passage set apart from the text).      -->
+    <localization string-id='endnotes'>Endnotes</localization>
     <!-- Parts of the Index -->
     <localization string-id='see'>See</localization>
     <localization string-id='also'>See also</localization>
@@ -352,6 +360,19 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <!-- the dedicated page, "embed" is for the embeddable iframe -->
     <localization string-id='standalone'>Standalone</localization>
     <localization string-id='embed'>Embed</localization>
+    <!-- An EPUB cannot play an audio recording or a video, and cannot -->
+    <!-- run an interactive demonstration, so an EPUB shows a still    -->
+    <!-- picture in place of the recording, the video, or the          -->
+    <!-- demonstration.  When the author has not written a short       -->
+    <!-- description of the recording, the video, or the               -->
+    <!-- demonstration, a screen reader announces the picture with a   -->
+    <!-- single word for what the picture replaces: "audio" for an     -->
+    <!-- audio recording, "video" (among the Runestone terms above)    -->
+    <!-- for a video, and "interactive" for an interactive             -->
+    <!-- demonstration, such as a graph that a reader can change.  The -->
+    <!-- word "interactive" is a noun here.                            -->
+    <localization string-id='audio'>Audio</localization>
+    <localization string-id='interactive'>Interactive</localization>
     <localization string-id='embed-this-page'>Embed this page</localization>
     <localization string-id='copy'>Copy</localization>
     <localization string-id='profile'>Profile</localization>

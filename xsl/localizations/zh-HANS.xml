@@ -179,6 +179,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <!-- Back matter components -->
     <localization string-id='index'>索引</localization>
     <localization string-id='jump-to'>跳转:</localization>
+    <!-- <localization string-id='endnotes'>Endnotes</localization> -->
     <!-- Parts of the Index -->
     <localization string-id='see'>见</localization>
     <localization string-id='also'>另见</localization>
@@ -223,6 +224,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <localization string-id='incontext'>文中</localization>
     <!-- <localization string-id='standalone'>Standalone</localization> -->
     <!-- <localization string-id='embed'>Embed</localization> -->
+    <!-- <localization string-id='audio'>Audio</localization> -->
+    <!-- <localization string-id='interactive'>Interactive</localization> -->
     <!-- <localization string-id='embed-this-page'>Embed this page</localization> -->
     <!-- <localization string-id='copy'>Copy</localization> -->
     <!-- <localization string-id='profile'>Profile</localization> -->

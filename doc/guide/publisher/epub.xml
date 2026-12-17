@@ -124,6 +124,24 @@
         <p>Many <init>EPUB</init> marketplaces are strict about requiring that your <init>EPUB</init> file pass validation by the open source <c>epubcheck</c> validation tool. You may be able to install a command-line version of <c>epubcheck</c> using your operating system's package management tool. A free Java-based GUI version <url href="https://www.pagina.gmbh/produkte/epub-checker/" visual="www.pagina.gmbh/produkte/epub-checker/">released by Pagina</url> might be useful. There is also a (slow, limited) online version.  More pointers can be found at the <url href="https://www.w3.org/publishing/epubcheck/" visual="www.w3.org/publishing/epubcheck/">W3 EPUBCheck</url> site.  Please report validation errors and oddly-formatted electronic book output to the <c>pretext-support</c> Google group. Some aspects of <pretext /> have not yet been fully implemented for <init>EPUB</init>, but we will endeavor to support them as demand arises.</p>
     </section>
 
+    <section xml:id="epub-accessibility" label="epub-accessibility">
+        <title>Accessibility</title>
+        <idx><h>EPUB</h><h>accessibility</h></idx>
+        <idx><h>accessibility</h><h>EPUB</h></idx>
+
+        <p>The standard for an accessible electronic book is <url href="https://www.w3.org/TR/epub-a11y-11/" visual="www.w3.org/TR/epub-a11y-11/"><init>EPUB</init> Accessibility 1.1</url>.  An <init>EPUB</init> conforms to the standard when the <init>EPUB</init> is valid, when the content meets the Web Content Accessibility Guidelines (<init>WCAG</init>), and when the package describes the accessibility of the content, so that a store or a library can tell a reader before a purchase or a loan.</p>
+
+        <p><pretext/> supplies what the structure of your source makes possible.  Every page declares its language.  Headings follow the structure of your divisions.  Footnotes and the table of contents carry the roles a screen reader understands, and the navigation includes landmarks: the table of contents, the start of the main matter, and the index, if there is an index.  Mathematics always has a text form: speech inside each image of <init>SVG</init> mathematics, or MathML.  The package carries the accessibility metadata, computed from your source.  For example, the package says that every image has alternative text only when every image does have alternative text.</p>
+
+        <p>Some of the work is yours as an author.  Give every image a <tag>shortdescription</tag>, which becomes the alternative text of the image, or mark the image with <attr>decorative</attr> as <c>yes</c> when the image adds nothing to the text around the image.  Give a complex image a <tag>description</tag> as well.  Mark a phrase in another language with <tag>foreign</tag> and an <attr>xml:lang</attr> attribute.  Validation (<xref ref="processing-dtd"/>) reports an image with no description that is not marked decorative.</p>
+
+        <p>Three declarations are yours as well, in an <tag>accessibility</tag> element of your <tag>docinfo</tag>, since no conversion can discover the facts declared (<xref ref="subsec-accessibility-declarations"/>).  The first is the hazards of the content (flashing, motion simulation, or sound).  Without a declaration the hazards are unknown.  The second is a summary of the accessibility, in your own words, for a store or a library to show a reader beside the metadata.  Without a summary the package has none.  The third is a claim that the <init>EPUB</init> conforms to a version and level of <init>WCAG</init>, a claim that must name whoever evaluated the <init>EPUB</init>.</p>
+
+        <p>Two free tools check an <init>EPUB</init>.  <c>epubcheck</c> (described above) checks that the file is valid.  <url href="https://daisy.github.io/ace/" visual="daisy.github.io/ace">Ace by <init>DAISY</init></url> checks the accessibility of the file: the metadata, and the content of every page against the rules of <init>WCAG</init>.  Install Ace with <c>npm</c>, then run<cd>
+            <cline>ace --outdir report-directory book.epub</cline>
+        </cd>and open <c>report.html</c> in the report directory.</p>
+    </section>
+
     <section>
         <title>Distribution</title>
         <p>Because the <init>EPUB</init> file built for Kindle is different than what we build for all other readers, you <em>must</em> distribute the Kindle version of your book through Amazon's KDP. Because Amazon and Kindle have the overwhelming majority of the electronic book market in the United States, if your readers are mainly in the United States, we highly recommend that you get your Kindle version in good shape.</p>

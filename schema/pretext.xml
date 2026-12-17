@@ -4009,6 +4009,7 @@
             <fragref ref="logo" />
             <fragref ref="blurb" />
             <fragref ref="document-id" />
+            <fragref ref="accessibility" />
         </fragment>
 
         <p>We add some items which will become parts of preambles to support math in <latex/> syntax, <tag>latex-image</tag>, and <tag>asymptote</tag>.  <latex/> packages, and their cousins, MathJax extensions, can be specified to support mathematics elements (<tag>m</tag> and friends).  Images specified by <latex/> or Asymptote syntax sometimes need extra information in their preambles.</p>
@@ -4178,6 +4179,26 @@
                 element document-id {
                     attribute edition {text}?,
                     text
+                }
+            </code>
+        </fragment>
+
+        <p>Facts about the accessibility of the document that no conversion can discover are declared here, for a conversion to record wherever the output format has a place for a declaration.  The hazards of the content (flashing, motion simulation, or sound), and a summary of the accessibility of the content, describe the content in any format.  A claim of conformance to a standard is made of a single format, by whoever evaluated a file in that format, so a claim for <init>EPUB</init> is an <c>epub</c> child.  The <attr>conformance</attr> attribute names a version and level of the Web Content Accessibility Guidelines (<init>WCAG</init>), and the <attr>certifier</attr> attribute names whoever evaluated the <init>EPUB</init>.</p>
+
+        <fragment xml:id="accessibility">
+            <title>Accessibility</title>
+            <code>
+            Configuration |=
+                element accessibility {
+                    attribute hazards { "unknown" | "none" | list { ("flashing" | "motion-simulation" | "sound")+ } }?,
+                    (
+                        element summary {text}?
+                        &amp;
+                        element epub {
+                            attribute conformance { "wcag-2.0-a" | "wcag-2.0-aa" | "wcag-2.1-a" | "wcag-2.1-aa" | "wcag-2.2-a" | "wcag-2.2-aa" },
+                            attribute certifier {text}
+                        }?
+                    )
                 }
             </code>
         </fragment>

@@ -183,6 +183,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <!-- Back matter components -->
     <localization string-id='index'>Indice analitico</localization>
     <localization string-id='jump-to'>Vai a:</localization>
+    <!-- <localization string-id='endnotes'>Endnotes</localization> -->
     <!-- Parts of the Index -->
     <localization string-id='see'>Vedi</localization>
     <localization string-id='also'>Vedi anche</localization>
@@ -227,6 +228,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <localization string-id='incontext'>Nel Contesto</localization>
     <!-- <localization string-id='standalone'>Standalone</localization> -->
     <localization string-id='embed'>Incorpora</localization>
+    <!-- <localization string-id='audio'>Audio</localization> -->
+    <!-- <localization string-id='interactive'>Interactive</localization> -->
     <localization string-id='embed-this-page'>Incorpora questa pagina</localization>
     <localization string-id='copy'>Copia</localization>
     <localization string-id='profile'>Profilo</localization>

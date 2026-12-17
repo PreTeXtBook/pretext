@@ -6538,25 +6538,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <xsl:attribute name="class">
                     <xsl:text>contained</xsl:text>
                 </xsl:attribute>
-                <!-- alt attribute for accessibility -->
-                <xsl:choose>
-                    <xsl:when test="@decorative = 'yes'">
-                        <xsl:attribute name="alt"/>
-                    </xsl:when>
-                    <xsl:when test="not(string(shortdescription) = '')">
-                        <xsl:attribute name="alt">
-                            <xsl:apply-templates select="shortdescription" />
-                        </xsl:attribute>
-                    </xsl:when>
-                    <xsl:when test="description">
-                        <xsl:attribute name="alt">
-                            <xsl:text>described in detail following the image</xsl:text>
-                        </xsl:attribute>
-                        <xsl:attribute name="aria-describedby">
-                            <xsl:apply-templates select="." mode="describedby-id"/>
-                        </xsl:attribute>
-                    </xsl:when>
-                </xsl:choose>
+                <xsl:apply-templates select="." mode="alternative-text"/>
                 <xsl:if test="@rotate">
                     <xsl:attribute name="style">
                         <xsl:text>transform: rotate(</xsl:text>
@@ -6802,25 +6784,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <xsl:attribute name="class">
             <xsl:text>contained</xsl:text>
         </xsl:attribute>
-        <!-- alt attribute for accessibility -->
-        <xsl:choose>
-            <xsl:when test="@decorative = 'yes'">
-                <xsl:attribute name="alt"/>
-            </xsl:when>
-            <xsl:when test="shortdescription">
-                <xsl:attribute name="alt">
-                    <xsl:apply-templates select="shortdescription"/>
-                </xsl:attribute>
-            </xsl:when>
-            <xsl:when test="description">
-                <xsl:attribute name="alt">
-                    <xsl:text>described in detail following the image</xsl:text>
-                </xsl:attribute>
-                <xsl:attribute name="aria-describedby">
-                    <xsl:apply-templates select="." mode="describedby-id"/>
-                </xsl:attribute>
-            </xsl:when>
-        </xsl:choose>
+        <xsl:apply-templates select="." mode="alternative-text"/>
     </img>
 </xsl:template>
 
@@ -7021,6 +6985,43 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
 <!-- In a panel of a "sidebyside" a description fills the panel -->
 <xsl:template match="image|interactive" mode="description-style"/>
+
+<!-- The "alt" attribute of an "img" for an image, the text a  -->
+<!-- screen reader speaks in place of the picture.  An empty   -->
+<!-- value marks a decorative image, which is skipped.  An     -->
+<!-- image with neither description gets no attribute at all,  -->
+<!-- rather than an empty one that would hide information, and -->
+<!-- validation warns its author.                              -->
+<xsl:template match="image" mode="alternative-text">
+    <xsl:choose>
+        <xsl:when test="@decorative = 'yes'">
+            <xsl:attribute name="alt"/>
+        </xsl:when>
+        <xsl:when test="not(string(shortdescription) = '')">
+            <xsl:attribute name="alt">
+                <xsl:apply-templates select="shortdescription"/>
+            </xsl:attribute>
+        </xsl:when>
+        <xsl:when test="description">
+            <xsl:attribute name="alt">
+                <xsl:text>described in detail following the image</xsl:text>
+            </xsl:attribute>
+            <xsl:attribute name="aria-describedby">
+                <xsl:apply-templates select="." mode="describedby-id"/>
+            </xsl:attribute>
+        </xsl:when>
+        <!-- the picture standing in for a video, an audio recording -->
+        <!-- or an interactive, in a static version, with nothing to -->
+        <!-- describe it, is named for the kind of media             -->
+        <xsl:when test="@pi:preview">
+            <xsl:attribute name="alt">
+                <xsl:apply-templates select="." mode="type-name">
+                    <xsl:with-param name="string-id" select="@pi:preview"/>
+                </xsl:apply-templates>
+            </xsl:attribute>
+        </xsl:when>
+    </xsl:choose>
+</xsl:template>
 
 <!-- Utility template so "aria-describedby" values are consistent -->
 <xsl:template match="image|interactive[@platform|@desmos|@calcplot3d|@circuitjs|@iframe]" mode="describedby-id">
@@ -8277,6 +8278,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <!-- the "natural width" case                       -->
             <!-- 100% width allows paragraph cells to be widest -->
             <div class="tabular-box natural-width">
+                <xsl:apply-templates select="." mode="scrolling-block-attributes"/>
                 <xsl:apply-templates select="." mode="tabular-inclusion">
                     <xsl:with-param name="b-original" select="$b-original" />
                     <xsl:with-param name="width" select="'100%'" />
@@ -8300,6 +8302,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     <xsl:value-of select="$layout/right-margin"/>
                     <xsl:text>%;</xsl:text>
                 </xsl:attribute>
+                <xsl:apply-templates select="." mode="scrolling-block-attributes"/>
                 <xsl:apply-templates select="." mode="tabular-inclusion">
                     <xsl:with-param name="b-original" select="$b-original"/>
                     <xsl:with-param name="width" select="concat($layout/width, '%')"/>
@@ -9346,6 +9349,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <xsl:text>code-display tex2jax_ignore</xsl:text>
             <xsl:call-template name="insert-clipboardable-class" />
         </xsl:attribute>
+        <xsl:apply-templates select="." mode="scrolling-block-attributes"/>
         <xsl:choose>
             <xsl:when test="not(@showspaces) or (@showspaces = 'none')">
                 <xsl:value-of select="." />
@@ -9367,6 +9371,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <xsl:text>code-display tex2jax_ignore</xsl:text>
             <xsl:call-template name="insert-clipboardable-class" />
         </xsl:attribute>
+        <xsl:apply-templates select="." mode="scrolling-block-attributes"/>
         <xsl:apply-templates select="cline" />
     </xsl:element>
 </xsl:template>
@@ -9389,9 +9394,15 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <xsl:text>code-block tex2jax_ignore</xsl:text>
             <xsl:call-template name="insert-clipboardable-class" />
         </xsl:attribute>
+        <xsl:apply-templates select="." mode="scrolling-block-attributes"/>
         <xsl:apply-templates select="." mode="interior"/>
     </pre>
 </xsl:template>
+
+<!-- A block that may scroll sideways, a program or a table, can carry -->
+<!-- attributes that make the block reachable by keyboard.  HTML adds  -->
+<!-- none; the EPUB conversion supplies them.                          -->
+<xsl:template match="*" mode="scrolling-block-attributes"/>
 
 <!-- ################## -->
 <!-- Special Characters -->
@@ -9977,6 +9988,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     <xsl:text> line-numbers</xsl:text>
                 </xsl:if>
             </xsl:attribute>
+            <xsl:apply-templates select="." mode="scrolling-block-attributes"/>
             <!-- Setup line highlighting and numbering -->
             <xsl:if test="@highlight-lines != ''">
                 <xsl:attribute name="data-line">
@@ -10089,6 +10101,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <xsl:text>console</xsl:text>
             <xsl:call-template name="insert-clipboardable-class" />
         </xsl:attribute>
+        <xsl:apply-templates select="." mode="scrolling-block-attributes"/>
         <xsl:apply-templates select="input|output"/>
     </pre>
 </xsl:template>
@@ -15249,15 +15262,22 @@ TODO:
 <!-- Language Direction -->
 <!-- ################## -->
 
-<!-- Note: perhaps this should begin in a localization file, -->
-<!-- and come through as a key; but perhaps this template    -->
-<!-- can stay as is.                                         -->
+<!-- A page declares the language of its content, and the direction -->
+<!-- of that language, for WCAG 2.2 Success Criterion 3.1.1         -->
+<!-- (Language of Page, https://www.w3.org/TR/WCAG22/).  The        -->
+<!-- language is the language in effect at the context element,     -->
+<!-- whose content fills the page, as "ambient-language" finds the  -->
+<!-- language: the nearest language, up the tree, that has a        -->
+<!-- localization.                                                  -->
 <xsl:template name="language-attributes">
+    <xsl:variable name="language">
+        <xsl:apply-templates select="." mode="ambient-language"/>
+    </xsl:variable>
     <xsl:attribute name="lang">
-        <xsl:value-of select="$document-language"/>
+        <xsl:value-of select="$language"/>
     </xsl:attribute>
     <xsl:attribute name="dir">
-        <xsl:value-of select="$document-language-direction"/>
+        <xsl:value-of select="$localizations/locale[@language = $language]/@direction"/>
     </xsl:attribute>
 </xsl:template>
 

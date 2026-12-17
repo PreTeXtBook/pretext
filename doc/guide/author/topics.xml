@@ -4913,6 +4913,12 @@
         </paragraphs>
 
         <paragraphs>
+            <title>Accessibility</title>
+
+            <p>An <tag>accessibility</tag> element declares facts about the accessibility of your document that no conversion can discover: the hazards of your content, in the <attr>hazards</attr> attribute; a <tag>summary</tag> of the accessibility of your document, in your own words; and, in an <tag>epub</tag> child, a claim that your <init>EPUB</init> conforms to a standard (<xref ref="subsec-accessibility-declarations"/>).</p>
+        </paragraphs>
+
+        <paragraphs>
             <title>No Longer Here</title>
 
             <p>Several items once configured in <tag>docinfo</tag> have found better homes, and old placements are honored with a warning during a transition.  The masthead brand logo and requests for image archive links are publication file entries (<xref ref="online-brandlogo-options"/>, <xref ref="online-image-archive-options"/>).  An <tag>event</tag><mdash/>the occasion of a presentation<mdash/>is bibliographic content and resides in the <tag>bibinfo</tag> (<xref ref="topic-front-matter"/>).  Analytics, search, favicon, base <init>URL</init>, and worksheet-margin configuration all moved to the publication file in years past.</p>
@@ -4935,6 +4941,7 @@
             <cline>        &lt;parsons language="natural"/&gt;</cline>
             <cline>    &lt;/defaults&gt;</cline>
             <cline>    &lt;doenetml version="0.7"/&gt;</cline>
+            <cline>    &lt;accessibility hazards="none"/&gt;</cline>
             <cline>&lt;/docinfo&gt;</cline>
         </cd></p>
     </section>
@@ -5912,10 +5919,14 @@
             <title><pretext /> provided accessibility features</title>
 
 
-        <p>Continuing our discussion from <xref ref="overview-accessibility" /> we begin by listing features of our conversion to <init>HTML</init> which happen automatically.  These come in part from the recommendations at the <url href="https://www.w3.org/WAI/standards-guidelines/wcag/" visual="www.w3.org/WAI/standards-guidelines/wcag/">Web Content Accessibility Guidelines</url> of the Web Accessibility Initiative.<dl width="narrow">
+        <p>Continuing our discussion from <xref ref="overview-accessibility" /> we begin by listing features of our conversions to <init>HTML</init> and <init>EPUB</init> which happen automatically.  These come in part from the recommendations at the <url href="https://www.w3.org/WAI/standards-guidelines/wcag/" visual="www.w3.org/WAI/standards-guidelines/wcag/">Web Content Accessibility Guidelines</url> of the Web Accessibility Initiative.<dl width="narrow">
             <li>
                 <title>HTML</title>
                 <p>Wherever possible we supply <init>HTML</init> elements and attributes that will be interpreted sensibly by a screen reader in the absence of the visual styling provided by <init>CSS</init>.  This means we are very careful about the role of headings (<c>h1</c> through <c>h6</c>) for screenreaders, both for divisions and the block elements they contain.  We provide HTML that passes validation checks.  And so on.  Employing attributes from the <url href="https://www.w3.org/WAI/standards-guidelines/aria/" visual="www.w3.org/WAI/standards-guidelines/aria/">Accessible Rich Internet Applications</url> suite of web standards (<init>ARIA</init>) will go a long way to improving accessibility.  This work is on-going, as of 2021-11-03.</p>
+            </li>
+            <li>
+                <title>EPUB</title>
+                <p>The conversion to <init>EPUB</init> works toward <init>EPUB</init> Accessibility 1.1, the standard for an accessible electronic book.  Images carry alternative text, every page declares a language, and headings follow the structure of your divisions.  Footnotes, the table of contents, and the landmarks of the navigation carry the roles a screen reader understands.  Mathematics always has a text form: speech as the name of each image of mathematics, or MathML.  A wide program listing or table can be scrolled from the keyboard.  The package of the <init>EPUB</init> describes the accessibility of the book, from your source and from your declarations (<xref ref="subsec-accessibility-declarations"/>).  For details, and for checking an <init>EPUB</init>, see <xref ref="epub-accessibility"/>.</p>
             </li>
             <li>
                 <title>Mathematics</title>
@@ -6038,6 +6049,27 @@
             </li>
 
         </dl></p>
+    </subsection>
+
+    <subsection xml:id="subsec-accessibility-declarations" label="subsec-accessibility-declarations">
+        <title>Declaring Accessibility</title>
+        <idx><h>accessibility</h><h>declarations</h></idx>
+        <idx><h>accessibility</h><h>hazards</h></idx>
+
+        <p>Some facts about the accessibility of your document cannot be discovered by any conversion, so you declare those facts in an <tag>accessibility</tag> element of your <tag>docinfo</tag> (<xref ref="topic-docinfo"/>).  A conversion records a declaration wherever the output format has a place for the declaration.  The conversion to <init>EPUB</init> records every declaration, since the package of an <init>EPUB</init> describes the accessibility of the <init>EPUB</init> to stores, libraries, and reading systems (<xref ref="epub-accessibility"/>).  For example,<cd>
+            <cline>&lt;accessibility hazards="none"&gt;</cline>
+            <cline>    &lt;summary&gt;The diagrams of Chapter 4 have short descriptions only.&lt;/summary&gt;</cline>
+            <cline>    &lt;epub conformance="wcag-2.2-aa" certifier="Jane Doe"/&gt;</cline>
+            <cline>&lt;/accessibility&gt;</cline>
+        </cd></p>
+
+        <p>The <attr>hazards</attr> attribute declares what in your content could harm a reader: flashing, which can cause a seizure; simulated motion, which can cause nausea; or sound, which can distress a sensitive reader.  The value is <c>unknown</c> (the default), <c>none</c>, or a list of the hazards present, from <c>flashing</c>, <c>motion-simulation</c> and <c>sound</c>.  A hazard the list omits is declared absent.  No conversion can see a hazard inside an image or a video, so only you can say.</p>
+
+        <p>A <tag>summary</tag> is a few sentences about the accessibility of your document, with no markup.  A store or a library can show the summary to a reader, beside the metadata a conversion supplies.  A summary adds to that metadata rather than repeating the metadata, and mentions anything known to be missing, as the <url href="https://www.w3.org/publishing/a11y/schema-a11y-summary/" visual="www.w3.org/publishing/a11y/schema-a11y-summary/">Accessibility Summary Authoring Guidelines</url> explain.  Without a summary, a conversion supplies none.</p>
+
+        <p>A claim of conformance to a standard is made of a single format, by whoever evaluated a file in that format, so a claim for <init>EPUB</init> is an <tag>epub</tag> child.  The <attr>conformance</attr> attribute of the <tag>epub</tag> element names a version and level of the Web Content Accessibility Guidelines (<init>WCAG</init>): one of <c>wcag-2.0-a</c>, <c>wcag-2.0-aa</c>, <c>wcag-2.1-a</c>, <c>wcag-2.1-aa</c>, <c>wcag-2.2-a</c> or <c>wcag-2.2-aa</c>.  The <attr>certifier</attr> attribute names the person or organization who evaluated the <init>EPUB</init>, and a claim requires both attributes.  Make a claim only after an evaluation: automated checks find many problems, but not every problem.</p>
+
+        <p>Do not declare what your source already shows.  Whether every image has a description, for example, is a fact a conversion can check, so the conversion to <init>EPUB</init> declares the fact only when the fact is true.</p>
     </subsection>
 
     <subsection xml:id="subsec-img-desc-advice">

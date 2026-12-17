@@ -190,6 +190,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <!-- Back matter components -->
     <localization string-id='index'>Índice alfabético</localization>
     <localization string-id='jump-to'>Ir a:</localization>
+    <!-- <localization string-id='endnotes'>Endnotes</localization> -->
     <!-- Parts of the Index -->
     <localization string-id='see'>Véase</localization>
     <localization string-id='also'>Véase también</localization>
@@ -235,6 +236,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <localization string-id='incontext'>En Contexto</localization>
     <!-- <localization string-id='standalone'>Standalone</localization> -->
     <!-- <localization string-id='embed'>Embed</localization> -->
+    <!-- <localization string-id='audio'>Audio</localization> -->
+    <!-- <localization string-id='interactive'>Interactive</localization> -->
     <!-- <localization string-id='embed-this-page'>Embed this page</localization> -->
     <!-- <localization string-id='copy'>Copy</localization> -->
     <!-- <localization string-id='profile'>Profile</localization> -->
