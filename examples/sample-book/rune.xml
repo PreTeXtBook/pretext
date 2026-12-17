@@ -1254,7 +1254,9 @@ TEST_CASE( "Test the add function" ) {
 
         <!-- 400px wide, so 400/600 = 66% -->
         <datafile label="luther-bell" filename="luther-bell.jpg">
-            <image source="datafiles/LutherBellPic.jpg" width="66%"/>
+            <image source="datafiles/LutherBellPic.jpg" width="66%">
+                <shortdescription>a large bell hanging in a stone arch, under a sign reading Luther College</shortdescription>
+            </image>
         </datafile>
 
         <program label="python-one-pixel" interactive='activecode' language="python">
@@ -1279,7 +1281,9 @@ TEST_CASE( "Test the add function" ) {
 
             <!-- 300px wide so 300/600 = 50% -->
             <datafile label="golden-gate" filename="golden_gate.png">
-                <image source="datafiles/golden-gate-bridge.png" width="50%"/>
+                <image source="datafiles/golden-gate-bridge.png" width="50%">
+                    <shortdescription>the Golden Gate Bridge, crossing the water toward hills</shortdescription>
+                </image>
             </datafile>
 
             <p>This program changes every pixel of the image.</p>
@@ -1362,11 +1366,15 @@ TEST_CASE( "Test the add function" ) {
             <!-- Images are 100 x 100.  So width are 100/600 = 17% -->
 
             <datafile label="flower1-datafile" xml:id="flower1-datafile" filename="flower1.jpg">
-                <image source="datafiles/flower-one.jpeg" width="17%"/>
+                <image source="datafiles/flower-one.jpeg" width="17%">
+                    <shortdescription>a drawing of a pink flower on a stem above green grass</shortdescription>
+                </image>
             </datafile>
 
             <datafile label="flower2-datafile" xml:id="flower2-datafile" filename="flower2.jpg">
-                <image source="datafiles/flower-two.jpeg" width="17%"/>
+                <image source="datafiles/flower-two.jpeg" width="17%">
+                    <shortdescription>a drawing of a red flower with a blue center above green grass</shortdescription>
+                </image>
             </datafile>
         </data>
 
@@ -1561,7 +1569,9 @@ TEST_CASE( "Test the add function" ) {
         <!-- https://github.com/bhoffman0/CSAwesome/blob/master/_sources/Unit8-2DArray/pictureLabA5.rst -->
 
         <datafile label="beach-datafile" xml:id="beach-datafile" filename="beach.jpg">
-            <image source="datafiles/beach.jpg" width="17%"/>
+            <image source="datafiles/beach.jpg" width="17%">
+                <shortdescription>a sandy beach in the shade of a tree, looking across a bay to palm trees and a hill</shortdescription>
+            </image>
         </datafile>
 
         <datafile label="file-picture-classes-jar" xml:id="file-picture-classes-jar" filename="pictureClasses1.jar" editable="no" hide="yes">
@@ -3482,7 +3492,9 @@ TEST_CASE( "Test the add function" ) {
 
                 <!-- 300px wide so 300/600 = 50% -->
                 <datafile label="golden-gate2" filename="golden-gate.png">
-                    <image source="datafiles/golden-gate-bridge.png" width="50%"/>
+                    <image source="datafiles/golden-gate-bridge.png" width="50%">
+                        <shortdescription>the Golden Gate Bridge, crossing the water toward hills</shortdescription>
+                    </image>
                 </datafile>
 
             </statement>
@@ -3970,7 +3982,9 @@ TEST_CASE( "Test the add function" ) {
               <p>
                 This one should not be very hard.  And we have a gratuitous image to test the use of HTML in this component.
               </p>
-              <image source="datafiles/golden-gate-bridge.png" width="50%"/>
+              <image source="datafiles/golden-gate-bridge.png" width="50%">
+                  <shortdescription>the Golden Gate Bridge, crossing the water toward hills</shortdescription>
+              </image>
             </feedback>
             <matching>
                 <premise ref="jack heart">Jack of Hearts</premise>
@@ -4318,19 +4332,25 @@ TEST_CASE( "Test the add function" ) {
                     <!-- The Calydonian Boar Hunt by Peter Paul Rubens, CC0 -->
                     <!-- https://www.rawpixel.com/image/14263399/the-calydonian-boar-hunt-peter-paul-rubens -->
                     <p>The Calydonian Boar Hunt by Peter Paul Rubens</p>
-                    <image source="image-from-rawpixel-id-14263399-jpeg.jpg" width="50%"/>
+                    <image source="image-from-rawpixel-id-14263399-jpeg.jpg" width="50%">
+                        <shortdescription>Rubens's painting of hunters on foot and on horseback spearing a wild boar</shortdescription>
+                    </image>
                 </choice>
                 <choice>
                     <!-- Lucas Cranach's The fountain of youth (1546) famous painting. CC0-->
                     <!-- https://www.rawpixel.com/image/3984423/illustration-image-art-people-vintage -->
                     <p>Lucas Cranach's The fountain of youth (1546)</p>
-                    <image source="image-from-rawpixel-id-3984423-jpeg.jpg" width="50%"/>
+                    <image source="image-from-rawpixel-id-3984423-jpeg.jpg" width="50%">
+                        <shortdescription>Cranach's painting of a crowd around a large pool, with bathers in the water and a feast beyond</shortdescription>
+                    </image>
                 </choice>
                 <choice>
                     <!-- William-Adolphe Bouguereau's Temptation (1880) -->
                     <!-- https://www.rawpixel.com/image/8704110/image-frame-art-vintage -->
                     <p>William-Adolphe Bouguereau's Temptation (1880)</p>
-                    <image source="image-from-rawpixel-id-8704110-jpeg.jpg" width="50%"/>
+                    <image source="image-from-rawpixel-id-8704110-jpeg.jpg" width="50%">
+                        <shortdescription>Bouguereau's painting of a young woman holding an apple, lying on the grass beside a small child</shortdescription>
+                    </image>
                 </choice>
             </choices>
         </query>
@@ -4557,7 +4577,9 @@ TEST_CASE( "Test the add function" ) {
             <title>Fill-In, New Markup Strings</title>
             <statement>
                 <p>The word I'm thinking about is hinted at by the image.</p>
-                <image source="cartoon-magic.jpg" width="50%"/>
+                <image source="cartoon-magic.jpg" width="50%">
+                    <shortdescription>a gloved hand waving a wand over a top hat, with stars streaming out of the hat</shortdescription>
+                </image>
                 <p>What word am I thinking about? <fillin width="5" answer="magic"/> (Interactive feedback explores a variety of options: Try what happens if you mix the case, or type in a number, or include more than the word, or try <q>pizzazz</q>.")</p>
             </statement>
             <evaluation>

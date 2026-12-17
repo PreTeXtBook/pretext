@@ -94,6 +94,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <caption>Subgroups of <m>S_3</m></caption>
             <!-- Replaced figure with tikz figure - TWJ 5/6/2010 -->
             <image xml:id="cyclic-s3-subgroups">
+                <shortdescription>the subgroups of S3: the identity at the bottom, three reflection subgroups and the rotation subgroup above it, S3 at the top</shortdescription>
                 <latex-image><![CDATA[
                     \begin{tikzpicture}[scale=1]
 
@@ -211,6 +212,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <caption>Rectangular coordinates of a complex number</caption>
             <!-- Replaced figure with tikz figure - TWJ 5/6/2010 -->
             <image xml:id="cyclic-complex-rectangular">
+                <shortdescription>the complex numbers 2 + 3i, 1 - 2i and -3 + 2i, plotted as points in the plane</shortdescription>
                 <latex-image><![CDATA[
                     \begin{tikzpicture}[scale=0.5]
 
@@ -240,6 +242,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <caption>Polar coordinates of a complex number</caption>
             <!-- Replaced figure with tikz figure - TWJ 5/6/2010 -->
             <image xml:id="cyclic-complex-polar">
+                <shortdescription>a complex number a + bi in the plane, at distance r from the origin and at angle theta from the positive x-axis</shortdescription>
                 <latex-image><![CDATA[
                     \begin{tikzpicture}[scale=0.5]
 
@@ -356,6 +359,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <caption>8th roots of unity</caption>
             <!-- Replaced figure with tikz figure - TWJ 5/6/2010 -->
             <image xml:id="cyclic-roots-unity">
+                <shortdescription>the eighth roots of unity: eight points equally spaced on the unit circle, among them 1, i, -1 and -i</shortdescription>
                 <latex-image><xi:include href="tikz/cyclic-roots-unity.tex" parse="text" /></latex-image>
             </image>
         </figure>
@@ -365,6 +369,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <figure xml:id="figure-rtsunity-copy">
             <caption>Repeat: 8th roots of unity</caption>
             <image xml:id="cyclic-roots-unity-copy">
+                <shortdescription>the eighth roots of unity: eight points equally spaced on the unit circle, among them 1, i, -1 and -i</shortdescription>
                 <latex-image><xi:include href="tikz/cyclic-roots-unity.tex" parse="text" /></latex-image>
             </image>
         </figure>
@@ -374,6 +379,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <figure xml:id="prefigure-rtsunity">
             <caption>8th roots of unity, authored in <prefigure/></caption>
             <image width="70%">
+                <shortdescription>the eighth roots of unity: eight points equally spaced on the unit circle, among them 1, i, -1 and -i</shortdescription>
                 <prefigure xmlns="https://prefigure.org"
                            label="prefigure-rtsunity">
                     <diagram dimensions="(300,300)" margins="5">

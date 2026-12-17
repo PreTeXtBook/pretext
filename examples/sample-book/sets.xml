@@ -274,6 +274,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
              <!-- Changed the figure to a tikz diagram - TWJ 5/4/2010 -->
             <image xml:id="sets-mappings">
+                <shortdescription>two maps, f and g, from the set A of 1, 2 and 3 to the set B of a, b and c, drawn as arrows between ovals</shortdescription>
                 <latex-image><![CDATA[
                     \begin{tikzpicture}[scale=0.5]
                     \draw (0,0) ellipse (2 and 3);
@@ -337,6 +338,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
             <!-- Changed the figure to a tikz diagram - TWJ 5/4/2010 -->
             <image xml:id="sets-composition">
+                <shortdescription>a map f from A to B and a map g from B to C, and below them the composition of g and f, from A to C</shortdescription>
                 <latex-image><![CDATA[
                     \begin{tikzpicture}[scale=0.5]
                     \draw (-6,8) ellipse (2 and 3);
