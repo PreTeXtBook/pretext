@@ -2205,6 +2205,16 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                         <xsl:value-of select="normalize-space(shortdescription)"/>
                     </xsl:attribute>
                 </xsl:when>
+                <!-- the picture standing in for a video, an audio -->
+                <!-- recording or an interactive, with nothing to  -->
+                <!-- describe it, is named for the kind of media   -->
+                <xsl:when test="@pi:preview">
+                    <xsl:attribute name="fox:alt-text">
+                        <xsl:apply-templates select="." mode="type-name">
+                            <xsl:with-param name="string-id" select="@pi:preview"/>
+                        </xsl:apply-templates>
+                    </xsl:attribute>
+                </xsl:when>
                 <xsl:otherwise/>
             </xsl:choose>
             <xsl:attribute name="src">
