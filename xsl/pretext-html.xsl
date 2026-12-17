@@ -6461,9 +6461,32 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </div>
 </xsl:template>
 
-<xsl:template match="mermaid[ancestor::image]" mode="image-inclusion">
+<!-- Only the "mermaid" child is drawn here: the text of a     -->
+<!-- "shortdescription" or a "description" of the image is     -->
+<!-- never shown as bare text beside the diagram.  The Mermaid -->
+<!-- script replaces the content of the "pre" with an SVG and  -->
+<!-- keeps the attributes of the "pre", so the text            -->
+<!-- alternative an "img" of the image would carry goes on the -->
+<!-- "pre", to name the whole drawing.  The script that        -->
+<!-- enlarges images names its button from this label.         -->
+<xsl:template match="image[mermaid]" mode="image-inclusion">
+    <xsl:variable name="rtf-img">
+        <img>
+            <xsl:apply-templates select="." mode="alternative-text"/>
+        </img>
+    </xsl:variable>
+    <xsl:variable name="img" select="exsl:node-set($rtf-img)/*"/>
     <pre class="mermaid">
-        <xsl:value-of select="." />
+        <xsl:if test="not(string($img/@alt) = '')">
+            <xsl:attribute name="role">
+                <xsl:text>img</xsl:text>
+            </xsl:attribute>
+            <xsl:attribute name="aria-label">
+                <xsl:value-of select="$img/@alt"/>
+            </xsl:attribute>
+        </xsl:if>
+        <xsl:copy-of select="$img/@aria-describedby"/>
+        <xsl:value-of select="mermaid" />
     </pre>
 </xsl:template>
 
