@@ -82,4 +82,13 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <xrefs text="type-global"/>
     </defaults>
 
+    <!-- Facts about accessibility that no conversion can    -->
+    <!-- discover.  With no "hazards" attribute, the hazards -->
+    <!-- are unknown, as they are for videos made by others. -->
+    <accessibility>
+        <summary>
+            A sample book that demonstrates the structure of a PreTeXt book.  Every image has a short description, and the book has not been evaluated for conformance to an accessibility standard.
+        </summary>
+    </accessibility>
+
 </docinfo>

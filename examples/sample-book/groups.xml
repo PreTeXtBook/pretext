@@ -157,6 +157,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <figure xml:id="figure-groups-rectangle">
                 <caption>Rigid motions of a rectangle</caption>
                 <image xml:id="groups-rectangle">
+                    <shortdescription>the four rigid motions of a rectangle ABCD: the identity, a half turn, and reflections in the vertical and horizontal axes</shortdescription>
                     <latex-image><![CDATA[
                         \begin{tikzpicture}[scale=1.2]
                         \draw (-3,0) -- (-1.25,0) -- (-1.25,1) -- (-3,1) -- cycle;
@@ -225,6 +226,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <figure xml:id="figure-s3-symmetry">
                 <caption>Symmetries of a triangle</caption>
                 <image xml:id="groups-s3-symmetry">
+                    <shortdescription>the six symmetries of a triangle ABC: the identity, two rotations and three reflections, each beside its permutation</shortdescription>
                     <latex-image><![CDATA[
                         \begin{tikzpicture}[scale=0.7]
                         \draw (0,0) -- (0:2) -- (60:2) -- cycle;
@@ -775,7 +777,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <conclusion>
                 <figure xml:id="figure-upc-codes">
                     <caption>A UPC code</caption>
-                    <image width="30%" source="UPCcode.png" />
+                    <image width="30%" source="UPCcode.png">
+                        <shortdescription>a UPC bar code, with the digits 0 50000 30042 6</shortdescription>
+                    </image>
                 </figure>
             </conclusion>
         </exercise>

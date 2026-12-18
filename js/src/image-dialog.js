@@ -197,8 +197,11 @@ function initializeImageDialogs() {
         const trigger = document.createElement('button');
         trigger.type = 'button';
         trigger.classList.add('ptx-image-expand-button');
+        // The HTML conversion puts the text alternative of a Mermaid
+        // diagram on its "pre" as "aria-label", as it puts that of a
+        // picture on its "img" as "alt".
         const description = image.getAttribute('alt')?.trim() || (
-            isMermaid ? 'Mermaid diagram' : (isDiagcess ? 'interactive diagram' : (
+            isMermaid ? image.getAttribute('aria-label')?.trim() || 'Mermaid diagram' : (isDiagcess ? 'interactive diagram' : (
                 isAsymptote ? asymptoteIframe.title?.trim() || 'Asymptote diagram' : ''
             ))
         );

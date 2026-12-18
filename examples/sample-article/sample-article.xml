@@ -188,7 +188,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <!-- are unknown, as they are for videos made by others. -->
         <accessibility>
             <summary>
-                A test document that exercises the constructions of PreTeXt.  Many of its images have no description, and it has not been evaluated for conformance to an accessibility standard.
+                A test document that exercises the constructions of PreTeXt.  Its images have text alternatives, apart from the pictures in problems from MyOpenMath, and the article has not been evaluated for conformance to an accessibility standard.
             </summary>
         </accessibility>
     </docinfo>
@@ -3702,7 +3702,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
                 <figure>
                     <caption>New Zealand Landscape, <url href="https://commons.wikimedia.org/wiki/File:NZ_Landscape_from_the_van.jpg" visual="commons.wikimedia.org/wiki/File:NZ_Landscape_from_the_van.jpg"><c>commons.wikimedia.org</c></url>, CC-BY-SA-2.0</caption>
-                    <image source="images/nz-landscape.jpg" width="80%"/>
+                    <image source="images/nz-landscape.jpg" width="80%">
+                        <shortdescription>green pasture in front of brown mountains, under a partly cloudy sky</shortdescription>
+                    </image>
                 </figure>
 
                 <p>Raster formats are not ideal in that they do not scale well. But sometimes they are the only option. An ideal size (in pixels) for a raster image is at least 150 pixels per inch (PPI). If you have a raster image that is too small, then it will be scaled up and will look pixelated.  If you have a raster image that is larger than the content width, then it will be scaled down and will generally look fine. And in some presentations there may be a way for the reader to see the high-resolution version. Providing an image that is significantly larger than needed can bloat your book and increase loading times, so avoid providing images that are many multiples of the required size.</p>
@@ -3725,6 +3727,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <figure xml:id="figure-complete-graph">
                     <caption>Complete graph on <m>16</m> vertices, from <c>www.texample.net</c></caption>
                     <image source="images/complete-graph" width="65%">
+                        <shortdescription>a complete graph: sixteen vertices around a circle, each joined to every other vertex</shortdescription>
                         <description><p>A circular arrangment of <m>16</m> dots (<term>vertices</term>) with <m>120</m> straight lines (<term>edges</term>), joining every pair of dots.</p></description>
                     </image>
                 </figure>
@@ -3734,6 +3737,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <figure xml:id="figure-complete-graph-narrow">
                     <caption>A narrow complete graph, with a long description</caption>
                     <image source="images/complete-graph" width="20%">
+                        <shortdescription>a complete graph: sixteen vertices around a circle, each joined to every other vertex</shortdescription>
                         <description>
                             <p>A circular arrangement of <m>16</m> dots (<term>vertices</term>), evenly spaced like the hours on a clock face with four extra hours.  Every pair of dots is joined by a straight line segment (an <term>edge</term>), so there are <m>\binom{16}{2}=120</m> edges in all.</p>
                             <p>Edges between neighboring dots trace out the perimeter of a regular <m>16</m>-sided polygon.  Edges between dots that are further apart cut across the interior, and the longest edges pass through, or very near, the center of the circle.</p>
@@ -3745,6 +3749,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <figure xml:id="figure-complete-graph-narrow-left">
                     <caption>A narrow complete graph, off-center, with a long description</caption>
                     <image source="images/complete-graph" width="20%" margins="5% 75%">
+                        <shortdescription>a complete graph: sixteen vertices around a circle, each joined to every other vertex</shortdescription>
                         <description>
                             <p>The same complete graph on <m>16</m> vertices as the previous figure, now placed near the left margin of the text.</p>
                             <p>A circular arrangement of <m>16</m> dots, with a straight line segment joining every pair of dots, for a total of <m>120</m> line segments.</p>
@@ -3755,6 +3760,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <p>The next image is <em>not</em> inside a <tag>figure</tag>.  It is narrow and centered, and its long description should be as wide as those of the figures above.</p>
 
                 <image xml:id="image-complete-graph-narrow-bare" source="images/complete-graph" width="20%">
+                    <shortdescription>a complete graph: sixteen vertices around a circle, each joined to every other vertex</shortdescription>
                     <description>
                         <p>A complete graph on <m>16</m> vertices, as in the figures above, but placed directly in the text, without a surrounding figure or caption.</p>
                         <p>Sixteen dots are evenly spaced around a circle, and every pair of dots is joined by a straight line segment, for <m>120</m> line segments in all.  The segments cross so often that the interior of the circle becomes a dense web of lines, darkest near the center.</p>
@@ -3794,6 +3800,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <figure>
                     <caption>Solution to a differential equation</caption>
                     <image width="60%">
+                        <shortdescription>graphs of a solution x(t), in blue, and its derivative x'(t), in red, oscillating and fading as t runs from 0 to 6</shortdescription>
                         <prefigure label="prefigure-diffeq"
                                    xmlns="https://prefigure.org">
                             <diagram dimensions="(300,300)" margins="5">
@@ -3822,6 +3829,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <p>This next diagram employs some <latex/> macros that are defined in the usual way in <tag>docinfo</tag> and are employed to produce the names of some vectors in the labels.  The blue line is colored blue by a global <prefigure/> declaration, also in <tag>docinfo</tag>.</p>
 
                 <image width="60%">
+                    <shortdescription>a vector b, its projection b-hat onto the line L in the direction of the vector v, and the perpendicular part b-perp</shortdescription>
                     <prefigure label="prefigure-projection"
                                xmlns="https://prefigure.org">
                         <diagram dimensions="(300,300)" margins="5">
@@ -3865,6 +3873,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <p>The next <prefigure/> diagram is authored with annotations, arranged in a hierarchy of increasing refinement and detail.  Each identified graphical component will read its annotation and show it on the screen below the diagram.  When a reader clicks on the image, a high-level summary will be read using the author-provided annotation.  The down and up arrow keys enable a reader to explore the diagram in more or less detail while the right and left arrow keys reveal features at the same level of detail.  When the focus is on the graph, pressing "O" will produce a sonification of the graph.</p>
 
                 <image width="60%">
+                    <shortdescription>the graph of a function, in blue, with its tangent line, in red, at the point (a, f(a))</shortdescription>
                     <prefigure label="prefigure-tangent"
                                xmlns="https://prefigure.org">
                         <diagram dimensions="(300,300)" margins="5">
@@ -3901,6 +3910,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                   <caption>Fibonacci tilings are one-dimensional analogs of Penrose tilings.  The diagram on the left introduces the process of deflation that is used to produce tilings while the diagram on the right explains why they are aperiodic.</caption>
                   <sidebyside widths="30% 50%" valign="bottom" margins="0% 15%">
                       <image>
+                          <shortdescription>rules for tiles: a long blue tile L becomes L followed by a short red tile S, and S becomes L</shortdescription>
                           <prefigure xmlns="https://prefigure.org"
                                      label="prefigure-fibonacci-a">
 
@@ -4018,6 +4028,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                           </prefigure>
                       </image>
                       <image>
+                          <shortdescription>three rows of long blue and short red tiles, each row made from the row above by the rules for tiles</shortdescription>
                           <prefigure xmlns="https://prefigure.org"
                                      label="prefigure-fibonacci-b">
 
@@ -4123,7 +4134,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
                 <p>For sighted readers, here is an example of a tactile version of one of the above diagrams.  It is generated automatically from the same source as the other version.  Imagine this being <q>printed</q> with an embosser so that the parts of the diagram, and the braille labels, are raised up from the paper and can be explored with one's fingertips.  This image is a <init>PNG</init> produced specifically for this document.  Typically, a tactile diagram produced by <prefigure/> will be a <init>PDF</init> ready to be sent to an appropriate embosser.  Notice that <pretext/> adds a caption indicating the diagram's location in the document along the top of the diagram.</p>
 
-                <image source="tactile/prefigure-diffeq.png" width="70%"/>
+                <image source="tactile/prefigure-diffeq.png" width="70%">
+                    <shortdescription>a tactile graphic, labeled in braille, of a solution of a differential equation and its derivative</shortdescription>
+                </image>
             </subsection>
 
             <subsection>
@@ -4230,6 +4243,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <figure xml:id="figure-tikz-cone3D">
                     <caption>TikZ Cone Drawing</caption>
                     <image xml:id="tikz-cone" width="70%">
+                        <shortdescription>a truncated cone of flat panels, with radii r0 and r1 and height h, beside one red panel with corners P00, P01, P10 and P11</shortdescription>
                         <latex-image>
                         <!-- CDATA prevents certain LaTeX code from being interpreted as xml -->
                         <![CDATA[\begin{tikzpicture}[join=round]
@@ -4390,6 +4404,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <figure xml:id="figure-shark-attack">
                     <caption>An illustration of the shark trying to catch you as you swim to shore.</caption>
                     <image>
+                        <shortdescription>a shark at the left of a strip of water, a swimmer in the middle, the shore at the right, and a scale from 0 to 70 meters</shortdescription>
                         <latex-image label="shark-attack">
                         \begin{tikzpicture}
                             \tikzset{ ragged border/.style={ decoration={random steps, segment length=1mm, amplitude=0.5mm}, decorate, } }
@@ -4516,6 +4531,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     <!-- This image needs three passes with LaTeX, which -->
                     <!-- is supported by the script making this image    -->
                     <image width="50%">
+                        <shortdescription>a three by five matrix with diagonal bands of entries shaded green, teal and yellow</shortdescription>
                         <latex-image label="latex-three-pass">
                             \begin{tikzpicture}
                             \node{
@@ -4598,6 +4614,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <figure xml:id="figure-asymptote-contour-plot">
                     <caption>Asymptote Contour Plot</caption>
                     <image xml:id="asymptote-contour">
+                        <shortdescription>a color contour plot of a function f(x, y), with a logarithmic color scale from 0.001 to 100</shortdescription>
                         <asymptote>
                         import graph;
                         import palette;
@@ -4628,6 +4645,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <figure xml:id="figure-asymptote-latex-macro">
                     <caption>Aymptote Lever, plus Integral</caption>
                     <image xml:id="asymptote-lever-integral" width="80%">
+                        <shortdescription>moments on a lever: masses m and M at distances x and X, and the center of mass given by an integral</shortdescription>
                         <asymptote>
                         size(200,0);
 
@@ -4665,6 +4683,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <figure xml:id="figure-asymptote-workcone">
                     <caption>Work Cone (Asymptote Interactive 3D Image)</caption>
                     <image xml:id="asymptote-workcone" width="50%">
+                        <shortdescription>an inverted cone of height 10 and radius 4, holding liquid to a height of 8, with a thin slice at height x</shortdescription>
                         <asymptote>
                         import solids;
                         size(0,150);
@@ -4741,6 +4760,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <figure xml:id="figure-asymptote-surface">
                     <caption>Asymptote 3-D Surface</caption>
                     <image xml:id="asymptote-surface" width="40%">
+                        <shortdescription>a three-dimensional surface shaded from red at the top to purple at the bottom, pinched to a narrow neck in the middle</shortdescription>
                         <asymptote>
                         // Riemann surface of z^{1/n}
                         import graph3;
@@ -4858,6 +4878,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <figure xml:id="figure-mermaid-elk-layout">
                     <caption>Mermaid Class Diagram using ELK layout engine</caption>
                     <image>
+                        <shortdescription>a class diagram in Mermaid, laid out by the ELK engine: classes in three rows joined by arrows</shortdescription>
                         <mermaid label="mermaid-elk-layout"><![CDATA[
                 ---
                 config:
@@ -4917,6 +4938,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <figure xml:id="figure-sage-double-plot">
                     <caption>Two Sage plots on one set of axes</caption>
                     <image xml:id="sageplot-updown" width="45%">
+                        <shortdescription>graphs of y = x to the fourth, in blue, and y = minus x to the fourth, in red, for x from -1.5 to 1.5</shortdescription>
                         <sageplot>
                         f(x) = x^4
                         g(x) = -x^4
@@ -4932,6 +4954,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <figure xml:id="figure-sage-exosagevec1">
                     <caption>Les vecteurs <m>\vec{u}</m> et <m>\vec{v}</m></caption>
                     <image width="25%" xml:id="sageplot-exosagevec1">
+                        <shortdescription>deux vecteurs issus de l'origine, u en rouge et v en bleu</shortdescription>
                         <description>
                             <p>
                                 Les vecteurs <m>\vec{u}</m> et <m>\vec{v}</m>sont tracés tel que demandé,
@@ -4952,6 +4975,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     <figure xml:id="figure-sage-multigraph">
                         <caption>A Sage multigraph of a sentence</caption>
                         <image xml:id="sageplot-sentence-multigraph">
+                            <shortdescription>a directed multigraph whose vertices are letters, with colored arrows from each letter of a sentence to the next</shortdescription>
                             <sageplot>
                             stnc = 'I am a cool multiedge graph with loops'
                             g = DiGraph({}, loops=True, multiedges=True)
@@ -4967,6 +4991,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     <figure xml:id="figure-sage-polynomial-approximation">
                         <caption>Sage polynomial approximations of <m>f(x)=1/(1+25x^2)</m></caption>
                         <image xml:id="sageplot-polynomial-approximation">
+                            <shortdescription>f(x) = 1/(1 + 25 x squared) in red, from -1 to 1, with approximating polynomials that swing widely near the ends</shortdescription>
                             <!-- default variant is 2d, just testing here -->
                             <sageplot variant="2d">
                             def f(x):
@@ -4994,6 +5019,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <figure xml:id="figure-sage-implicit-surface">
                     <caption>A Sage implicitly defined 3D surface</caption>
                     <image xml:id="sageplot-implicit-surface" width="80%" margins="15% 5%">
+                        <shortdescription>a blue implicitly defined surface, a rounded cage with holes on every side</shortdescription>
                         <sageplot variant="3d" aspect="1.0">
                         var('x y z')
                         T = RDF(golden_ratio)
@@ -5013,8 +5039,12 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <figure>
                     <caption>Inkscape Stars, Plain SVG (left), Inkscape SVG (right), from Bethany Llewellyn</caption>
                     <sidebyside width="25%">
-                        <image source="images/inkscape-stars-plain"/>
-                        <image source="images/inkscape-stars-native"/>
+                        <image source="images/inkscape-stars-plain">
+                            <shortdescription>five stars of different shapes and colors, in white, cyan, magenta and purple</shortdescription>
+                        </image>
+                        <image source="images/inkscape-stars-native">
+                            <shortdescription>five stars of different shapes and colors, in white, cyan, magenta and purple</shortdescription>
+                        </image>
                     </sidebyside>
                 </figure>
 
@@ -5027,7 +5057,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
                 <figure xml:id="figure-raster-image-copy">
                     <caption>Copy of raster image, in a figure, so now numbered and captioned</caption>
-                    <image source="images/cross-square.png" width="30%"/>
+                    <image source="images/cross-square.png" width="30%">
+                        <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                    </image>
                 </figure>
 
                 <p>For images described by code, such as TikZ code in a <tag>latex-image</tag> element, this is a bit subtler.  See the <pretext/> Guide for a complete description.  We also demonstrate this with the sample book, since it is all set up with the <c>xinclude</c> mechanism.  See the two plots of the 8-th roots of unity in the complex numbers section of the chapter on cyclic groups.</p>
@@ -5041,7 +5073,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <figure xml:id="figure-long-caption">
                     <caption>A caption can be a whole paragraph with lots of technical details, and maybe a hyperlink to something external, such as <url href="https://pretextbook.org" visual="pretextbook.org"/> or <url href="https://pretextbook.org" visual="pretextbook.org"><pretext/></url>.  There could be some inline mathematics, such as <m>x^2 + y^2 = c^2</m>.  Would a knowl open here?  Recursively?  Let's see: <xref ref="figure-long-caption" text="global"/>.  Display mathematics, side-by-sides, theorems, and lots of other things should be banned.  Footnotes sound like a bad idea.  Strange characters should be fine: <section-mark/>.</caption>
 
-                    <image source="images/cross-square.png" width="20%"/>
+                    <image source="images/cross-square.png" width="20%">
+                        <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                    </image>
                 </figure>
             </subsection>
 
@@ -5054,23 +5088,35 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
                 <p>Two simple examples. The first has width <c>10%</c> and so defaults to being centered, and the second has width <c>10%</c> and left margin of <c>25%</c>.</p>
 
-                <image source="images/cross-square.png" width="10%"/>
+                <image source="images/cross-square.png" width="10%">
+                    <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                </image>
 
                 <p>A paragraph, just to show where the first stops and the second ends.</p>
 
-                <image source="images/cross-square.png" width="10%" margins="25% 65%"/>
+                <image source="images/cross-square.png" width="10%" margins="25% 65%">
+                    <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                </image>
 
                 <p>You might wish to place a single image flush-left, or flush-right.  You can specify the <c>margins</c> attribute as a pair of percentages for different left and right margins.  The following are laid out with two margins, with a 0% left margin and right margin (respectively). </p>
 
-                <image source="images/cross-square.png" width="10%" margins="0% 90%"/>
+                <image source="images/cross-square.png" width="10%" margins="0% 90%">
+                    <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                </image>
 
-                <image source="images/cross-square.png" width="10%" margins="90% 0%"/>
+                <image source="images/cross-square.png" width="10%" margins="90% 0%">
+                    <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                </image>
 
                 <p>We place two images right above one another, to test spacing of consecutive images (provided they stay on the same page!).</p>
 
-                <image source="images/cross-square.png" width="10%" margins="10% 80%"/>
+                <image source="images/cross-square.png" width="10%" margins="10% 80%">
+                    <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                </image>
 
-                <image source="images/cross-square.png" width="10%" margins="10% 80%"/>
+                <image source="images/cross-square.png" width="10%" margins="10% 80%">
+                    <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                </image>
 
                 <paragraphs>
                     <title>Testing (2019-06-02)</title>
@@ -5080,6 +5126,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     <p>A <c>tikz</c> image recycled from above, now 40% width, with 40% left margin, 20% right margin.</p>
 
                     <image xml:id="tikz-cone-solo" width="40%" margins="40% 20%">
+                        <shortdescription>a truncated cone of flat panels, with radii r0 and r1 and height h, beside one red panel with corners P00, P01, P10 and P11</shortdescription>
                         <latex-image>
                         <!-- CDATA prevents certain LaTeX code from being interpreted as xml -->
                         <![CDATA[\begin{tikzpicture}[join=round]
@@ -5162,6 +5209,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     <p>A <c>pgfplot</c> image recycled from above, now 20% width, with 40% left margin, 40% right margin, and no longer legible.</p>
 
                     <image xml:id="pgfplots-data-demo-solo" width="20%" margins="40% 40%">
+                        <shortdescription>a plot of potential in volts against time in milliseconds: seven sharp spikes to about 95 volts</shortdescription>
                         <latex-image>
                         <!-- CDATA prevents certain LaTeX code from being interpreted as xml -->
                         <![CDATA[
@@ -5316,35 +5364,23 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <subsection>
                 <title>Accessibility</title>
                 <p>
-                    An <tag>image</tag> should either have a non-empty <tag>description</tag>,
-                    a non-empty <tag>shortdescription</tag>, or set <attr>decorative</attr> to the
-                    value <c>yes</c>. Some of the following images comply, and some do not.  There's
-                    not really anything to see here visually, this is testing notifications made
-                    elsewhere.
+                    An <tag>image</tag> has a non-empty <tag>shortdescription</tag>, a non-empty
+                    <tag>description</tag>, or both, or else sets <attr>decorative</attr> to the
+                    value <c>yes</c>.  The following images take each of these forms.  There is not
+                    really anything to see here visually: the images test what each form gives a
+                    reader of the output.
                 </p>
 
                 <sbsgroup width="20%">
                     <sidebyside>
-                        <p>No description, no shortdescription, no <attr>decorative</attr> set to <c>yes</c></p>
-                        <image source="images/cross-square.png"/>
                         <p>No description, no shortdescription, <attr>decorative</attr> set to <c>yes</c></p>
                         <image source="images/cross-square.png" decorative="yes"/>
-                    </sidebyside>
-                    <sidebyside>
-                        <p>No description, empty shortdescription</p>
-                        <image source="images/cross-square.png">
-                            <shortdescription/>
-                        </image>
-                        <p>No description, too long shortdescription</p>
-                        <image source="images/cross-square.png">
-                            <shortdescription>This shortdescription is too long because when alt text is longer than 125 characters, some screen readers will cut off reading the alt text after the 125th character.</shortdescription>
-                        </image>
-                    </sidebyside>
-                    <sidebyside>
                         <p>No description, good shortdescription</p>
                         <image source="images/cross-square.png">
                             <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
                         </image>
+                    </sidebyside>
+                    <sidebyside>
                         <p>Description, no shortdescription</p>
                         <image source="images/cross-square.png">
                             <description>
@@ -5353,28 +5389,6 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                                 </p>
                             </description>
                         </image>
-                    </sidebyside>
-                    <sidebyside>
-                        <p>Description, empty shortdescription</p>
-                        <image source="images/cross-square.png">
-                            <shortdescription/>
-                            <description>
-                                <p>
-                                    A white square outlined in blue covered by a black <q>X</q>.
-                                </p>
-                            </description>
-                        </image>
-                        <p>Description, too long shortdescription</p>
-                        <image source="images/cross-square.png">
-                            <shortdescription>This shortdescription is too long because when alt text is longer than 125 characters, some screen readers will cut off reading the alt text after the 125th character.</shortdescription>
-                            <description>
-                                <p>
-                                    A white square outlined in blue covered by a black <q>X</q>.
-                                </p>
-                            </description>
-                        </image>
-                    </sidebyside>
-                    <sidebyside>
                         <p>Description, good shortdescription</p>
                         <image source="images/cross-square.png">
                             <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
@@ -5414,7 +5428,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
                     <introduction>
                         <p>In the next two problems compute the indicated derivative.</p>
-                        <image source="images/cubic-function.png" width="30%"/>
+                        <image source="images/cubic-function.png" width="30%">
+                            <shortdescription>a third degree polynomial with a local max and a local min; its derivative is plotted on the same axes</shortdescription>
+                        </image>
                         <p>You could <q>connect</q> the image above with the exercises following as part of this <c>introduction</c> for the <c>exercisegroup</c>.</p>
                     </introduction>
 
@@ -5643,6 +5659,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                                 </row>
                             </tabular>
                             <image xml:id="x-squared">
+                                <shortdescription>the graph of y = x squared, for x from about -1 to 4</shortdescription>
                                 <latex-image>
                                 \begin{tikzpicture}
                                     \begin{axis}
@@ -9230,7 +9247,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                             <p>Use the time slider in the top panel to vary the time from 0 sec to 6 sec. Observe how the displacement, velocity, and acceleration vary with time.</p>
                         </instructions>
                         <static>
-                            <image source="images/kinematics.png" width="60%"/>
+                            <image source="images/kinematics.png" width="60%">
+                                <shortdescription>graphs of displacement, velocity and acceleration against time, below a slider for the time</shortdescription>
+                            </image>
                         </static>
                     </interactive>
                 </figure>
@@ -12071,7 +12090,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                         </figure>
                         <figure>
                             <caption></caption>
-                            <image source="images/cross-square.png"/>
+                            <image source="images/cross-square.png">
+                                <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                            </image>
                         </figure>
                     </sidebyside>
                 </figure>
@@ -12081,12 +12102,16 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     <sidebyside widths="50% 25%" margins="0%">
                         <figure>
                             <caption>width=50%</caption>
-                            <image source="images/cross-square.png"/>
+                            <image source="images/cross-square.png">
+                                <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                            </image>
                         </figure>
                         <figure>
                             <caption>width=25%</caption>
                             <!-- a comment in a location like this once revealed a bug -->
-                            <image source="images/cross-square.png"/>
+                            <image source="images/cross-square.png">
+                                <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                            </image>
                         </figure>
                     </sidebyside>
                 </figure>
@@ -12096,15 +12121,21 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     <sidebyside>
                         <figure>
                             <caption></caption>
-                            <image source="images/cross-square.png"/>
+                            <image source="images/cross-square.png">
+                                <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                            </image>
                         </figure>
                         <figure>
                             <caption></caption>
-                            <image source="images/cross-square.png"/>
+                            <image source="images/cross-square.png">
+                                <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                            </image>
                         </figure>
                         <figure>
                         <caption></caption>
-                        <image source="images/cross-square.png"/>
+                        <image source="images/cross-square.png">
+                            <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                        </image>
                         </figure>
                     </sidebyside>
                 </figure>
@@ -12112,15 +12143,21 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <sidebyside widths="25% 25% 50%">
                     <figure xml:id="regular-figure">
                         <caption>Interior figure</caption>
-                        <image source="images/cross-square.png"/>
+                        <image source="images/cross-square.png">
+                            <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                        </image>
                     </figure>
                     <figure xml:id="another-regular-figure">
                         <caption>Regular numbering</caption>
-                        <image source="images/cross-square.png"/>
+                        <image source="images/cross-square.png">
+                            <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                        </image>
                     </figure>
                     <figure xml:id="yet-another-regular-figure">
                         <caption>Regular numbering</caption>
-                        <image source="images/cross-square.png"/>
+                        <image source="images/cross-square.png">
+                            <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                        </image>
                     </figure>
                 </sidebyside>
             </subsection>
@@ -12131,18 +12168,32 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <p>We can use the <c>sidebyside</c> element to put <c>images</c><idx>image</idx> next to each other.  These will illustrate a text, but with no captions or numbers, cannot be cross-referenced.  This next example has <c>10%</c> margins, and the panels have widths <c>25%</c> and <c>40%</c>, leaving <c>15%</c> computed as the one inter-panel space.</p>
 
                 <sidebyside widths="25% 40%" margins="10%">
-                    <image source="images/cross-square.png"/>
-                    <image source="images/cross-square.png"/>
+                    <image source="images/cross-square.png">
+                        <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                    </image>
+                    <image source="images/cross-square.png">
+                        <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                    </image>
                 </sidebyside>
 
                 <p>Now we fine-tune with different widths (which add up to 100%).  The five images have been given different vertical alignments, <c>top middle bottom top middle</c> via the <c>valigns</c> attribute.</p>
 
                 <sidebyside widths="10% 30% 20% 20% 20%" margins="0%" valigns="top middle bottom top middle">
-                    <image source="images/cross-square.png"/>
-                    <image source="images/cross-square.png"/>
-                    <image source="images/cross-square.png"/>
-                    <image source="images/cross-square.png"/>
-                    <image source="images/cross-square.png"/>
+                    <image source="images/cross-square.png">
+                        <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                    </image>
+                    <image source="images/cross-square.png">
+                        <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                    </image>
+                    <image source="images/cross-square.png">
+                        <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                    </image>
+                    <image source="images/cross-square.png">
+                        <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                    </image>
+                    <image source="images/cross-square.png">
+                        <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                    </image>
                 </sidebyside>
 
                 <p>If you want an overall caption to a group of images, but no sub-captions on your images, that is also straightforward.  This example has no attributes specified.  The overall <tag>figure</tag> may be cross-referenced, as <xref ref="figure-double-image"/></p>
@@ -12150,8 +12201,12 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <figure xml:id="figure-double-image">
                     <caption>Two equally-spaced (identical) images</caption>
                     <sidebyside>
-                        <image source="images/cross-square.png"/>
-                        <image source="images/cross-square.png"/>
+                        <image source="images/cross-square.png">
+                            <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                        </image>
+                        <image source="images/cross-square.png">
+                            <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                        </image>
                     </sidebyside>
                 </figure>
             </subsection>
@@ -12214,26 +12269,42 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <sidebyside widths="33% 17% 50%" valigns="middle top middle">
                     <figure>
                         <caption>Middle</caption>
-                        <image source="images/cross-square.png"/>
+                        <image source="images/cross-square.png">
+                            <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                        </image>
                     </figure>
                     <figure>
                         <caption>Top</caption>
-                        <image source="images/cross-square.png"/>
+                        <image source="images/cross-square.png">
+                            <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                        </image>
                     </figure>
                     <figure>
                         <caption>Middle</caption>
-                        <image source="images/cross-square.png"/>
+                        <image source="images/cross-square.png">
+                            <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                        </image>
                     </figure>
                 </sidebyside>
 
                 <p>The singular version of the attribute, <c>valign</c>, can provide the same alignment to each panel, here we use five different widths, but all with vertical alignment of <c>middle</c>.</p>
 
                 <sidebyside widths="2% 15% 20% 8% 25%" valign="middle">
-                    <image source="images/cross-square.png"/>
-                    <image source="images/cross-square.png"/>
-                    <image source="images/cross-square.png"/>
-                    <image source="images/cross-square.png"/>
-                    <image source="images/cross-square.png"/>
+                    <image source="images/cross-square.png">
+                        <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                    </image>
+                    <image source="images/cross-square.png">
+                        <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                    </image>
+                    <image source="images/cross-square.png">
+                        <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                    </image>
+                    <image source="images/cross-square.png">
+                        <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                    </image>
+                    <image source="images/cross-square.png">
+                        <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                    </image>
                 </sidebyside>
             </subsection>
 
@@ -12259,7 +12330,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
                 <sidebyside widths="50% 20%" valigns="middle top">
                     <p>here is some text here is some text here is some text here is some text here is some text here is some text here is some text here is some text here is some text here is some text here is some text here is some text here is some text here is some text here is some text here is some text here is some text here is some text here is some text here is some text here is some text cross reference: <xref ref="text-next-to-figure"/> and math: <m>x^2</m></p>
-                    <image source="images/cross-square.png"/>
+                    <image source="images/cross-square.png">
+                        <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                    </image>
                 </sidebyside>
 
                 <p>You can place text next to numbered figures, as shown below in <xref ref="text-next-to-figure"/>.</p>
@@ -12268,7 +12341,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     <p>here is some text here is some text here is some text here is some text here is some text here is some text here is some text here is some text here is some text here is some text here is some text here is some text here is some text here is some text here is some text here is some text here is some text here is some text here is some text here is some text here is some text; cross reference: <xref ref="text-next-to-figure"/> and math: <m>x^2</m></p>
                     <figure xml:id="text-next-to-figure">
                         <caption>Text next to a figure</caption>
-                        <image source="images/cross-square.png"/>
+                        <image source="images/cross-square.png">
+                            <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                        </image>
                     </figure>
                 </sidebyside>
             </subsection>
@@ -12279,8 +12354,12 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <p>Most of our demonstrations here use our square <q>blue cross</q> test image, which is provided as a <init>PNG</init> image.  You may specify images by any of the methods described in the section on graphics, <xref ref="graphics"/>.  The complete graph below is specified with no file extension, on the assumption that an <init>SVG</init> version exists for <init>HTML</init> output, and a <init>PDF</init> version exists for <latex/> output.  The second is a <init>JPEG</init> image that we use elsewhere for a YouTube video, but recycle here as an image provided in that format.  By default, they are aligned at their tops.</p>
 
                 <sidebyside widths="30% 30%" margins="auto">
-                    <image source="images/complete-graph"/>
-                    <image source="images/led-zeppelin-kashmir.jpg" archive="jpg"/>
+                    <image source="images/complete-graph">
+                        <shortdescription>a complete graph: sixteen vertices around a circle, each joined to every other vertex</shortdescription>
+                    </image>
+                    <image source="images/led-zeppelin-kashmir.jpg" archive="jpg">
+                        <shortdescription>a still from a Led Zeppelin concert video: the singer at a microphone</shortdescription>
+                    </image>
                 </sidebyside>
 
                 <p>Here are two TikZ images, authored side-by-side.  The first has had its geometric portions of the original scaled down to 75%, with the effect of increasing the text, relatively, so the application in a side-by-side panel with 25% width has legible text.  We caption only the second panel, which has no text adjustments.  From <url href="https://www.texample.net/tikz/examples/" visual="www.texample.net/tikz/examples/">TeXample.net</url>.</p>
@@ -12293,6 +12372,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     <!-- :Slug: venn                                 -->
                     <!-- PDF blend mode requires TikZ version 3.0 or above. -->
                     <image xml:id="tikz-venn-diagram" archive="pdf svg">
+                        <shortdescription>a Venn diagram of three overlapping circles, Typography, Design and Coding, with LaTeX in the middle</shortdescription>
                         <latex-image>
                         \begin{tikzpicture}[scale=0.75]
                           \begin{scope}[blend group = soft light]
@@ -12311,6 +12391,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     <figure>
                         <caption><tex/> Work Flow</caption>
                         <image xml:id="tikz-tex-workflow">
+                            <shortdescription>a cycle of arrows: Edit, pdfLaTeX, BibTeX or biber, makeindex, pdfLaTeX, and back to Edit</shortdescription>
                             <!-- http://www.texample.net/tikz/examples/smart-circle/ -->
                             <!-- :Title: A circular diagram of a TeX workflow        -->
                             <!-- :Tags: Diagrams;Flowcharts;Smartdiagram;Cookbook    -->
@@ -12526,7 +12607,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     <!--  -->
                     <figure xml:id="figure-next-table">
                         <caption>Figure next to a Table</caption>
-                        <image source="images/cross-square.png"/>
+                        <image source="images/cross-square.png">
+                            <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                        </image>
                     </figure>
                 </sidebyside>
 
@@ -12556,7 +12639,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                         <!--  -->
                         <figure xml:id="figure-next-table-sublabeled">
                             <caption>Figure next to a Table</caption>
-                            <image source="images/cross-square.png"/>
+                            <image source="images/cross-square.png">
+                                <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                            </image>
                         </figure>
                     </sidebyside>
                 </figure>
@@ -12765,7 +12850,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                             <li><p>wide<ol>
                                     <li>
                                         <p>rectangle</p>
-                                        <image source="images/cross-rectangle.png" margins="0%" width="100%"/>
+                                        <image source="images/cross-rectangle.png" margins="0%" width="100%">
+                                            <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                                        </image>
                                     </li>
                             </ol></p></li>
                         </ol></p></li>
@@ -12783,10 +12870,14 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <sidebyside widths="55% 35%" valigns="middle top">
                     <stack>
                         <p>A simple sentence inside a single <tag>p</tag> as the first item in a stack.</p>
-                        <image source="images/cross-rectangle.png"/>
+                        <image source="images/cross-rectangle.png">
+                            <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                        </image>
                     </stack>
                     <stack>
-                        <image source="images/cross-rectangle.png"/>
+                        <image source="images/cross-rectangle.png">
+                            <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                        </image>
                         <p>A less simple sentence that will wrap inside the panel to make the right panel taller and allow us to experiment with sliding the left panel contents up and down, here it is placed in the <c>middle</c>.</p>
                     </stack>
                 </sidebyside>
@@ -12794,7 +12885,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <p>We have an image to the left, as a regular panel (not a stack).  In the right panel we stack a list of properties, followed by a descriptive paragraph.  We middle-align the stack at the <c>bottom</c>, just as a demonstration (it would likely look better with <c>top</c> alignment).</p>
 
                 <sidebyside widths="60% 30%" valigns="top bottom">
-                    <image source="images/cross-square.png"/>
+                    <image source="images/cross-square.png">
+                        <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                    </image>
                     <stack>
                         <ul>
                             <li>Blue</li>
@@ -12810,7 +12903,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                  <sidebyside widths="30% 25%">
                     <stack>
                         <p>Paragraph one.</p>
-                        <image source="images/cross-square.png"/>
+                        <image source="images/cross-square.png">
+                            <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                        </image>
                         <p>Paragraph two.</p>
                         <tabular top="minor" left="minor" halign="center">
                             <col right="medium"/>
@@ -12830,7 +12925,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                             </row>
                         </tabular>
                     </stack>
-                    <image source="images/cross-square.png"/>
+                    <image source="images/cross-square.png">
+                        <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                    </image>
                 </sidebyside>
 
                 <p>We imagine a <tag>sidebyside</tag> using a <tag>stack</tag> to enable constructions like a table of data in one panel, and maybe a plot with some text next to it.</p>
@@ -12861,7 +12958,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                                   <cell>10</cell><cell>2.00</cell><cell>0.8123</cell><cell>0.3900</cell></row>
                         </tabular>
                         <stack>
-                            <image source="images/cubic-function.png"/>
+                            <image source="images/cubic-function.png">
+                                <shortdescription>a third degree polynomial with a local max and a local min; its derivative is plotted on the same axes</shortdescription>
+                            </image>
                             <p>This set of values and this plot have nothing to do with each other.  You'll recognize that they've been liberated from earlier in this work.</p>
                             <p>Step back and simply examine how the pieces all fit together within a <tag>figure</tag>.</p>
                         </stack>
@@ -12960,7 +13059,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                             5 9
                             7 9
                         </pre>
-                        <image source="images/keller-trotter-graph" archive="pdf svg"/>
+                        <image source="images/keller-trotter-graph" archive="pdf svg">
+                            <shortdescription>a graph on nine numbered vertices: 1, 5, 7 and 9 all joined to each other, and paths 4 to 3 to 1 and 2 to 6 to 8</shortdescription>
+                        </image>
                     </sidebyside>
                 </figure>
             </subsection>
@@ -13187,55 +13288,79 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     <sidebyside>
                         <figure>
                             <caption></caption>
-                            <image source="images/cross-rectangle.png"/>
+                            <image source="images/cross-rectangle.png">
+                                <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                            </image>
                         </figure>
                         <figure>
                             <caption></caption>
-                            <image source="images/cross-rectangle.png"/>
+                            <image source="images/cross-rectangle.png">
+                                <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                            </image>
                         </figure>
                         <figure>
                             <caption></caption>
-                            <image source="images/cross-rectangle.png"/>
+                            <image source="images/cross-rectangle.png">
+                                <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                            </image>
                         </figure>
                         <figure>
                             <caption></caption>
-                            <image source="images/cross-rectangle.png"/>
-                        </figure>
-                    </sidebyside>
-                    <sidebyside>
-                        <figure>
-                            <caption></caption>
-                            <image source="images/cross-rectangle.png"/>
-                        </figure>
-                        <figure>
-                            <caption></caption>
-                            <image source="images/cross-rectangle.png"/>
-                        </figure>
-                        <figure>
-                            <caption></caption>
-                            <image source="images/cross-rectangle.png"/>
-                        </figure>
-                        <figure>
-                            <caption></caption>
-                            <image source="images/cross-rectangle.png"/>
+                            <image source="images/cross-rectangle.png">
+                                <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                            </image>
                         </figure>
                     </sidebyside>
                     <sidebyside>
                         <figure>
                             <caption></caption>
-                            <image source="images/cross-rectangle.png"/>
+                            <image source="images/cross-rectangle.png">
+                                <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                            </image>
                         </figure>
                         <figure>
                             <caption></caption>
-                            <image source="images/cross-rectangle.png"/>
+                            <image source="images/cross-rectangle.png">
+                                <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                            </image>
                         </figure>
                         <figure>
                             <caption></caption>
-                            <image source="images/cross-rectangle.png"/>
+                            <image source="images/cross-rectangle.png">
+                                <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                            </image>
                         </figure>
                         <figure>
                             <caption></caption>
-                            <image source="images/cross-rectangle.png"/>
+                            <image source="images/cross-rectangle.png">
+                                <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                            </image>
+                        </figure>
+                    </sidebyside>
+                    <sidebyside>
+                        <figure>
+                            <caption></caption>
+                            <image source="images/cross-rectangle.png">
+                                <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                            </image>
+                        </figure>
+                        <figure>
+                            <caption></caption>
+                            <image source="images/cross-rectangle.png">
+                                <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                            </image>
+                        </figure>
+                        <figure>
+                            <caption></caption>
+                            <image source="images/cross-rectangle.png">
+                                <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                            </image>
+                        </figure>
+                        <figure>
+                            <caption></caption>
+                            <image source="images/cross-rectangle.png">
+                                <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                            </image>
                         </figure>
                     </sidebyside>
                 </sbsgroup>
@@ -13248,55 +13373,79 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                         <sidebyside>
                             <figure>
                                 <caption></caption>
-                                <image source="images/cross-rectangle.png"/>
+                                <image source="images/cross-rectangle.png">
+                                    <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                                </image>
                             </figure>
                             <figure>
                                 <caption></caption>
-                                <image source="images/cross-rectangle.png"/>
+                                <image source="images/cross-rectangle.png">
+                                    <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                                </image>
                             </figure>
                             <figure>
                                 <caption></caption>
-                                <image source="images/cross-rectangle.png"/>
+                                <image source="images/cross-rectangle.png">
+                                    <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                                </image>
                             </figure>
                             <figure>
                                 <caption></caption>
-                                <image source="images/cross-rectangle.png"/>
-                            </figure>
-                        </sidebyside>
-                        <sidebyside>
-                            <figure>
-                                <caption></caption>
-                                <image source="images/cross-rectangle.png"/>
-                            </figure>
-                            <figure>
-                                <caption></caption>
-                                <image source="images/cross-rectangle.png"/>
-                            </figure>
-                            <figure>
-                                <caption></caption>
-                                <image source="images/cross-rectangle.png"/>
-                            </figure>
-                            <figure>
-                                <caption></caption>
-                                <image source="images/cross-rectangle.png"/>
+                                <image source="images/cross-rectangle.png">
+                                    <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                                </image>
                             </figure>
                         </sidebyside>
                         <sidebyside>
                             <figure>
                                 <caption></caption>
-                                <image source="images/cross-rectangle.png"/>
+                                <image source="images/cross-rectangle.png">
+                                    <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                                </image>
                             </figure>
                             <figure>
                                 <caption></caption>
-                                <image source="images/cross-rectangle.png"/>
+                                <image source="images/cross-rectangle.png">
+                                    <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                                </image>
                             </figure>
                             <figure>
                                 <caption></caption>
-                                <image source="images/cross-rectangle.png"/>
+                                <image source="images/cross-rectangle.png">
+                                    <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                                </image>
                             </figure>
                             <figure>
                                 <caption></caption>
-                                <image source="images/cross-rectangle.png"/>
+                                <image source="images/cross-rectangle.png">
+                                    <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                                </image>
+                            </figure>
+                        </sidebyside>
+                        <sidebyside>
+                            <figure>
+                                <caption></caption>
+                                <image source="images/cross-rectangle.png">
+                                    <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                                </image>
+                            </figure>
+                            <figure>
+                                <caption></caption>
+                                <image source="images/cross-rectangle.png">
+                                    <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                                </image>
+                            </figure>
+                            <figure>
+                                <caption></caption>
+                                <image source="images/cross-rectangle.png">
+                                    <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                                </image>
+                            </figure>
+                            <figure>
+                                <caption></caption>
+                                <image source="images/cross-rectangle.png">
+                                    <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                                </image>
                             </figure>
                         </sidebyside>
                     </sbsgroup>
@@ -13308,55 +13457,79 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     <sidebyside>
                         <figure>
                             <caption></caption>
-                            <image source="images/cross-rectangle.png"/>
+                            <image source="images/cross-rectangle.png">
+                                <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                            </image>
                         </figure>
                         <figure>
                             <caption></caption>
-                            <image source="images/cross-rectangle.png"/>
+                            <image source="images/cross-rectangle.png">
+                                <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                            </image>
                         </figure>
                         <figure>
                             <caption></caption>
-                            <image source="images/cross-rectangle.png"/>
+                            <image source="images/cross-rectangle.png">
+                                <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                            </image>
                         </figure>
                         <figure>
                             <caption></caption>
-                            <image source="images/cross-rectangle.png"/>
+                            <image source="images/cross-rectangle.png">
+                                <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                            </image>
                         </figure>
                     </sidebyside>
                     <sidebyside margins="0%" widths="5% 10% 20% 30%" valigns="middle top bottom middle">
                         <figure>
                             <caption></caption>
-                            <image source="images/cross-rectangle.png"/>
+                            <image source="images/cross-rectangle.png">
+                                <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                            </image>
                         </figure>
                         <figure>
                             <caption></caption>
-                            <image source="images/cross-rectangle.png"/>
+                            <image source="images/cross-rectangle.png">
+                                <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                            </image>
                         </figure>
                         <figure>
                             <caption></caption>
-                            <image source="images/cross-rectangle.png"/>
+                            <image source="images/cross-rectangle.png">
+                                <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                            </image>
                         </figure>
                         <figure>
                             <caption></caption>
-                            <image source="images/cross-rectangle.png"/>
+                            <image source="images/cross-rectangle.png">
+                                <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                            </image>
                         </figure>
                     </sidebyside>
                     <sidebyside>
                         <figure>
                             <caption></caption>
-                            <image source="images/cross-rectangle.png"/>
+                            <image source="images/cross-rectangle.png">
+                                <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                            </image>
                         </figure>
                         <figure>
                             <caption></caption>
-                            <image source="images/cross-rectangle.png"/>
+                            <image source="images/cross-rectangle.png">
+                                <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                            </image>
                         </figure>
                         <figure>
                             <caption></caption>
-                            <image source="images/cross-rectangle.png"/>
+                            <image source="images/cross-rectangle.png">
+                                <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                            </image>
                         </figure>
                         <figure>
                             <caption></caption>
-                            <image source="images/cross-rectangle.png"/>
+                            <image source="images/cross-rectangle.png">
+                                <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                            </image>
                         </figure>
                     </sidebyside>
                 </sbsgroup>
@@ -13370,37 +13543,53 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     <sidebyside>
                         <figure>
                             <caption></caption>
-                            <image source="images/cross-rectangle.png"/>
+                            <image source="images/cross-rectangle.png">
+                                <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                            </image>
                         </figure>
                         <figure>
                             <caption></caption>
-                            <image source="images/cross-rectangle.png"/>
+                            <image source="images/cross-rectangle.png">
+                                <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                            </image>
                         </figure>
                         <figure>
                             <caption></caption>
-                            <image source="images/cross-rectangle.png"/>
+                            <image source="images/cross-rectangle.png">
+                                <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                            </image>
                         </figure>
                         <figure>
                             <caption></caption>
-                            <image source="images/cross-rectangle.png"/>
+                            <image source="images/cross-rectangle.png">
+                                <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                            </image>
                         </figure>
                     </sidebyside>
                     <sidebyside>
                         <figure>
                             <caption></caption>
-                            <image source="images/cross-rectangle.png"/>
+                            <image source="images/cross-rectangle.png">
+                                <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                            </image>
                         </figure>
                         <figure>
                             <caption></caption>
-                            <image source="images/cross-rectangle.png"/>
+                            <image source="images/cross-rectangle.png">
+                                <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                            </image>
                         </figure>
                         <figure>
                             <caption></caption>
-                            <image source="images/cross-rectangle.png"/>
+                            <image source="images/cross-rectangle.png">
+                                <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                            </image>
                         </figure>
                         <figure>
                             <caption></caption>
-                            <image source="images/cross-rectangle.png"/>
+                            <image source="images/cross-rectangle.png">
+                                <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                            </image>
                         </figure>
                     </sidebyside>
                 </sbsgroup>
@@ -13586,7 +13775,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <figure xml:id="figure-traditional">
                     <caption>A traditional figure</caption>
 
-                    <image source="images/cross-square.png" width="20%"/>
+                    <image source="images/cross-square.png" width="20%">
+                        <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                    </image>
                 </figure>
             </subsection>
         </section>
@@ -13723,8 +13914,12 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <figure>
                 <caption>An identical <tag>image</tag>, twice</caption>
                 <sidebyside margins="5%" widths="40% 45%">
-                    <image source="images/cross-rectangle.png"/>
-                    <image source="images/cross-rectangle.png"/>
+                    <image source="images/cross-rectangle.png">
+                        <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                    </image>
+                    <image source="images/cross-rectangle.png">
+                        <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                    </image>
                 </sidebyside>
             </figure>
 
@@ -13737,7 +13932,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <sidebyside margins="5%" widths="40% 45%">
                     <figure>
                         <caption>A Rectangular Test Image</caption>
-                        <image source="images/cross-rectangle.png"/>
+                        <image source="images/cross-rectangle.png">
+                            <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                        </image>
                     </figure>
                     <table>
                         <title>Classifying Organisms</title>
@@ -13837,6 +14034,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <figure>
                     <caption>Asymptote Contour Plot</caption>
                     <image xml:id="asymptote-contour-sbs">
+                        <shortdescription>a color contour plot of a function f(x, y), with a logarithmic color scale from 0.001 to 100</shortdescription>
                         <asymptote>
                             import graph;
                             import palette;
@@ -14041,35 +14239,49 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
                 <p>All by itsef, with no layout specified, so showing the default size and placement.  Vivamus in congue massa. Morbi condimentum ac magna at accumsan. Vestibulum ac augue eu lorem semper gravida.</p>
 
-                <image source="images/nz-landscape.jpg"/>
+                <image source="images/nz-landscape.jpg">
+                    <shortdescription>green pasture in front of brown mountains, under a partly cloudy sky</shortdescription>
+                </image>
 
                 <p>Width set at 40%, so equal margins and thus centered.  Aenean faucibus augue tellus, et sollicitudin tortor finibus non. Maecenas semper dolor quis diam placerat, iaculis sollicitudin augue finibus. Vestibulum facilisis ligula lectus, ac tristique nisl aliquet non.</p>
 
-                <image source="images/nz-landscape.jpg" width="40%"/>
+                <image source="images/nz-landscape.jpg" width="40%">
+                    <shortdescription>green pasture in front of brown mountains, under a partly cloudy sky</shortdescription>
+                </image>
 
                 <p>Asymmetric margins of 20% and 40% given, implying 40% width, equal to previous instance.  Vivamus suscipit diam eget mi cursus viverra.</p>
 
-                <image source="images/nz-landscape.jpg" margins="20% 40%"/>
+                <image source="images/nz-landscape.jpg" margins="20% 40%">
+                    <shortdescription>green pasture in front of brown mountains, under a partly cloudy sky</shortdescription>
+                </image>
 
                 <p>As a plain component of a <tag>sidebyside</tag>.  Widths here are 20% and 30%, margins and gaps are automatic, default alignment on top edges.  Nulla pharetra imperdiet elit, in sodales nibh blandit ultricies. Maecenas efficitur ac felis ut pharetra.</p>
 
                 <sidebyside widths="20% 30%">
-                    <image source="images/nz-landscape.jpg"/>
-                    <image source="images/nz-landscape.jpg"/>
+                    <image source="images/nz-landscape.jpg">
+                        <shortdescription>green pasture in front of brown mountains, under a partly cloudy sky</shortdescription>
+                    </image>
+                    <image source="images/nz-landscape.jpg">
+                        <shortdescription>green pasture in front of brown mountains, under a partly cloudy sky</shortdescription>
+                    </image>
                 </sidebyside>
 
                 <p>Inside a <tag>figure</tag> with no adjustments, so default behavior.  Note how a <tag>figure</tag> occupies the entire width of the page, so then does the caption.</p>
 
                 <figure>
                     <caption>New Zealand Landscape</caption>
-                    <image source="images/nz-landscape.jpg"/>
+                    <image source="images/nz-landscape.jpg">
+                        <shortdescription>green pasture in front of brown mountains, under a partly cloudy sky</shortdescription>
+                    </image>
                 </figure>
 
                 <p>Inside a <tag>figure</tag> with asymmetric (large) margins of 30% and 60%.  Quisque finibus augue sit amet facilisis fringilla. Aenean faucibus augue tellus, et sollicitudin tortor finibus non.</p>
 
                 <figure>
                     <caption>New Zealand Landscape</caption>
-                    <image source="images/nz-landscape.jpg" margins="30% 60%"/>
+                    <image source="images/nz-landscape.jpg" margins="30% 60%">
+                        <shortdescription>green pasture in front of brown mountains, under a partly cloudy sky</shortdescription>
+                    </image>
                 </figure>
 
                 <p>Inside figures inside a <tag>sidebyside</tag>.  Same widths as previous <tag>sidebyside</tag> but alignment on bottoms of the panels, to partially align captions.  Note how the captions are constrained in width by the width of the panels of the side-by-side.</p>
@@ -14077,11 +14289,15 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <sidebyside widths="20% 30%" valign="bottom">
                     <figure>
                         <caption>NZ Landscape</caption>
-                        <image source="images/nz-landscape.jpg"/>
+                        <image source="images/nz-landscape.jpg">
+                            <shortdescription>green pasture in front of brown mountains, under a partly cloudy sky</shortdescription>
+                        </image>
                     </figure>
                     <figure>
                         <caption>New Zealand Terrascape</caption>
-                        <image source="images/nz-landscape.jpg"/>
+                        <image source="images/nz-landscape.jpg">
+                            <shortdescription>green pasture in front of brown mountains, under a partly cloudy sky</shortdescription>
+                        </image>
                     </figure>
                 </sidebyside>
 
@@ -14092,11 +14308,15 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     <sidebyside widths="20% 30%" valign="bottom">
                         <figure>
                             <caption>NZ Landscape</caption>
-                            <image source="images/nz-landscape.jpg"/>
+                            <image source="images/nz-landscape.jpg">
+                                <shortdescription>green pasture in front of brown mountains, under a partly cloudy sky</shortdescription>
+                            </image>
                         </figure>
                         <figure xml:id="nz-land">
                             <caption>New Zealand Terrascape</caption>
-                            <image source="images/nz-landscape.jpg"/>
+                            <image source="images/nz-landscape.jpg">
+                                <shortdescription>green pasture in front of brown mountains, under a partly cloudy sky</shortdescription>
+                            </image>
                         </figure>
                     </sidebyside>
                 </figure>
@@ -14107,10 +14327,14 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     Here is a list.
                     <ol>
                         <li>
-                            <image margins="0% 70%" source="images/nz-landscape.jpg"/>
+                            <image margins="0% 70%" source="images/nz-landscape.jpg">
+                                <shortdescription>green pasture in front of brown mountains, under a partly cloudy sky</shortdescription>
+                            </image>
                         </li>
                         <li>
-                            <image source="images/nz-landscape.jpg"/>
+                            <image source="images/nz-landscape.jpg">
+                                <shortdescription>green pasture in front of brown mountains, under a partly cloudy sky</shortdescription>
+                            </image>
                         </li>
                     </ol>
                 </p>
@@ -14122,11 +14346,16 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     <sidebyside width="33%" valign="bottom">
                         <figure>
                             <caption><c>rotate="180"</c></caption>
-                            <image source="images/Yellow_Duck.png" rotate="180"/>
+                            <image source="images/Yellow_Duck.png" rotate="180">
+                                <shortdescription>a yellow rubber duck with an orange beak</shortdescription>
+                            </image>
                         </figure>
                         <figure>
                             <caption><c>rotate="15"</c></caption>
-                            <image source="images/Yellow_Duck.png" rotate="15"/></figure>
+                            <image source="images/Yellow_Duck.png" rotate="15">
+                                <shortdescription>a yellow rubber duck with an orange beak</shortdescription>
+                            </image>
+                        </figure>
                     </sidebyside>
                 </figure>
 
@@ -14134,18 +14363,24 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
                 <figure xml:id="propulsion_system2" landscape="yes">
                     <caption>This landscape figure will be rotated so the long edge is vertical, and will appear on its own page in <em>print PDF</em> output.</caption>
-                    <image source="images/propulsion_system"/>
+                    <image source="images/propulsion_system">
+                        <shortdescription>a ship's electrical system: diesel generators feed two switchboards, which drive two propulsion motors through converters</shortdescription>
+                    </image>
                 </figure>
                 <figure xml:id="rotated-fig-with-sbs" landscape="yes">
                     <caption>Wide figure containing a sidebyside containing a rotated image.  This will be rotated and appear on its own page in <term>print PDF</term> output.</caption>
                     <sidebyside widths="25% 70%" margins="0%" valign="bottom" landscape="yes">
                         <figure>
                             <caption>Quack</caption>
-                            <image rotate="10" source="images/Yellow_Duck.png"/>
+                            <image rotate="10" source="images/Yellow_Duck.png">
+                                <shortdescription>a yellow rubber duck with an orange beak</shortdescription>
+                            </image>
                         </figure>
                         <figure>
                             <caption>Propulsion System</caption>
-                            <image source="images/propulsion_system"/>
+                            <image source="images/propulsion_system">
+                                <shortdescription>a ship's electrical system: diesel generators feed two switchboards, which drive two propulsion motors through converters</shortdescription>
+                            </image>
                         </figure>
                     </sidebyside>
                 </figure>
@@ -14153,12 +14388,16 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <exercise>
                     <task>
                         <statement>
-                            <image margins="0% 70%" source="images/nz-landscape.jpg"/>
+                            <image margins="0% 70%" source="images/nz-landscape.jpg">
+                                <shortdescription>green pasture in front of brown mountains, under a partly cloudy sky</shortdescription>
+                            </image>
                         </statement>
                     </task>
                     <task>
                         <statement>
-                            <image source="images/nz-landscape.jpg"/>
+                            <image source="images/nz-landscape.jpg">
+                                <shortdescription>green pasture in front of brown mountains, under a partly cloudy sky</shortdescription>
+                            </image>
                         </statement>
                     </task>
                 </exercise>
@@ -14167,12 +14406,16 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     <exercise>
                         <task>
                             <statement>
-                                <image margins="0% 70%" source="images/nz-landscape.jpg"/>
+                                <image margins="0% 70%" source="images/nz-landscape.jpg">
+                                    <shortdescription>green pasture in front of brown mountains, under a partly cloudy sky</shortdescription>
+                                </image>
                             </statement>
                         </task>
                         <task>
                             <statement>
-                                <image source="images/nz-landscape.jpg"/>
+                                <image source="images/nz-landscape.jpg">
+                                    <shortdescription>green pasture in front of brown mountains, under a partly cloudy sky</shortdescription>
+                                </image>
                             </statement>
                         </task>
                     </exercise>
@@ -14183,12 +14426,16 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                         </introduction>
                         <exercise>
                             <statement>
-                                <image margins="0% 70%" source="images/nz-landscape.jpg"/>
+                                <image margins="0% 70%" source="images/nz-landscape.jpg">
+                                    <shortdescription>green pasture in front of brown mountains, under a partly cloudy sky</shortdescription>
+                                </image>
                             </statement>
                         </exercise>
                         <exercise>
                             <statement>
-                                <image source="images/nz-landscape.jpg"/>
+                                <image source="images/nz-landscape.jpg">
+                                    <shortdescription>green pasture in front of brown mountains, under a partly cloudy sky</shortdescription>
+                                </image>
                             </statement>
                         </exercise>
                     </exercisegroup>
@@ -15696,6 +15943,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                   <figure xml:id="figure-midpoints-of-quadrilateral">
                     <caption>The midpoints of the sides of a quadrilateral are the vertices of a parallelogram.</caption>
                     <image xml:id="worksheet-midpoints-of-quadrilateral">
+                        <shortdescription>a quadrilateral, with dashed segments joining the midpoints of its sides into a parallelogram</shortdescription>
                       <latex-image>
                         \begin{tikzpicture}[xscale=0.8, yscale=0.8]
                          \draw[style={black, ultra thick}] (0,0) -- (5,0) -- (4,4) -- (2,5) -- (0,0);
@@ -15707,6 +15955,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                   <figure xml:id="figure-triangle-cyclic-vectors">
                     <caption>The sides of a triangle presented as vectors.</caption>
                     <image xml:id="worksheet-triangle-cyclic-vectors">
+                        <shortdescription>a triangle whose sides are the vectors A, B and C, head to tail</shortdescription>
                       <latex-image>
                         \begin{tikzpicture}[xscale=1.5, yscale=1.5]
                           \draw[->,>=latex, style={black, thick}] (0,0) -- (2.30 , 0) node [below] {$\vec{A}$} --  (3,0);
@@ -15728,6 +15977,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                   <figure xml:id="figure-triangle-cyclic-medians">
                     <caption>The medians of the triangle are <m>\vec{M}_1</m>, <m>\vec{M}_2</m>, and <m>\vec{M}_3</m>.</caption>
                     <image xml:id="worksheet-triangle-cyclic-medians" width="50%">
+                        <shortdescription>a triangle with sides the vectors A, B and C, and its three medians M1, M2 and M3 meeting at the point P</shortdescription>
                       <latex-image>
                         \begin{tikzpicture}[xscale=1.5, yscale=1.5]
                           \draw[->,>=latex, style={black, thick}] (0,0) -- (2.30 , 0) node [below] {$\vec{A}$} --  (3,0);
@@ -15760,6 +16010,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
               <figure xml:id="figure-triangle-cyclic-medians-copy">
                 <caption>The medians of the triangle are <m>\vec{M}_1</m>, <m>\vec{M}_2</m>, and <m>\vec{M}_3</m>.</caption>
                 <image xml:id="worksheet-triangle-cyclic-medians-copy" width="50%">
+                    <shortdescription>a triangle with sides the vectors A, B and C, and its three medians M1, M2 and M3 meeting at the point P</shortdescription>
                     <description><p>The medians of the triangle are <m>\vec{M}_1</m>, <m>\vec{M}_2</m>, and <m>\vec{M}_3</m>.  This image description should show up in the regular view, but disappear when printing.</p></description>
                   <latex-image>
                     \begin{tikzpicture}[xscale=1.5, yscale=1.5]
@@ -15822,6 +16073,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                   <figure xml:id="figure-midpoints-of-quadrilateral-pages">
                     <caption>The midpoints of the sides of a quadrilateral are the vertices of a parallelogram.</caption>
                     <image xml:id="worksheet-midpoints-of-quadrilateral-pages">
+                        <shortdescription>a quadrilateral, with dashed segments joining the midpoints of its sides into a parallelogram</shortdescription>
                       <latex-image>
                         \begin{tikzpicture}[xscale=0.8, yscale=0.8]
                          \draw[style={black, ultra thick}] (0,0) -- (5,0) -- (4,4) -- (2,5) -- (0,0);
@@ -15833,6 +16085,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                   <figure xml:id="figure-triangle-cyclic-vectors-pages">
                     <caption>The sides of a triangle presented as vectors.</caption>
                     <image xml:id="worksheet-triangle-cyclic-vectors-pages">
+                        <shortdescription>a triangle whose sides are the vectors A, B and C, head to tail</shortdescription>
                       <latex-image>
                         \begin{tikzpicture}[xscale=1.5, yscale=1.5]
                           \draw[->,>=latex, style={black, thick}] (0,0) -- (2.30 , 0) node [below] {$\vec{A}$} --  (3,0);
@@ -15854,6 +16107,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                   <figure xml:id="figure-triangle-cyclic-medians-pages">
                     <caption>The medians of the triangle are <m>\vec{M}_1</m>, <m>\vec{M}_2</m>, and <m>\vec{M}_3</m>.</caption>
                     <image xml:id="worksheet-triangle-cyclic-medians-pages" width="50%">
+                        <shortdescription>a triangle with sides the vectors A, B and C, and its three medians M1, M2 and M3 meeting at the point P</shortdescription>
                       <latex-image>
                         \begin{tikzpicture}[xscale=1.5, yscale=1.5]
                           \draw[->,>=latex, style={black, thick}] (0,0) -- (2.30 , 0) node [below] {$\vec{A}$} --  (3,0);
@@ -15889,6 +16143,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
               <figure xml:id="figure-triangle-cyclic-medians-copy-pages">
                 <caption>The medians of the triangle are <m>\vec{M}_1</m>, <m>\vec{M}_2</m>, and <m>\vec{M}_3</m>.</caption>
                 <image xml:id="worksheet-triangle-cyclic-medians-copy-pages" width="50%">
+                    <shortdescription>a triangle with sides the vectors A, B and C, and its three medians M1, M2 and M3 meeting at the point P</shortdescription>
                   <latex-image>
                     \begin{tikzpicture}[xscale=1.5, yscale=1.5]
                       \draw[->,>=latex, style={black, thick}] (0,0) -- (2.30 , 0) node [below] {$\vec{A}$} --  (3,0);
@@ -15965,6 +16220,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                         <title> Kirchoff's Current Law </title>
                         <p> For the circuit below <m> I_1 + I_2 = I_3 </m>.</p>
                         <image xml:id="worksheet-kirchoff-law" width="40%">
+                            <shortdescription>a junction: current I3 flows in through one resistor, and currents I1 and I2 flow out through two others</shortdescription>
                             <latex-image>
                             \begin{circuitikz}
                             \draw (0,0)
@@ -15994,6 +16250,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                         <statement>
                         <p>For the simple network pictured, calculuate the amperage in each part of the network by setting up a system of linear equations for the amperages. </p>
                         <image xml:id="worksheet-simple-network">
+                            <shortdescription>a circuit: an 11 volt source with resistors of 4, 3 and 3 ohms in series</shortdescription>
                             <latex-image>
                             \begin{circuitikz}
                             \draw (0,0)
@@ -16015,6 +16272,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                         <statement>
                         <p> Compare it with a parallel circuit network. Calculate the amperage in each part of the network by setting up a system of linear equations for the amperages. </p>
                         <image xml:id="worksheet-parallel-circuit">
+                            <shortdescription>a circuit: an 11 volt source and a 3 ohm resistor, in parallel with a branch of 4, 3 and 3 ohm resistors in series</shortdescription>
                             <latex-image>
                             \begin{circuitikz}
                             \draw(0,0)
@@ -16039,6 +16297,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     <statement>
                     <p> Now for a more complicated network. Calculate the amperage in each part of the network by setting up a system of linear equations for the amperages. </p>
                     <image xml:id="worksheet-complicated-network">
+                        <shortdescription>a ladder circuit: an 11 volt source with resistors of 3, 4, 2, 1, 4, 3 and 2 ohms</shortdescription>
                         <latex-image>
                         \begin{circuitikz}
                         \draw(0,0)
@@ -16069,6 +16328,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                         <p> Now generalize these ideas to a context outside of electrical circuits. Consider the network of streets given in the diagram (with one-way directions as indicated).</p>
 
                         <image xml:id="worksheet-street-network" width="65%">
+                            <shortdescription>a map of one-way streets: Shelburne and westbound Winooski run west, eastbound Winooski runs east, Willow south, Jay north</shortdescription>
                             <latex-image>
                             <![CDATA[
                             \begin{tikzpicture}[>=stealth]
@@ -16183,6 +16443,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                         <title> Kirchoff's Current Law </title>
                         <p> For the circuit below <m> I_1 + I_2 = I_3 </m>.</p>
                         <image xml:id="worksheet-kirchoff-law-pages" width="40%">
+                            <shortdescription>a junction: current I3 flows in through one resistor, and currents I1 and I2 flow out through two others</shortdescription>
                             <latex-image>
                             \begin{circuitikz}
                             \draw (0,0)
@@ -16217,6 +16478,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                             <statement>
                             <p>For the simple network pictured, calculuate the amperage in each part of the network by setting up a system of linear equations for the amperages. </p>
                             <image xml:id="worksheet-simple-network-pages">
+                                <shortdescription>a circuit: an 11 volt source with resistors of 4, 3 and 3 ohms in series</shortdescription>
                                 <latex-image>
                                 \begin{circuitikz}
                                 \draw (0,0)
@@ -16238,6 +16500,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                             <statement>
                             <p> Compare it with a parallel circuit network. Calculate the amperage in each part of the network by setting up a system of linear equations for the amperages. </p>
                             <image xml:id="worksheet-parallel-circuit-pages">
+                                <shortdescription>a circuit: an 11 volt source and a 3 ohm resistor, in parallel with a branch of 4, 3 and 3 ohm resistors in series</shortdescription>
                                 <latex-image>
                                 \begin{circuitikz}
                                 \draw(0,0)
@@ -16262,6 +16525,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                         <statement>
                         <p> Now for a more complicated network. Calculate the amperage in each part of the network by setting up a system of linear equations for the amperages. </p>
                         <image xml:id="worksheet-complicated-network-pages">
+                            <shortdescription>a ladder circuit: an 11 volt source with resistors of 3, 4, 2, 1, 4, 3 and 2 ohms</shortdescription>
                             <latex-image>
                             \begin{circuitikz}
                             \draw(0,0)
@@ -16294,6 +16558,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                             <p> Now generalize these ideas to a context outside of electrical circuits. Consider the network of streets given in the diagram (with one-way directions as indicated).</p>
 
                             <image xml:id="worksheet-street-network-pages" width="65%">
+                                <shortdescription>a map of one-way streets: Shelburne and westbound Winooski run west, eastbound Winooski runs east, Willow south, Jay north</shortdescription>
                                 <latex-image>
                                 <![CDATA[
                                 \begin{tikzpicture}[>=stealth]
@@ -16390,7 +16655,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                         <statement>
                             <p>This <tag>exercise</tag> is a panel of a <tag>sidebyside</tag>, and the image below is not a panel.  So it is sized by its own <attr>width</attr> of 50%, relative to the available width where it sits.</p>
 
-                            <image width="50%" source="images/cross-square.png"/>
+                            <image width="50%" source="images/cross-square.png">
+                                <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                            </image>
                         </statement>
                     </exercise>
 
@@ -17817,29 +18084,39 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
                         <figure>
                             <caption>A figure in an <tag>exercise</tag> in an <em>unstructured</em> division to test that it is numbered as if the containing <tag>exercises</tag> is not present</caption>
-                            <image xml:id="cross-square-unstructured" width="10%" source="images/cross-square.png"/>
+                            <image xml:id="cross-square-unstructured" width="10%" source="images/cross-square.png">
+                                <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                            </image>
                         </figure>
                         <figure>
                             <caption>A side-by-side in a figure in an <tag>exercise</tag> in an <em>unstructured</em> division to test that it is numbered as if the containing <tag>exercises</tag> is not present and to test the numbering of the panels in a solutions manual</caption>
                             <sidebyside margins="5%" width="10%">
                                 <figure>
                                     <caption>First Panel, subcaptioned</caption>
-                                    <image xml:id="cross-square-unstructured-panel-B1" source="images/cross-square.png"/>
+                                    <image xml:id="cross-square-unstructured-panel-B1" source="images/cross-square.png">
+                                        <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                                    </image>
                                 </figure>
                                 <figure>
                                     <caption>Second Panel, subcaptioned</caption>
-                                    <image xml:id="cross-square-unstructured-panel-B2" source="images/cross-square.png"/>
+                                    <image xml:id="cross-square-unstructured-panel-B2" source="images/cross-square.png">
+                                        <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                                    </image>
                                 </figure>
                             </sidebyside>
                         </figure>
                         <sidebyside margins="5%" width="10%">
                             <figure>
                                 <caption>First Panel, not subcaptioned</caption>
-                                <image xml:id="cross-square-unstructured-panel-A1" source="images/cross-square.png"/>
+                                <image xml:id="cross-square-unstructured-panel-A1" source="images/cross-square.png">
+                                    <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                                </image>
                             </figure>
                             <figure>
                                 <caption>Second Panel, not subcaptioned</caption>
-                                <image xml:id="cross-square-unstructured-panel-A2" source="images/cross-square.png"/>
+                                <image xml:id="cross-square-unstructured-panel-A2" source="images/cross-square.png">
+                                    <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                                </image>
                             </figure>
                         </sidebyside>
                     </statement>
@@ -17852,7 +18129,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
                         <figure>
                             <caption>Testing numbering, figure in a <tag>exercise</tag> in an un-numbered <tag>exercises</tag></caption>
-                            <image source="images/cross-square.png" width="20%"/>
+                            <image source="images/cross-square.png" width="20%">
+                                <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                            </image>
                         </figure>
 
                     </statement>
@@ -18062,7 +18341,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
                         <figure>
                             <caption>A figure in an <tag>exercise</tag> in a <em>structured</em> division to test that it is numbered with consideration of the containing <tag>exercises</tag></caption>
-                            <image xml:id="cross-square-structured" width="10%" source="images/cross-square.png"/>
+                            <image xml:id="cross-square-structured" width="10%" source="images/cross-square.png">
+                                <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                            </image>
                         </figure>
                     </statement>
                 </exercise>
@@ -18917,7 +19198,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
                     <figure>
                         <caption>Testing numbering in a <tag>exercises</tag> without a number</caption>
-                        <image source="images/cross-square.png" width="20%"/>
+                        <image source="images/cross-square.png" width="20%">
+                            <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
+                        </image>
                     </figure>
                 </statement>
             </exercise>

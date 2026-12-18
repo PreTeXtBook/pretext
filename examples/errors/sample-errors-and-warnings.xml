@@ -338,6 +338,37 @@ systems.
                 <image width="300" source="images/foobar.png"/>
             </figure>
 
+            <p>An <c>image</c> needs a non-empty <c>description</c>, a non-empty <c>shortdescription</c>, or <c>decorative</c> set to <c>yes</c>.  A <c>shortdescription</c> longer than 125 characters draws advice.  Validation reports each of the following images but one: an empty <c>shortdescription</c> beside a <c>description</c> draws no message, since the <c>description</c> suffices.</p>
+
+            <p>No description, no shortdescription.</p>
+            <image source="images/foobar.png"/>
+
+            <p>No description, empty shortdescription.</p>
+            <image source="images/foobar.png">
+                <shortdescription/>
+            </image>
+
+            <p>No description, too long shortdescription.</p>
+            <image source="images/foobar.png">
+                <shortdescription>This shortdescription is too long because when alt text is longer than 125 characters, some screen readers will cut off reading the alt text after the 125th character.</shortdescription>
+            </image>
+
+            <p>Description, empty shortdescription.</p>
+            <image source="images/foobar.png">
+                <shortdescription/>
+                <description>
+                    <p>A picture that does not exist.</p>
+                </description>
+            </image>
+
+            <p>Description, too long shortdescription.</p>
+            <image source="images/foobar.png">
+                <shortdescription>This shortdescription is too long because when alt text is longer than 125 characters, some screen readers will cut off reading the alt text after the 125th character.</shortdescription>
+                <description>
+                    <p>A picture that does not exist.</p>
+                </description>
+            </image>
+
         </section>
 
         <section>

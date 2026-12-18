@@ -2187,22 +2187,34 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:variable name="width">
         <xsl:apply-templates select="." mode="get-width-percentage"/>
     </xsl:variable>
-    <fo:block text-align="center" space-before="0.5em" space-after="0.5em">
+    <xsl:variable name="graphic">
         <fo:external-graphic width="{$width}"
                              content-width="scale-to-fit"
                              scaling="uniform">
             <xsl:choose>
-                <!-- a decorative image wants to be a PDF "artifact", -->
-                <!-- invisible to assistive technology; FOP has no    -->
-                <!-- mechanism yet, so it gets empty alternate text   -->
+                <!-- FOP asks every graphic for alternate text, an   -->
+                <!-- artifact too, but writes none for an artifact   -->
+                <!-- (FOP 2.10), so this word only answers the check -->
                 <xsl:when test="@decorative = 'yes'">
-                    <xsl:attribute name="fox:alt-text"/>
+                    <xsl:attribute name="fox:alt-text">
+                        <xsl:text>decorative</xsl:text>
+                    </xsl:attribute>
                 </xsl:when>
                 <!-- authored alternate text, as PDF/UA requires of -->
                 <!-- any figure; absent it, FOP will complain       -->
                 <xsl:when test="shortdescription">
                     <xsl:attribute name="fox:alt-text">
                         <xsl:value-of select="normalize-space(shortdescription)"/>
+                    </xsl:attribute>
+                </xsl:when>
+                <!-- the picture standing in for a video, an audio -->
+                <!-- recording or an interactive, with nothing to  -->
+                <!-- describe it, is named for the kind of media   -->
+                <xsl:when test="@pi:preview">
+                    <xsl:attribute name="fox:alt-text">
+                        <xsl:apply-templates select="." mode="type-name">
+                            <xsl:with-param name="string-id" select="@pi:preview"/>
+                        </xsl:apply-templates>
                     </xsl:attribute>
                 </xsl:when>
                 <xsl:otherwise/>
@@ -2213,6 +2225,22 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <xsl:text>)</xsl:text>
             </xsl:attribute>
         </fo:external-graphic>
+    </xsl:variable>
+    <fo:block text-align="center" space-before="0.5em" space-after="0.5em">
+        <xsl:choose>
+            <!-- a decorative image is a PDF "artifact", invisible to -->
+            <!-- assistive technology (ISO 14289-1, clause 7.1); FOP  -->
+            <!-- 2.10 honors the role on an "fo:wrapper", not on the  -->
+            <!-- graphic or the block                                 -->
+            <xsl:when test="@decorative = 'yes'">
+                <fo:wrapper role="artifact">
+                    <xsl:copy-of select="$graphic"/>
+                </fo:wrapper>
+            </xsl:when>
+            <xsl:otherwise>
+                <xsl:copy-of select="$graphic"/>
+            </xsl:otherwise>
+        </xsl:choose>
     </fo:block>
 </xsl:template>
 
