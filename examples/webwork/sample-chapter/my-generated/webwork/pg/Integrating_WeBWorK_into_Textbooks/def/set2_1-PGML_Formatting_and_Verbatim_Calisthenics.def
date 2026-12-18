@@ -6,14 +6,14 @@ screenHeaderFile  = Integrating_WeBWorK_into_Textbooks/header/2_1-PGML_Formattin
 description       = PGML Formatting and Verbatim Calisthenics
 problemListV2
 problem_start
-source_file = Integrating_WeBWorK_into_Textbooks/2-Technical_Examples/2_1-PGML_Formatting_and_Verbatim_Calisthenics/2_1_1-PGML_Formatting.pg
+source_file = Integrating_WeBWorK_into_Textbooks/2-Technical_Examples/2_1-PGML_Formatting_and_Verbatim_Calisthenics/checkpoint-2_1_1-PGML_Formatting.pg
 problem_id = 1
 problem_end
 problem_start
-source_file = Integrating_WeBWorK_into_Textbooks/2-Technical_Examples/2_1-PGML_Formatting_and_Verbatim_Calisthenics/2_1_2.pg
+source_file = Integrating_WeBWorK_into_Textbooks/2-Technical_Examples/2_1-PGML_Formatting_and_Verbatim_Calisthenics/checkpoint-2_1_2.pg
 problem_id = 2
 problem_end
 problem_start
-source_file = Integrating_WeBWorK_into_Textbooks/2-Technical_Examples/2_1-PGML_Formatting_and_Verbatim_Calisthenics/2_1_3.pg
+source_file = Integrating_WeBWorK_into_Textbooks/2-Technical_Examples/2_1-PGML_Formatting_and_Verbatim_Calisthenics/checkpoint-2_1_3.pg
 problem_id = 3
 problem_end

@@ -17,7 +17,7 @@
     <solution><p>If <m>\sqrt{2}</m> were rational, then <m>\sqrt{2}=\frac{p}{q}\text{,}</m> with <m>p</m> and <m>q</m> coprime. But then <m>2q^2=p^2\text{.}</m> By <url href="">the Fundamental Theorem of Arithmetic</url>, the power of <m>2</m> dividing the left side is odd, while the power of <m>2</m> dividing the right side is even. This is a contradiction, so <m>\sqrt{2}</m> is not rational.</p>
 </solution>
   </static>
-  <rendering-data problemSource="Integrating_WeBWorK_into_Textbooks/1-Instructive_Examples/1_6-Multiple_Choice/1_6_1-DropdownPopup.pg" origin="generated" domain="https://webwork-ptx.aimath.org" course-id="anonymous" user-id="anonymous" passwd="anonymous" language="en-US"/>
+  <rendering-data problemSource="Integrating_WeBWorK_into_Textbooks/1-Instructive_Examples/1_6-Multiple_Choice/checkpoint-1_6_1-DropdownPopup.pg" origin="generated" domain="https://webwork-ptx.aimath.org" course-id="anonymous" user-id="anonymous" passwd="anonymous" language="en-US"/>
   <pg><![CDATA[
 #############################################
 ###       Generated from PreTeXt source      
