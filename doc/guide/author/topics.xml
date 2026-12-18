@@ -3891,6 +3891,7 @@
                     <li><c>racket</c></li>
                     <li><c>sql</c></li>
                     <li><c>llvm</c></li>
+                    <li><c>julia</c></li>
                     <li><c>matlab</c></li>
                     <li><c>octave</c></li>
                     <li><c>ml</c></li>
