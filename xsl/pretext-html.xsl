@@ -555,6 +555,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <!-- Heading, div for this structural subdivision -->
             <section class="{local-name(.)}">
                 <xsl:apply-templates select="." mode="html-id-attribute"/>
+                <xsl:apply-templates select="." mode="language-attribute"/>
                 <xsl:apply-templates select="." mode="section-heading">
                     <xsl:with-param name="heading-level" select="$chunk-heading-level"/>
                 </xsl:apply-templates>
@@ -668,6 +669,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <xsl:value-of select="local-name(.)" />
         </xsl:attribute>
         <xsl:apply-templates select="." mode="html-id-attribute"/>
+        <xsl:apply-templates select="." mode="language-attribute"/>
         <xsl:apply-templates select="." mode="heading-generic">
             <xsl:with-param name="heading-level" select="$chunk-heading-level"/>
             <xsl:with-param name="heading-title">
@@ -732,6 +734,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             </xsl:if>
         </xsl:attribute>
         <xsl:apply-templates select="." mode="html-id-attribute"/>
+        <xsl:apply-templates select="." mode="language-attribute"/>
         <!-- page-margins-attribute will be empty unless in a printout division -->
         <xsl:apply-templates select="." mode="page-margins-attribute"/>
         <!-- page-header-footer-attributes; empty except in a printout division -->
@@ -1333,6 +1336,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </div>
     <xsl:if test="shortlicense">
         <div class="para license">
+            <xsl:apply-templates select="shortlicense" mode="language-attribute"/>
             <xsl:apply-templates select="shortlicense" />
         </div>
     </xsl:if>
@@ -1362,6 +1366,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <xsl:if test="$b-original">
             <xsl:apply-templates select="." mode="html-id-attribute"/>
         </xsl:if>
+        <xsl:apply-templates select="." mode="language-attribute"/>
         <xsl:if test="title">
             <xsl:apply-templates select="." mode="heading-generic">
                 <xsl:with-param name="heading-level" select="$heading-level"/>
@@ -2801,6 +2806,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <xsl:if test="$b-original">
             <xsl:apply-templates select="." mode="html-id-attribute"/>
         </xsl:if>
+        <xsl:apply-templates select="." mode="language-attribute"/>
         <!-- put relevant class names on "details" to help with styling -->
         <xsl:attribute name="class">
             <xsl:apply-templates select="." mode="body-css-class"/>
@@ -5584,6 +5590,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <xsl:if test="$b-original and not($block-type = 'hidden')">
             <xsl:apply-templates select="." mode="html-id-attribute"/>
         </xsl:if>
+        <xsl:apply-templates select="." mode="language-attribute"/>
         <!-- Both are empty unless this block is a standalone printout, -->
         <!-- ie a PROJECT-LIKE with workspace outside of any printout.  -->
         <xsl:apply-templates select="." mode="page-margins-attribute"/>
@@ -6190,6 +6197,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <xsl:if test="$b-original">
             <xsl:apply-templates select="." mode="html-id-attribute"/>
         </xsl:if>
+        <xsl:apply-templates select="." mode="language-attribute"/>
         <xsl:if test="title">
             <xsl:apply-templates select="." mode="heading-generic">
                 <xsl:with-param name="heading-level" select="$heading-level"/>
@@ -9485,11 +9493,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- https://www.w3.org/TR/html5/text-level-semantics.html#the-i-element -->
 <xsl:template match="foreign">
     <i class="foreign">
-        <xsl:if test="@xml:lang">
-            <xsl:attribute name="lang">
-                <xsl:value-of select="@xml:lang" />
-            </xsl:attribute>
-        </xsl:if>
+        <xsl:apply-templates select="." mode="language-attribute"/>
         <xsl:apply-templates/>
     </i>
 </xsl:template>
@@ -15297,12 +15301,41 @@ TODO:
     <xsl:variable name="localization-language">
         <xsl:apply-templates select="." mode="ambient-language"/>
     </xsl:variable>
-    <xsl:attribute name="lang">
-        <xsl:apply-templates select="." mode="declared-language"/>
-    </xsl:attribute>
+    <xsl:call-template name="language-declaration">
+        <xsl:with-param name="language">
+            <xsl:apply-templates select="." mode="declared-language"/>
+        </xsl:with-param>
+    </xsl:call-template>
     <xsl:attribute name="dir">
         <xsl:value-of select="$localizations/locale[@language = $localization-language]/@direction"/>
     </xsl:attribute>
+</xsl:template>
+
+<!-- The attribute declaring the language of an element of a page. -->
+<!-- The EPUB conversion writes "xml:lang" as well.                -->
+<xsl:template name="language-declaration">
+    <xsl:param name="language"/>
+    <xsl:attribute name="lang">
+        <xsl:value-of select="$language"/>
+    </xsl:attribute>
+</xsl:template>
+
+<!-- A passage whose language differs from the language around the -->
+<!-- passage declares its language, for WCAG 2.2 Success Criterion -->
+<!-- 3.1.2 (Language of Parts, https://www.w3.org/TR/WCAG22/).     -->
+<!-- Only an element with @xml:lang changes the language, and the  -->
+<!-- language around the element is the language of its parent.    -->
+<xsl:template match="*" mode="language-attribute">
+    <xsl:if test="@xml:lang">
+        <xsl:variable name="parent-language">
+            <xsl:apply-templates select="parent::*" mode="declared-language"/>
+        </xsl:variable>
+        <xsl:if test="not(@xml:lang = $parent-language)">
+            <xsl:call-template name="language-declaration">
+                <xsl:with-param name="language" select="@xml:lang"/>
+            </xsl:call-template>
+        </xsl:if>
+    </xsl:if>
 </xsl:template>
 
 
