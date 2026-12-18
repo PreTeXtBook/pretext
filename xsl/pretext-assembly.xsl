@@ -345,6 +345,14 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
 <xsl:variable name="b-extracting" select="$b-extracting-pg or $b-extracting-mom or $b-extracting-fitb or $b-extracting-biblio or $b-extracting-stack or $b-extracting-qrcode"/>
 
+<!-- Every extraction stylesheet imports  extract-identity.xsl , which   -->
+<!-- overrides this variable with "true()".  Unlike the switches above,  -->
+<!-- it does not change which representations are formed.  It only       -->
+<!-- stops a read of a generated file whose contents no extraction       -->
+<!-- needs, so that extracting one kind of object (a "latex-image", for  -->
+<!-- example) does not require generating another (a QR code) first.     -->
+<xsl:variable name="b-extraction-stylesheet" select="false()"/>
+
 <!-- ############################## -->
 <!-- Source Assembly Infrastructure -->
 <!-- ############################## -->
@@ -2558,13 +2566,18 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <xsl:template match="audio|video|interactive[not(static)]" mode="representations">
     <xsl:choose>
         <xsl:when test="($exercise-style = 'static') and not($b-extracting)">
-            <!-- Read pre-computed URLs from sidecar file -->
-            <!-- But not if doing an extraction           -->
+            <!-- Read pre-computed URLs from sidecar file, except   -->
+            <!-- in an extraction stylesheet: the file may not yet  -->
+            <!-- exist, and an extraction has no use for the URLs   -->
             <xsl:variable name="the-id">
                 <xsl:apply-templates select="." mode="assembly-id"/>
             </xsl:variable>
-            <xsl:variable name="url-file"
-                select="document(concat($generated-directory-source, 'qrcode/', $the-id, '-url.xml'), $original)"/>
+            <xsl:variable name="url-file-rtf">
+                <xsl:if test="not($b-extraction-stylesheet)">
+                    <xsl:copy-of select="document(concat($generated-directory-source, 'qrcode/', $the-id, '-url.xml'), $original)"/>
+                </xsl:if>
+            </xsl:variable>
+            <xsl:variable name="url-file" select="exsl:node-set($url-file-rtf)"/>
             <!-- panel widths are experimental -->
             <sidebyside margins="7.5% 7.5%" widths="47% 21%" valign="top" halign="center">
                 <!-- copy over @xml:id, which may be in use by -->

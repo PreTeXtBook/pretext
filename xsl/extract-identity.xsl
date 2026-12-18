@@ -68,6 +68,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- calling script. -->
 <xsl:param name="scratch" select="''"/>
 
+<!-- Every extraction stylesheet imports this one, last, so this     -->
+<!-- override reaches  pretext-assembly.xsl  in each of them.  There -->
+<!-- it skips reading generated files that no extraction needs.      -->
+<xsl:variable name="b-extraction-stylesheet" select="true()"/>
+
 <!-- The xml:id of an element to use as the root                -->
 <!-- no "subtree" stringparam denotes starting at document root -->
 <xsl:param name="subtree" select="''" />
