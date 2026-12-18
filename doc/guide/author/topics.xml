@@ -5908,6 +5908,8 @@
           <title>Multilingual Documents</title>
 
           <p>As of the start of 2023, we are improving support to allow for <em>parts</em> of a document to be in different languages.  Much as you place an <attr>xml:lang</attr> attribute on the overall <tag>pretext</tag> element, you can place this attribute, <em>with a different supported language</em> onto any element, and all of the content within that element should react according to the new language.  A division would be most natural, but perhaps also a block or a paragraph?  Development continues, and in particular not every part of an <init>HTML</init> page always reacts.</p>
+
+          <p>An <attr>xml:lang</attr> attribute also declares which language the content is written in, and in <init>HTML</init> and <init>EPUB</init> output each page, and each passage in a language different from the language around the passage, carries that language, so a screen reader reads every part of a page in the right language.  Any language code serves this purpose, including the code of a language with no localization file, such as <c>el</c> (Modern Greek).  Inside a passage in a language with no localization, each name <pretext/> supplies, such as <q>Theorem</q>, is in the language of the closest enclosing element whose language has a localization file, or else in American English, and a heading marks the name with the language of the name.</p>
         </subsection>
     </section>
 

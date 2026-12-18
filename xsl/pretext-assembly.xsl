@@ -4041,12 +4041,15 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <xsl:if test="@label">
             <xsl:attribute name="pi:authored-label"/>
         </xsl:if>
-        <!-- A supported @xml:lang is recorded in an internal attribute -->
-        <!-- for use by localizations.  The root element is the         -->
-        <!-- fail-safe node on a language query up the tree, so there   -->
-        <!-- an absent, or unsupported, @xml:lang becomes the default,  -->
-        <!-- en-US.  An unsupported @xml:lang below the root is left    -->
-        <!-- alone, as it might be relevant for future features.        -->
+        <!-- A supported @xml:lang is recorded in an internal attribute    -->
+        <!-- for use by localizations.  The root element is the fail-safe  -->
+        <!-- node on a query up the tree, for the language of the content  -->
+        <!-- and for the language of localizations.  So at the root an     -->
+        <!-- absent @xml:lang becomes the default, en-US, and an @xml:lang -->
+        <!-- with no localization keeps its value, while localizations use -->
+        <!-- en-US.  Below the root an @xml:lang with no localization also -->
+        <!-- stays as the author wrote it, since the attribute still says  -->
+        <!-- which language the content is written in.                     -->
         <xsl:choose>
             <xsl:when test="@xml:lang = $locales">
                 <xsl:attribute name="pi:locale-lang">
@@ -4054,9 +4057,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 </xsl:attribute>
             </xsl:when>
             <xsl:when test="not(parent::*)">
-                <xsl:attribute name="xml:lang">
-                    <xsl:text>en-US</xsl:text>
-                </xsl:attribute>
+                <xsl:if test="not(@xml:lang)">
+                    <xsl:attribute name="xml:lang">
+                        <xsl:text>en-US</xsl:text>
+                    </xsl:attribute>
+                </xsl:if>
                 <xsl:attribute name="pi:locale-lang">
                     <xsl:text>en-US</xsl:text>
                 </xsl:attribute>

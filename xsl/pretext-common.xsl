@@ -119,11 +119,12 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- basically an abstract implementation   -->
 <xsl:variable name="chunk-level" select="number(0)"/>
 
-<!-- The pre-processing stylesheet ("pretext-assembly.xsl") guarantees   -->
-<!-- a root "pretext" element with a valid @xml:lang, even if it is the  -->
-<!-- default "en-US".                                                    -->
+<!-- The pre-processing stylesheet ("pretext-assembly.xsl") guarantees  -->
+<!-- a root "pretext" element with a language that has a localization,  -->
+<!-- even if it is the default "en-US", in @pi:locale-lang.  The root's -->
+<!-- @xml:lang may name a language with no localization.                -->
 <xsl:variable name="document-language">
-    <xsl:value-of select="$root/@xml:lang"/>
+    <xsl:value-of select="$root/@pi:locale-lang"/>
 </xsl:variable>
 
 <!-- An author may elect to place a unique string into   -->
@@ -3368,6 +3369,16 @@ Book (with parts), "section" at level 3
 
 <xsl:template match="*" mode="ambient-language">
     <xsl:value-of select="ancestor-or-self::*[@pi:locale-lang][1]/@pi:locale-lang"/>
+</xsl:template>
+
+<!-- The language the content is written in, which an author       -->
+<!-- declares with @xml:lang, is the nearest @xml:lang up the      -->
+<!-- tree.  This language may have no localization, and then       -->
+<!-- differs from the "ambient-language", which supplies the names -->
+<!-- PreTeXt generates.  At worst, we get the @xml:lang of the     -->
+<!-- "pretext" element, which assembly always supplies.            -->
+<xsl:template match="*" mode="declared-language">
+    <xsl:value-of select="ancestor-or-self::*[@xml:lang][1]/@xml:lang"/>
 </xsl:template>
 
 <!-- Language direction -->
