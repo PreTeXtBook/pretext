@@ -57,7 +57,7 @@
 .ptx-runestone-container .runestone code,
 .ptx-runestone-container .runestone pre {
   font-size: .93rem;
-  line-height: 1.2;
+  line-height: var(--code-line-height, 1.35);
   font-family: var(--font-monospace);
 }
 
