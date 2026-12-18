@@ -1015,6 +1015,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- components with classes on the enclosing "heading"    -->
 <xsl:template match="*" mode="heading-content">
     <span class="type">
+        <xsl:apply-templates select="." mode="type-name-language-attribute"/>
         <xsl:apply-templates select="." mode="type-name" />
     </span>
     <xsl:call-template name="space-styled"/>
@@ -1037,6 +1038,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- NB: We sneak in links for standalone versions of printouts.  -->
 <xsl:template match="exercises|solutions|glossary|references|worksheet|handout|reading-questions" mode="heading-content">
     <span class="type">
+        <xsl:apply-templates select="." mode="type-name-language-attribute"/>
         <xsl:apply-templates select="." mode="type-name"/>
     </span>
     <xsl:call-template name="space-styled"/>
@@ -2145,6 +2147,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <xsl:with-param name="heading-level" select="$heading-level"/>
         <xsl:with-param name="heading-title">
             <span class="type">
+                <xsl:apply-templates select="." mode="type-name-language-attribute"/>
                 <xsl:apply-templates select="." mode="type-name"/>
             </span>
             <!--  -->
@@ -2222,6 +2225,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             </xsl:when>
             <xsl:otherwise>
                 <span class="type">
+                    <xsl:apply-templates select="." mode="type-name-language-attribute"/>
                     <xsl:apply-templates select="." mode="type-name"/>
                 </span>
                 <xsl:call-template name="space-styled"/>
@@ -2350,6 +2354,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <xsl:with-param name="heading-level" select="$heading-level"/>
         <xsl:with-param name="heading-title">
             <span class="type">
+                <xsl:apply-templates select="." mode="type-name-language-attribute"/>
                 <xsl:apply-templates select="." mode="type-name" />
             </span>
             <xsl:call-template name="space-styled"/>
@@ -2399,6 +2404,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <xsl:with-param name="heading-level" select="$heading-level"/>
         <xsl:with-param name="heading-title">
             <span class="type">
+                <xsl:apply-templates select="." mode="type-name-language-attribute"/>
                 <xsl:apply-templates select="." mode="type-name" />
                 <xsl:if test="title">
                     <xsl:call-template name="dividing-string-styled">
@@ -2427,6 +2433,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <xsl:with-param name="heading-level" select="$heading-level"/>
         <xsl:with-param name="heading-title">
             <span class="type">
+                <xsl:apply-templates select="." mode="type-name-language-attribute"/>
                 <xsl:apply-templates select="." mode="type-name" />
             </span>
         </xsl:with-param>
@@ -2450,6 +2457,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <xsl:otherwise>
                     <!-- supply a period -->
                     <span class="type">
+                        <xsl:apply-templates select="." mode="type-name-language-attribute"/>
                         <xsl:apply-templates select="." mode="type-name" />
                         <xsl:call-template name="period-styled"/>
                     </span>
@@ -2514,6 +2522,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <!-- essential for EPUB. Calling space-styled creates -->
     <!-- a line break in EPUB/Kindle.                     -->
     <span class="type">
+        <xsl:apply-templates select="." mode="type-name-language-attribute"/>
         <xsl:apply-templates select="." mode="type-name" />
     </span>
     <xsl:variable name="the-number">
@@ -2558,6 +2567,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 </xsl:when>
                 <xsl:otherwise>
                     <span class="type">
+                        <xsl:apply-templates select="." mode="type-name-language-attribute"/>
                         <xsl:apply-templates select="." mode="type-name" />
                     </span>
                     <xsl:variable name="the-number">
@@ -15335,6 +15345,33 @@ TODO:
                 <xsl:with-param name="language" select="@xml:lang"/>
             </xsl:call-template>
         </xsl:if>
+    </xsl:if>
+</xsl:template>
+
+<!-- A name PreTeXt generates, such as "Theorem" in a heading, is in -->
+<!-- the language of the localization in effect.  Where the content  -->
+<!-- is in a language with no localization, the language of the      -->
+<!-- content and the language of the localization differ, and the    -->
+<!-- name declares the language of the localization (WCAG 2.2        -->
+<!-- Success Criterion 3.1.2).  A "rename" with no @xml:lang is the  -->
+<!-- author's own word, used in every language, so the name then     -->
+<!-- takes the language around the name.  The tests on "rename"      -->
+<!-- follow the order of the "type-name" template.                   -->
+<xsl:template match="*" mode="type-name-language-attribute">
+    <xsl:variable name="localization-language">
+        <xsl:apply-templates select="." mode="ambient-language"/>
+    </xsl:variable>
+    <xsl:variable name="declared-language">
+        <xsl:apply-templates select="." mode="declared-language"/>
+    </xsl:variable>
+    <xsl:variable name="string-id">
+        <xsl:apply-templates select="." mode="string-id"/>
+    </xsl:variable>
+    <xsl:variable name="b-author-word" select="not($docinfo/rename[@element = $string-id and @xml:lang = $localization-language]) and $docinfo/rename[@element = $string-id and not(@xml:lang)]"/>
+    <xsl:if test="not($localization-language = $declared-language) and not($b-author-word)">
+        <xsl:call-template name="language-declaration">
+            <xsl:with-param name="language" select="$localization-language"/>
+        </xsl:call-template>
     </xsl:if>
 </xsl:template>
 
