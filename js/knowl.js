@@ -389,8 +389,12 @@ class LinkKnowl {
           addKnowls(this.outputElement);
           MathJax.typesetPromise([this.outputElement]);
 
-          // try prism highlighting
-          Prism.highlightAllUnder(this.outputElement);
+          // color code with Runestone's code highlighter: the whole of
+          // Runestone on a book page, its highlighter alone in a slideshow,
+          // and neither in a WeBWorK problem's frame
+          const highlighter =
+            window.runestoneComponents || window.runestoneCodeHighlight;
+          highlighter?.highlightCodeUnder(this.outputElement);
 
           // force any scripts (e.g. sagecell) to execute by evaling them
           [...this.outputElement.getElementsByTagName("script")].forEach((s) => {
