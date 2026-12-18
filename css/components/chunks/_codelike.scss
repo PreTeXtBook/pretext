@@ -21,7 +21,7 @@
   font-family: var(--font-monospace);
   background: var(--code-background);
   font-size: .93rem;
-  line-height: 1.2;
+  line-height: var(--code-line-height, 1.35);
 }
 
 @mixin code-inline-spacing {
