@@ -7322,6 +7322,7 @@ Book (with parts), "section" at level 3
     <language name="racket"     active=""            listings="Lisp"             prism="racket"/>
     <language name="sql"        active="sql"         listings="SQL"              prism="sql"/>
     <language name="llvm"       active=""            listings="LLVM"             prism="llvm"/>
+    <language name="julia"      active=""            listings=""                 prism="julia"/>
     <language name="matlab"     active=""            listings="Matlab"           prism="matlab"/>
     <language name="octave"     active="octave"      listings="Octave"           prism="matlab"/>
     <language name="ml"         active=""            listings="ML"               prism=""/>
