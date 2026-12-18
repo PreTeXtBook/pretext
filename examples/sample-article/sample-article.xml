@@ -17767,6 +17767,14 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                         </p>
                     </statement>
                 </example>
+
+                <exercise workspace="1in">
+                    <statement>
+                        <p>
+                            Find the derivative of <m>f(x) = x^3 + \cos(x)</m>.
+                        </p>
+                    </statement>
+                </exercise>
             </page>
         </handout>
 
