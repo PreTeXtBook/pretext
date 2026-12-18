@@ -286,7 +286,7 @@
     <exsl:document href="{$file}" method="xml" omit-xml-declaration="yes" encoding="UTF-8" indent="no">
         <html>
             <xsl:call-template name="html-theme-attributes"/>
-            <xsl:call-template name="epub-language-attributes"/>
+            <xsl:call-template name="language-attributes"/>
             <head>
                 <xsl:text>&#xa;</xsl:text> <!-- a little formatting help -->
                 <xsl:call-template name="converter-blurb-html" />
@@ -386,15 +386,18 @@
     </exsl:document>
 </xsl:template>
 
-<!-- Every page declares the language of its content, and the        -->
-<!-- direction of that language, as an HTML page does.  XHTML has    -->
-<!-- two attributes for the language, "lang" and "xml:lang", and a   -->
-<!-- reading system may consult either attribute, so both attributes -->
-<!-- hold the same language.                                         -->
-<xsl:template name="epub-language-attributes">
-    <xsl:call-template name="language-attributes"/>
+<!-- Every page, and every passage in another language, declares     -->
+<!-- its language, as in HTML.  XHTML has two attributes for the     -->
+<!-- language, "lang" and "xml:lang", and a reading system may       -->
+<!-- consult either attribute, so both attributes hold the same      -->
+<!-- language.                                                       -->
+<xsl:template name="language-declaration">
+    <xsl:param name="language"/>
+    <xsl:attribute name="lang">
+        <xsl:value-of select="$language"/>
+    </xsl:attribute>
     <xsl:attribute name="xml:lang">
-        <xsl:apply-templates select="." mode="declared-language"/>
+        <xsl:value-of select="$language"/>
     </xsl:attribute>
 </xsl:template>
 
@@ -410,7 +413,7 @@
     <exsl:document href="{$content-dir}/{$package-file}" method="xml" omit-xml-declaration="yes" indent="no">
         <package xmlns="http://www.idpf.org/2007/opf"
                  unique-identifier="{$uid-string}" version="3.0"
-                 xml:lang="{$document-language}" dir="{$document-language-direction}">
+                 xml:lang="{$root/@xml:lang}" dir="{$document-language-direction}">
             <xsl:call-template name="package-metadata" />
             <xsl:call-template name="package-manifest" />
             <xsl:call-template name="package-spine" />
@@ -451,8 +454,11 @@
         <!-- Also needed for Kindle conversion   -->
         <!-- Codes according to RFC5646,         -->
         <!-- our double form, eg en-US, seems OK -->
+        <!-- The language the author declares,   -->
+        <!-- even a language with no             -->
+        <!-- localization                        -->
         <xsl:element name="dc:language">
-            <xsl:value-of select="$document-language" />
+            <xsl:value-of select="$root/@xml:lang" />
         </xsl:element>
         <!-- Required in EPUB 3.0.1 spec    -->
         <!-- Drop time zone, replace with Z -->
@@ -1008,7 +1014,7 @@
     <exsl:document href="{$content-dir}/{$xhtml-dir}/cover-page.xhtml" method="xml" omit-xml-declaration="yes" encoding="UTF-8" indent="no">
         <html>
             <xsl:call-template name="html-theme-attributes"/>
-            <xsl:call-template name="epub-language-attributes"/>
+            <xsl:call-template name="language-attributes"/>
             <!-- head element should not be empty         -->
             <!-- and a "title" in the "head" is text only -->
             <head>
@@ -1070,7 +1076,7 @@
     <exsl:document href="{$content-dir}/{$xhtml-dir}/table-contents.xhtml" method="xml" omit-xml-declaration="yes" encoding="UTF-8" indent="no">
         <html xmlns:epub="http://www.idpf.org/2007/ops">
             <xsl:call-template name="html-theme-attributes"/>
-            <xsl:call-template name="epub-language-attributes"/>
+            <xsl:call-template name="language-attributes"/>
             <head>
                 <meta charset="utf-8"/>
                 <xsl:call-template name="epub-kindle-css"/>
@@ -1769,7 +1775,7 @@
         <exsl:document href="{$content-dir}/{$xhtml-dir}/{$endnote-file}" method="xml" omit-xml-declaration="yes" encoding="UTF-8" indent="no">
             <html>
                 <xsl:call-template name="html-theme-attributes"/>
-                <xsl:call-template name="epub-language-attributes"/>
+                <xsl:call-template name="language-attributes"/>
                 <head>
                     <xsl:text>&#xa;</xsl:text> <!-- a little formatting help -->
                     <xsl:call-template name="converter-blurb-html" />
