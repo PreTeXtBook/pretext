@@ -526,6 +526,27 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             </xsl:with-param>
         </xsl:apply-templates>
     </xsl:if>
+    <!-- A @source is a location within the project's external directory, -->
+    <!-- and every conversion prefixes that directory, so a url can only  -->
+    <!-- produce a broken image.  The schema cannot tell the two apart.   -->
+    <!-- A scheme is a name, then a colon, before any slash.  So          -->
+    <!-- "https://x" has a scheme and "images/plot.png" does not, and     -->
+    <!-- neither does "a/b:c".                                            -->
+    <xsl:if test="(substring-before(@source, ':') != '') and not(contains(substring-before(@source, ':'), '/'))">
+        <xsl:apply-templates select="." mode="messaging">
+            <xsl:with-param name="severity" select="'error'"/>
+            <xsl:with-param name="message-id" select="'image-source-with-scheme'"/>
+            <xsl:with-param name="message">
+                <xsl:text>The @source of an &lt;image&gt; is a location within the project's&#xa;</xsl:text>
+                <xsl:text>external directory, but appears to be a url.&#xa;</xsl:text>
+                <xsl:text>This one begins "</xsl:text>
+                <xsl:value-of select="substring-before(@source, ':')"/>
+                <xsl:text>:", which names an image somewhere else.&#xa;</xsl:text>
+                <xsl:text>An image is never fetched: keep a copy of the file with the project,&#xa;</xsl:text>
+                <xsl:text>and write its @source relative to the external directory.</xsl:text>
+            </xsl:with-param>
+        </xsl:apply-templates>
+    </xsl:if>
     <!-- recurse further -->
     <xsl:apply-templates/>
 </xsl:template>
