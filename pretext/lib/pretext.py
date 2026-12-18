@@ -4497,9 +4497,13 @@ def _inline_reveal_resources(html_file, local_dir, reveal_root):
 
 
 def revealjs(
-    xml, pub_file, stringparams, xmlid_root, file_format, extra_xsl, out_file, dest_dir
+    xml, pub_file, stringparams, xmlid_root, file_format, extra_xsl, out_file, dest_dir, ext_rs_methods
 ):
     """Convert XML source "slideshow" to reveal.js HTML file"""
+
+    # ext_rs_methods - an optional function that can replace the querying
+    #                  and downloading of the Runestone Services file, as
+    #                  for html(); Runestone's code highlighter colors code
 
     # to ensure provided stringparams aren't mutated unintentionally
     stringparams = stringparams.copy()
@@ -4538,10 +4542,24 @@ def revealjs(
         with open(css_dest, 'w+', encoding="utf-8") as file:
             file.write(filedata)
 
+    pub_vars = common.get_publisher_variable_report(xml, pub_file, stringparams)
+    resources_host = common.get_publisher_variable(pub_vars, "reveal-resources-host")
+
+    # Runestone's code highlighter colors programs, from the files
+    # Runestone Services places in _static, as for HTML.  An embedded
+    # slideshow, a single file, loads it from Runestone's CDN instead,
+    # and needs only the version.  Without Runestone, code is uncolored.
+    try:
+        if resources_host == "embedded":
+            _runestone_services(stringparams, ext_rs_methods)
+        else:
+            _place_runestone_services(tmp_dir, stringparams, ext_rs_methods)
+    except Exception as e:
+        log.warning("Runestone Services are unavailable, so programs in the slideshow will not be colored: {}".format(e))
+
     # The publication file may elect embedded mathematics: every "m"
     # and "md" is replaced by an SVG image with a speech string, both
     # manufactured here, and the slideshow does not load MathJax
-    pub_vars = common.get_publisher_variable_report(xml, pub_file, stringparams)
     math_source = common.get_publisher_variable(pub_vars, "reveal-math-source")
     if math_source == "embedded":
         # a separate scratch directory: the whole of  tmp_dir  is copied
@@ -4563,7 +4581,6 @@ def revealjs(
     common.xsltproc(extraction_xslt, xml, derivedname, tmp_dir, stringparams)
     # The publication file may elect embedded resources: the reveal.js
     # files, and all stylesheets, are folded into the one HTML file
-    resources_host = common.get_publisher_variable(pub_vars, "reveal-resources-host")
     if resources_host == "embedded":
         reveal_root = common.get_publisher_variable(pub_vars, "reveal-root")
         log.info("embedding reveal.js resources for a single-file slideshow")
