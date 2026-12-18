@@ -36,7 +36,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <!-- EPUB has been evaluated could also claim conformance:    -->
         <!--   <epub conformance="wcag-2.2-aa" certifier="Jane Doe"/> -->
         <accessibility hazards="none">
-            <summary>A sampler of the EPUB constructions of PreTeXt, for testing.  It has not been evaluated for conformance to an accessibility standard.</summary>
+            <summary>A sampler of the EPUB constructions of PreTeXt, for testing.  Its claim of conformance to WCAG 2.2 Level AA rests on EPUBCheck and on Ace by DAISY, which report no problems.</summary>
+            <epub conformance="wcag-2.2-aa" certifier="Robert A. Beezer"/>
         </accessibility>
     </docinfo>
 
