@@ -3871,6 +3871,7 @@
                     <li><c>go</c></li>
                     <li><c>java</c></li>
                     <li><c>javascript</c></li>
+                    <li><c>kotlin</c></li>
                     <li><c>lua</c></li>
                     <li><c>pascal</c></li>
                     <li><c>perl</c></li>
@@ -3891,6 +3892,7 @@
                     <li><c>racket</c></li>
                     <li><c>sql</c></li>
                     <li><c>llvm</c></li>
+                    <li><c>julia</c></li>
                     <li><c>matlab</c></li>
                     <li><c>octave</c></li>
                     <li><c>ml</c></li>
