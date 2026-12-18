@@ -394,7 +394,7 @@
 <xsl:template name="epub-language-attributes">
     <xsl:call-template name="language-attributes"/>
     <xsl:attribute name="xml:lang">
-        <xsl:apply-templates select="." mode="ambient-language"/>
+        <xsl:apply-templates select="." mode="declared-language"/>
     </xsl:attribute>
 </xsl:template>
 

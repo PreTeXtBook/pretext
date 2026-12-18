@@ -15288,19 +15288,20 @@ TODO:
 <!-- A page declares the language of its content, and the direction -->
 <!-- of that language, for WCAG 2.2 Success Criterion 3.1.1         -->
 <!-- (Language of Page, https://www.w3.org/TR/WCAG22/).  The        -->
-<!-- language is the language in effect at the context element,     -->
-<!-- whose content fills the page, as "ambient-language" finds the  -->
-<!-- language: the nearest language, up the tree, that has a        -->
-<!-- localization.                                                  -->
+<!-- language is the language the context element, whose content    -->
+<!-- fills the page, is written in, as "declared-language" finds    -->
+<!-- the language, even a language with no localization.  Only a    -->
+<!-- localization records a direction, so the direction is that of  -->
+<!-- the localization in effect, as "ambient-language" finds it.    -->
 <xsl:template name="language-attributes">
-    <xsl:variable name="language">
+    <xsl:variable name="localization-language">
         <xsl:apply-templates select="." mode="ambient-language"/>
     </xsl:variable>
     <xsl:attribute name="lang">
-        <xsl:value-of select="$language"/>
+        <xsl:apply-templates select="." mode="declared-language"/>
     </xsl:attribute>
     <xsl:attribute name="dir">
-        <xsl:value-of select="$localizations/locale[@language = $language]/@direction"/>
+        <xsl:value-of select="$localizations/locale[@language = $localization-language]/@direction"/>
     </xsl:attribute>
 </xsl:template>
 

@@ -3371,6 +3371,16 @@ Book (with parts), "section" at level 3
     <xsl:value-of select="ancestor-or-self::*[@pi:locale-lang][1]/@pi:locale-lang"/>
 </xsl:template>
 
+<!-- The language the content is written in, which an author       -->
+<!-- declares with @xml:lang, is the nearest @xml:lang up the      -->
+<!-- tree.  This language may have no localization, and then       -->
+<!-- differs from the "ambient-language", which supplies the names -->
+<!-- PreTeXt generates.  At worst, we get the @xml:lang of the     -->
+<!-- "pretext" element, which assembly always supplies.            -->
+<xsl:template match="*" mode="declared-language">
+    <xsl:value-of select="ancestor-or-self::*[@xml:lang][1]/@xml:lang"/>
+</xsl:template>
+
 <!-- Language direction -->
 
 <!-- Every localiztion should specify the direction of the  -->
