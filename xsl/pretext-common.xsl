@@ -119,11 +119,12 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- basically an abstract implementation   -->
 <xsl:variable name="chunk-level" select="number(0)"/>
 
-<!-- The pre-processing stylesheet ("pretext-assembly.xsl") guarantees   -->
-<!-- a root "pretext" element with a valid @xml:lang, even if it is the  -->
-<!-- default "en-US".                                                    -->
+<!-- The pre-processing stylesheet ("pretext-assembly.xsl") guarantees  -->
+<!-- a root "pretext" element with a language that has a localization,  -->
+<!-- even if it is the default "en-US", in @pi:locale-lang.  The root's -->
+<!-- @xml:lang may name a language with no localization.                -->
 <xsl:variable name="document-language">
-    <xsl:value-of select="$root/@xml:lang"/>
+    <xsl:value-of select="$root/@pi:locale-lang"/>
 </xsl:variable>
 
 <!-- An author may elect to place a unique string into   -->
