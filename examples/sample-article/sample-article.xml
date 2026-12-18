@@ -5316,35 +5316,23 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <subsection>
                 <title>Accessibility</title>
                 <p>
-                    An <tag>image</tag> should either have a non-empty <tag>description</tag>,
-                    a non-empty <tag>shortdescription</tag>, or set <attr>decorative</attr> to the
-                    value <c>yes</c>. Some of the following images comply, and some do not.  There's
-                    not really anything to see here visually, this is testing notifications made
-                    elsewhere.
+                    An <tag>image</tag> has a non-empty <tag>shortdescription</tag>, a non-empty
+                    <tag>description</tag>, or both, or else sets <attr>decorative</attr> to the
+                    value <c>yes</c>.  The following images take each of these forms.  There is not
+                    really anything to see here visually: the images test what each form gives a
+                    reader of the output.
                 </p>
 
                 <sbsgroup width="20%">
                     <sidebyside>
-                        <p>No description, no shortdescription, no <attr>decorative</attr> set to <c>yes</c></p>
-                        <image source="images/cross-square.png"/>
                         <p>No description, no shortdescription, <attr>decorative</attr> set to <c>yes</c></p>
                         <image source="images/cross-square.png" decorative="yes"/>
-                    </sidebyside>
-                    <sidebyside>
-                        <p>No description, empty shortdescription</p>
-                        <image source="images/cross-square.png">
-                            <shortdescription/>
-                        </image>
-                        <p>No description, too long shortdescription</p>
-                        <image source="images/cross-square.png">
-                            <shortdescription>This shortdescription is too long because when alt text is longer than 125 characters, some screen readers will cut off reading the alt text after the 125th character.</shortdescription>
-                        </image>
-                    </sidebyside>
-                    <sidebyside>
                         <p>No description, good shortdescription</p>
                         <image source="images/cross-square.png">
                             <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
                         </image>
+                    </sidebyside>
+                    <sidebyside>
                         <p>Description, no shortdescription</p>
                         <image source="images/cross-square.png">
                             <description>
@@ -5353,28 +5341,6 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                                 </p>
                             </description>
                         </image>
-                    </sidebyside>
-                    <sidebyside>
-                        <p>Description, empty shortdescription</p>
-                        <image source="images/cross-square.png">
-                            <shortdescription/>
-                            <description>
-                                <p>
-                                    A white square outlined in blue covered by a black <q>X</q>.
-                                </p>
-                            </description>
-                        </image>
-                        <p>Description, too long shortdescription</p>
-                        <image source="images/cross-square.png">
-                            <shortdescription>This shortdescription is too long because when alt text is longer than 125 characters, some screen readers will cut off reading the alt text after the 125th character.</shortdescription>
-                            <description>
-                                <p>
-                                    A white square outlined in blue covered by a black <q>X</q>.
-                                </p>
-                            </description>
-                        </image>
-                    </sidebyside>
-                    <sidebyside>
                         <p>Description, good shortdescription</p>
                         <image source="images/cross-square.png">
                             <shortdescription>a white square outlined in blue covered by a black X</shortdescription>
