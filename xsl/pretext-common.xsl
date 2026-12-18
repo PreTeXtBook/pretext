@@ -7320,9 +7320,11 @@ Book (with parts), "section" at level 3
 <!-- other packages. Blank means not explicitly supported.    -->
 <!-- Alphabetical by type.                                    -->
 
-<!-- Prism: -->
-<!-- Last reviewed 2020-10-21                        -->
-<!-- 2020-10-21: Cutover from Google Code Prettifier -->
+<!-- HTML highlight (Runestone): -->
+<!-- Names of the languages Runestone's code highlighter knows,   -->
+<!-- as listed in its  runestone/codehighlight/js/languages.js .  -->
+<!-- It colors HTML output with the grammars and colors of the    -->
+<!-- ActiveCode editor.  Last reviewed 2026-12-18                 -->
 
 <!-- Listings: -->
 <!-- Last reviewed carefully: 2014/06/28           -->
@@ -7340,49 +7342,49 @@ Book (with parts), "section" at level 3
 <!-- Our strings (@name) are always all-lowercase, no symbols, no punctuation -->
 <xsl:variable name="programming-language-rtf">
     <!-- Procedural -->
-    <language name="basic"      active=""            listings="Basic"            prism="basic"/>
-    <language name="c"          active="c"           listings="C"                prism="c"/>
-    <language name="cpp"        active="cpp"         listings="C++"              prism="cpp"/>
+    <language name="basic"      active=""            listings="Basic"            html-highlight=""/>
+    <language name="c"          active="c"           listings="C"                html-highlight="cpp"/>
+    <language name="cpp"        active="cpp"         listings="C++"              html-highlight="cpp"/>
     <!-- using Python as a closest match for now in listings. -->
-    <language name="gdscript"   active="gdscript"    listings="Python"           prism="gdscript"/>
-    <language name="go"         active=""            listings="C"                prism="go"/>
-    <language name="java"       active="java"        listings="Java"             prism="java"/>
-    <language name="javascript" active="javascript"  listings=""                 prism="javascript"/>
-    <language name="kotlin"     active="kotlin"      listings=""                 prism="kotlin"/>
-    <language name="lua"        active=""            listings="Lua"              prism="lua"/>
-    <language name="pascal"     active=""            listings="Pascal"           prism="pascal"/>
-    <language name="perl"       active=""            listings="Perl"             prism="perl"/>
-    <language name="python"     active="python"      listings="Python"           prism="py"/>
-    <language name="python3"    active="python3"     listings="Python"           prism="py"/>
-    <language name="r"          active=""            listings="R"                prism="r"/>
-    <language name="s"          active=""            listings="S"                prism="s"/>
-    <language name="sas"        active=""            listings="SAS"              prism="s"/>
-    <language name="sage"       active=""            listings="Python"           prism="py"/>
-    <language name="splus"      active=""            listings="[Plus]S"          prism="s"/>
-    <language name="vbasic"     active=""            listings="[Visual]Basic"    prism="visual-basic"/>
-    <language name="vbscript"   active=""            listings="VBscript"         prism="visual-basic"/>
+    <language name="gdscript"   active="gdscript"    listings="Python"           html-highlight="gdscript"/>
+    <language name="go"         active=""            listings="C"                html-highlight="go"/>
+    <language name="java"       active="java"        listings="Java"             html-highlight="java"/>
+    <language name="javascript" active="javascript"  listings=""                 html-highlight="javascript"/>
+    <language name="kotlin"     active="kotlin"      listings=""                 html-highlight="kotlin"/>
+    <language name="lua"        active=""            listings="Lua"              html-highlight="lua"/>
+    <language name="pascal"     active=""            listings="Pascal"           html-highlight="pascal"/>
+    <language name="perl"       active=""            listings="Perl"             html-highlight="perl"/>
+    <language name="python"     active="python"      listings="Python"           html-highlight="python"/>
+    <language name="python3"    active="python3"     listings="Python"           html-highlight="python"/>
+    <language name="r"          active=""            listings="R"                html-highlight="r"/>
+    <language name="s"          active=""            listings="S"                html-highlight="r"/>
+    <language name="sas"        active=""            listings="SAS"              html-highlight="sas"/>
+    <language name="sage"       active=""            listings="Python"           html-highlight="python"/>
+    <language name="splus"      active=""            listings="[Plus]S"          html-highlight="r"/>
+    <language name="vbasic"     active=""            listings="[Visual]Basic"    html-highlight="vb"/>
+    <language name="vbscript"   active=""            listings="VBscript"         html-highlight="vbscript"/>
     <!-- Others (esp. functional)  -->
-    <language name="clojure"    active=""            listings="Lisp"             prism="clojure"/>
-    <language name="lisp"       active=""            listings="Lisp"             prism="lisp"/>
-    <language name="clisp"      active=""            listings="Lisp"             prism="lisp"/>
-    <language name="elisp"      active=""            listings="Lisp"             prism="elisp"/>
-    <language name="scheme"     active=""            listings="Lisp"             prism="scheme"/>
-    <language name="racket"     active=""            listings="Lisp"             prism="racket"/>
-    <language name="sql"        active="sql"         listings="SQL"              prism="sql"/>
-    <language name="llvm"       active=""            listings="LLVM"             prism="llvm"/>
-    <language name="julia"      active=""            listings=""                 prism="julia"/>
-    <language name="matlab"     active=""            listings="Matlab"           prism="matlab"/>
-    <language name="octave"     active="octave"      listings="Octave"           prism="matlab"/>
-    <language name="ml"         active=""            listings="ML"               prism=""/>
-    <language name="ocaml"      active=""            listings="[Objective]Caml"  prism="ocaml"/>
-    <language name="fsharp"     active=""            listings="ML"               prism="fsharp"/>
+    <language name="clojure"    active=""            listings="Lisp"             html-highlight="clojure"/>
+    <language name="lisp"       active=""            listings="Lisp"             html-highlight="commonlisp"/>
+    <language name="clisp"      active=""            listings="Lisp"             html-highlight="commonlisp"/>
+    <language name="elisp"      active=""            listings="Lisp"             html-highlight="commonlisp"/>
+    <language name="scheme"     active=""            listings="Lisp"             html-highlight="scheme"/>
+    <language name="racket"     active=""            listings="Lisp"             html-highlight="scheme"/>
+    <language name="sql"        active="sql"         listings="SQL"              html-highlight="sql"/>
+    <language name="llvm"       active=""            listings="LLVM"             html-highlight=""/>
+    <language name="julia"      active=""            listings=""                 html-highlight="julia"/>
+    <language name="matlab"     active=""            listings="Matlab"           html-highlight="octave"/>
+    <language name="octave"     active="octave"      listings="Octave"           html-highlight="octave"/>
+    <language name="ml"         active=""            listings="ML"               html-highlight="sml"/>
+    <language name="ocaml"      active=""            listings="[Objective]Caml"  html-highlight="ocaml"/>
+    <language name="fsharp"     active=""            listings="ML"               html-highlight="fsharp"/>
     <!-- Text Manipulation -->
-    <language name="css"        active=""            listings=""                 prism="css"/>
-    <language name="latex"      active=""            listings="[LaTeX]TeX"       prism="latex"/>
-    <language name="html"       active="html"        listings="HTML"             prism="html"/>
-    <language name="tex"        active=""            listings="[plain]TeX"       prism="tex"/>
-    <language name="xml"        active=""            listings="XML"              prism="xml"/>
-    <language name="xslt"       active=""            listings="XSLT"             prism="xml"/>
+    <language name="css"        active=""            listings=""                 html-highlight="css"/>
+    <language name="latex"      active=""            listings="[LaTeX]TeX"       html-highlight="stex"/>
+    <language name="html"       active="html"        listings="HTML"             html-highlight="html"/>
+    <language name="tex"        active=""            listings="[plain]TeX"       html-highlight="stex"/>
+    <language name="xml"        active=""            listings="XML"              html-highlight="xml"/>
+    <language name="xslt"       active=""            listings="XSLT"             html-highlight="xml"/>
 </xsl:variable>
 
 <xsl:variable name="programming-language-table"
@@ -7499,14 +7501,14 @@ Book (with parts), "section" at level 3
     </xsl:for-each>
 </xsl:template>
 
-<!-- A whole <program> node comes in,  -->
-<!-- text of prism name comes out -->
-<xsl:template match="program|pf" mode="prism-language">
+<!-- A whole <program> node comes in,           -->
+<!-- name for Runestone's highlighter comes out -->
+<xsl:template match="program|pf" mode="syntax-highlight-language">
     <xsl:variable name="language">
         <xsl:apply-templates select="." mode="get-programming-language"/>
     </xsl:variable>
     <xsl:for-each select="$programming-language-table">
-        <xsl:value-of select="key('programming-language-key', $language)/@prism" />
+        <xsl:value-of select="key('programming-language-key', $language)/@html-highlight" />
     </xsl:for-each>
 </xsl:template>
 
