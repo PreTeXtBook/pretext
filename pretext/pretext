@@ -875,6 +875,7 @@ def main():
                 extra_stylesheet,
                 out_file,
                 dest_dir,
+                None
             )
         elif args.format == "pdf":
             ptx.pdf(
