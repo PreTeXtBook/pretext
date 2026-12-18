@@ -525,6 +525,26 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             </xsl:with-param>
         </xsl:apply-templates>
     </xsl:if>
+    <!-- A @source is a location within the project's external directory, -->
+    <!-- and every conversion prefixes that directory, so a remote one    -->
+    <!-- can only produce a broken image.  The schema cannot tell the two -->
+    <!-- apart.                                                           -->
+    <xsl:variable name="source-remote">
+        <xsl:apply-templates select="@source" mode="is-remote"/>
+    </xsl:variable>
+    <xsl:if test="$source-remote = 'true'">
+        <xsl:apply-templates select="." mode="messaging">
+            <xsl:with-param name="severity" select="'error'"/>
+            <xsl:with-param name="message-id" select="'image-source-remote'"/>
+            <xsl:with-param name="message">
+                <xsl:text>The @source of an &lt;image&gt; is a location within the project's&#xa;</xsl:text>
+                <xsl:text>external directory, but appears to be a url, naming an image&#xa;</xsl:text>
+                <xsl:text>somewhere else.  An image is never fetched: keep a copy of the&#xa;</xsl:text>
+                <xsl:text>file with the project, and write its @source relative to the&#xa;</xsl:text>
+                <xsl:text>external directory.</xsl:text>
+            </xsl:with-param>
+        </xsl:apply-templates>
+    </xsl:if>
     <!-- recurse further -->
     <xsl:apply-templates/>
 </xsl:template>
