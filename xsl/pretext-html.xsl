@@ -9911,7 +9911,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
 <!-- Program Listings -->
 <!-- Research:  http://softwaremaniacs.org/blog/2011/05/22/highlighters-comparison/  -->
-<!-- See common file for more on language handlers, and "language-prism" template    -->
+<!-- See common file for more on language handlers, and the -->
+<!-- "syntax-highlight-language" template                    -->
 <!-- TODO: maybe ship sanitized "input" to each modal template? -->
 <xsl:template match="program[not(ancestor::sidebyside)]|console[not(ancestor::sidebyside)]">
     <!-- Possibly annotate with the source                     -->
@@ -9979,37 +9980,39 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </xsl:choose>
 </xsl:template>
 
-<!-- An inline program fragment with potential -->
-<!-- syntax highlighting from Prism            -->
-<!-- Whitespace is left as authored            -->
-<xsl:template match="pf">
-    <xsl:variable name="prism-language">
-        <xsl:apply-templates select="." mode="prism-language"/>
+<!-- Runestone's code highlighter colors code that carries   -->
+<!-- this attribute.  A language it does not know is "text": -->
+<!-- uncolored, but with line numbers, highlighted lines and -->
+<!-- a background matching the colored code                 -->
+<xsl:template match="program|pf" mode="syntax-highlight-attribute">
+    <xsl:variable name="highlight-language">
+        <xsl:apply-templates select="." mode="syntax-highlight-language"/>
     </xsl:variable>
-    <code>
-        <xsl:attribute name="class">
-            <xsl:text>code-inline tex2jax_ignore</xsl:text>
-            <xsl:choose>
-                <xsl:when test="not($prism-language = '')">
-                    <xsl:text> language-</xsl:text>
-                    <xsl:value-of select="$prism-language" />
-                </xsl:when>
-                <!-- else, explicitly use what code gives -->
-                <xsl:otherwise>
-                    <xsl:text> language-none</xsl:text>
-                </xsl:otherwise>
-            </xsl:choose>
-        </xsl:attribute>
+    <xsl:attribute name="data-syntax-highlight-language">
+        <xsl:choose>
+            <xsl:when test="not($highlight-language = '')">
+                <xsl:value-of select="$highlight-language"/>
+            </xsl:when>
+            <xsl:otherwise>
+                <xsl:text>text</xsl:text>
+            </xsl:otherwise>
+        </xsl:choose>
+    </xsl:attribute>
+</xsl:template>
+
+<!-- An inline program fragment with potential  -->
+<!-- syntax highlighting from Runestone         -->
+<!-- Whitespace is left as authored             -->
+<xsl:template match="pf">
+    <code class="code-inline tex2jax_ignore">
+        <xsl:apply-templates select="." mode="syntax-highlight-attribute"/>
         <xsl:value-of select="." />
     </code>
 </xsl:template>
 
 <!-- A non-interactive version with potential -->
-<!-- syntax highlighting from Prism           -->
+<!-- syntax highlighting from Runestone       -->
 <xsl:template match="program" mode="code-inclusion">
-    <xsl:variable name="prism-language">
-        <xsl:apply-templates select="." mode="prism-language"/>
-    </xsl:variable>
     <!-- a "program" element may be empty in a coding       -->
     <!-- exercise, and just used to indicate an interactive -->
     <!-- area supporting some language                      -->
@@ -10020,15 +10023,16 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <xsl:attribute name="class">
                 <xsl:text>program</xsl:text>
                 <xsl:call-template name="insert-clipboardable-class" />
-                <!-- conditionally request line numbers -->
-                <xsl:if test="@line-numbers = 'yes'">
-                    <xsl:text> line-numbers</xsl:text>
-                </xsl:if>
             </xsl:attribute>
             <xsl:apply-templates select="." mode="scrolling-block-attributes"/>
             <!-- Setup line highlighting and numbering -->
+            <xsl:if test="@line-numbers = 'yes'">
+                <xsl:attribute name="data-line-numbers">
+                    <xsl:text>yes</xsl:text>
+                </xsl:attribute>
+            </xsl:if>
             <xsl:if test="@highlight-lines != ''">
-                <xsl:attribute name="data-line">
+                <xsl:attribute name="data-highlight-lines">
                     <!-- force comma-, or space-separated, list to commas -->
                     <xsl:value-of select="translate(normalize-space(translate(@highlight-lines, ',', ' ')), ' ', ',')"/>
                 </xsl:attribute>
@@ -10042,20 +10046,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                         <xsl:value-of select="@filename"/>
                     </xsl:attribute>
                 </xsl:if>
-                <!-- Prism only needs a single class name, per language  -->
-                <!-- placed on "code" but will migrate to the "pre" also -->
-                <xsl:attribute name="class">
-                    <xsl:choose>
-                        <xsl:when test="not($prism-language = '')">
-                            <xsl:text>language-</xsl:text>
-                            <xsl:value-of select="$prism-language" />
-                        </xsl:when>
-                        <!-- else, explicitly use what code gives -->
-                        <xsl:otherwise>
-                            <xsl:text>language-none</xsl:text>
-                        </xsl:otherwise>
-                    </xsl:choose>
-                </xsl:attribute>
+                <xsl:apply-templates select="." mode="syntax-highlight-attribute"/>
                 <!-- build up full program text so we can apply sanitize-text to entire blob -->
                 <!-- and thus allow relative indentation for preamble/code/postamble         -->
                 <xsl:variable name="program-text">

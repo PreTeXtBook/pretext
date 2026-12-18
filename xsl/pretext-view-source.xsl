@@ -146,7 +146,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
           <!-- -->
           <article class="view-source-view__content" >
               <pre>
-                  <code class="language-xml">
+                  <code data-syntax-highlight-language="xml">
                       <xsl:value-of select="$serialized-html"/>
                   </code>
               </pre>
