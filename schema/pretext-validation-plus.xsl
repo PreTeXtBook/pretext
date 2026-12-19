@@ -219,30 +219,29 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!--                                                                               -->
 <!-- Each check below is on structure.                                             -->
 <xsl:template match="jslibrary">
-    <!-- A scheme is a name, then a colon, before any slash.                             -->
-    <!-- So "https://x" has scheme and "code/lib.js" does not, and neither does "a/b:c". -->
-    <xsl:variable name="url-scheme" select="(substring-before(@url, ':') != '') and not(contains(substring-before(@url, ':'), '/'))"/>
-    <xsl:variable name="source-scheme" select="(substring-before(@source, ':') != '') and not(contains(substring-before(@source, ':'), '/'))"/>
+    <xsl:variable name="source-remote">
+        <xsl:apply-templates select="@source" mode="is-remote"/>
+    </xsl:variable>
+    <xsl:variable name="url-remote">
+        <xsl:apply-templates select="@url" mode="is-remote"/>
+    </xsl:variable>
 
     <!-- A @source looks like a @url   -->
-    <xsl:if test="@source and $source-scheme">
+    <xsl:if test="$source-remote = 'true'">
         <xsl:apply-templates select="." mode="messaging">
             <xsl:with-param name="severity" select="'error'"/>
             <xsl:with-param name="message-id" select="'jslibrary-source-with-scheme'"/>
             <xsl:with-param name="message">
                 <xsl:text>The @source of a &lt;jslibrary&gt; is a location within the project's&#xa;</xsl:text>
-                <xsl:text>external directory, but appears to be a url.&#xa;</xsl:text>
-                <xsl:text>This one begins "</xsl:text>
-                <xsl:value-of select="substring-before(@source, ':')"/>
-                <xsl:text>:", which names a library somewhere else.&#xa;</xsl:text>
-                <xsl:text>Use @url for a library that is fetched rather than kept with the&#xa;</xsl:text>
-                <xsl:text>project.</xsl:text>
+                <xsl:text>external directory, but appears to be a url, naming a library&#xa;</xsl:text>
+                <xsl:text>somewhere else.  Use @url for a library that is fetched rather than&#xa;</xsl:text>
+                <xsl:text>kept with the project.</xsl:text>
             </xsl:with-param>
         </xsl:apply-templates>
     </xsl:if>
 
-    <!-- A @url has no scheme so looks like a @source  -->
-    <xsl:if test="@url and not($url-scheme) and not(starts-with(@url, '//'))">
+    <!-- A @url is not remote so looks like a @source  -->
+    <xsl:if test="@url and not($url-remote = 'true')">
         <xsl:apply-templates select="." mode="messaging">
             <xsl:with-param name="severity" select="'error'"/>
             <xsl:with-param name="message-id" select="'jslibrary-url-not-remote'"/>
@@ -255,7 +254,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </xsl:if>
 
     <!-- A @url must begin with "https://" -->
-    <xsl:if test="@url and ($url-scheme or starts-with(@url, '//')) and not(starts-with(@url, 'https://'))">
+    <xsl:if test="($url-remote = 'true') and not(starts-with(@url, 'https://'))">
         <xsl:apply-templates select="." mode="messaging">
             <xsl:with-param name="severity" select="'error'"/>
             <xsl:with-param name="message-id" select="'jslibrary-insecure-url'"/>
@@ -909,6 +908,17 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- Traverse the tree, looking for trouble -->
 <xsl:template match="@*|node()">
     <xsl:apply-templates select="@*|node()"/>
+</xsl:template>
+
+<!-- An attribute holding a location names a remote one when it begins  -->
+<!-- with a scheme, or with "//", a url taking its scheme from the page -->
+<!-- that holds it.  A scheme is a name, then a colon, before any       -->
+<!-- slash.  So "https://x" and "//x" are remote, while "code/lib.js"   -->
+<!-- is not, and neither is "a/b:c".  The result is "true" or "false",  -->
+<!-- and an absent attribute, selecting nothing, gives an empty result. -->
+<xsl:template match="@*" mode="is-remote">
+    <xsl:variable name="before-colon" select="substring-before(., ':')"/>
+    <xsl:value-of select="(($before-colon != '') and not(contains($before-colon, '/'))) or starts-with(., '//')"/>
 </xsl:template>
 
 <!-- ######### -->
