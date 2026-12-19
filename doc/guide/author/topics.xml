@@ -3907,7 +3907,9 @@
                 </ul>
             </p>
 
-            <p>In some output formats, notably <init>HTML</init>, the syntax highlighter can add lines or highlight individual lines of code. Highlighting lines is not supported for <latex/> output.  To display line numbers, set the <attr>line-numbers</attr> attribute to <c>yes</c>. To highlight particular lines, set <attr>highlight-lines</attr> to a comma-separated list consisting of individual lines and/or ranges indicated with dashes.  Some examples are: <c>5</c>, <c>2,5</c>,  <c>2,5-8,10-15,15</c>.</p>
+            <p>In <init>HTML</init> output, programs are colored with the grammars and colors of the editor for interactive programs (see <xref ref="interactive-program-activecode"/>), in light and dark modes alike.  Every language above is colored except <c>basic</c>, <c>llvm</c>, and <c>julia</c>; a program in one of those, or in no language at all, is shown in plain text.</p>
+
+            <p>In <init>HTML</init> output, programs can display line numbers and highlight individual lines of code. Highlighting lines is not supported for <latex/> output.  To display line numbers, set the <attr>line-numbers</attr> attribute to <c>yes</c>. To highlight particular lines, set <attr>highlight-lines</attr> to a comma-separated list consisting of individual lines and/or ranges indicated with dashes.  Some examples are: <c>5</c>, <c>2,5</c>,  <c>2,5-8,10-15,15</c>.</p>
 
             <!-- This example also appears in the sample book (examples/sample-book/rune.xml).  Apply any edit to both copies. -->
             <listing>

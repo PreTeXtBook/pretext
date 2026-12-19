@@ -20,7 +20,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 # JavaScript
 
 - Edit sources. Rebuild `dist/` locally to check your work with the Node package manager (npm), using `(cd ../script/jsbuilder && npm install && npm run build)`. Maintainers regenerate it when merging, so do not commit its changes.
-- Treat `diagcess/diagcess.js` (a pre-built npm package) and `jquery.min.js` (loaded from the `js/` root, not `dist/`) as vendored; do not edit them. `prism/gdscript-prism.js` is maintained source that the builder compiles.
+- Treat `diagcess/diagcess.js` (a pre-built npm package) and `jquery.min.js` (loaded from the `js/` root, not `dist/`) as vendored; do not edit them.
 - `src/pretext-core.js` is the core bundle entry. Preserve its deliberate import order when adding an always-loaded script.
 - Other tools, such as the PreTeXt command-line interface (CLI) in the `pretext-cli` repository, copy `js/` and serve the committed `dist/` files as-is; see the [JavaScript builder notes](../script/jsbuilder/README.md).
 - Use the Node.js version in `../script/jsbuilder/package.json` `engines` field.
