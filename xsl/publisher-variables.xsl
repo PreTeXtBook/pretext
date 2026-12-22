@@ -1476,19 +1476,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <!-- might remove all WW problems but there is no harm in this    -->
     <!-- variable since it will not be used, and it is silent.        -->
     <xsl:if test="$original//webwork[node() or @*]">
-        <xsl:choose>
-            <!-- the deprecated location is honored only when no -->
-            <!-- generated directory is declared                 -->
-            <xsl:when test="$publication/source/@webwork-problems and not($publication/source/directories/@generated)">
-                <xsl:value-of select="str:replace($publication/source/@webwork-problems, '&#x20;', '%20')"/>
-                <xsl:message>PTX:DEPRECATE: the publication file entry  source/@webwork-problems  is</xsl:message>
-                <xsl:message>               deprecated, please move to using managed directories</xsl:message>
-            </xsl:when>
-            <!-- the generated directory, declared or defaulted -->
-            <xsl:otherwise>
-                <xsl:value-of select="str:replace(concat($generated-directory-source, 'webwork/representations/'), '&#x20;', '%20')"/>
-            </xsl:otherwise>
-        </xsl:choose>
+        <!-- the generated directory, declared or defaulted -->
+        <xsl:value-of select="str:replace(concat($generated-directory-source, 'webwork/representations/'), '&#x20;', '%20')"/>
     </xsl:if>
 </xsl:variable>
 
@@ -4953,6 +4942,13 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <xsl:with-param name="incorrect-use" select="($watermark.scale != '')" />
     </xsl:call-template>
     <!--  -->
+    <!-- 2022-11-18  source/@webwork-problems  deprecated in favor of managed directories -->
+    <xsl:call-template name="parameter-deprecation-message">
+        <xsl:with-param name="date-string" select="'2022-11-18'" />
+        <xsl:with-param name="message" select="'the publication file entry  source/@webwork-problems  is deprecated, please move to using managed directories'" />
+        <xsl:with-param name="incorrect-use" select="($publication/source/@webwork-problems != '')" />
+    </xsl:call-template>
+    <!--  -->
     <!-- 2022-11-19  webwork.inline.static  deprecated in favor of publication file entry-->
     <xsl:call-template name="parameter-deprecation-message">
         <xsl:with-param name="date-string" select="'2022-11-19'" />
@@ -5073,6 +5069,13 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <xsl:with-param name="date-string" select="'2026-08-02'" />
         <xsl:with-param name="message" select="'the  directory.images  parameter is now ignored: managed directories are the only scheme.  Generated assets live in the directory given by  source/directories/@generated  in the publication file (default: &quot;generated&quot;, beside the source), and external assets in the directory given by  &quot;directories/@external&quot;  within  &quot;docinfo&quot;.'" />
         <xsl:with-param name="incorrect-use" select="($directory.images != '')" />
+    </xsl:call-template>
+    <!--  -->
+    <!-- 2026-12-24  source/@webwork-problems  is ignored -->
+    <xsl:call-template name="parameter-deprecation-message">
+        <xsl:with-param name="date-string" select="'2026-12-24'" />
+        <xsl:with-param name="message" select="'the  source/@webwork-problems  publication file entry is now ignored, after a deprecation period starting from 2022-11-18: managed directories are the only scheme.  WeBWorK representations are read from the generated directory, given by  source/directories/@generated  in the publication file (default: &quot;generated&quot;, beside the source).'" />
+        <xsl:with-param name="incorrect-use" select="($publication/source/@webwork-problems != '')" />
     </xsl:call-template>
     <!--  -->
     <!-- End of the chronological sequence: a new entry goes just above. -->
