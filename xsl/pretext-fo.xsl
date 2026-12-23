@@ -2455,6 +2455,25 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </fo:block>
 </xsl:template>
 
+<!-- An interactive music "score" is a player on a web page, so a -->
+<!-- static format provides a link to the page.                   -->
+<xsl:template match="score[@musescoreuser and @musescore]">
+    <xsl:variable name="uri">
+        <xsl:text>https://musescore.com/user/</xsl:text>
+        <xsl:value-of select="@musescoreuser"/>
+        <xsl:text>/scores/</xsl:text>
+        <xsl:value-of select="@musescore"/>
+    </xsl:variable>
+    <fo:block text-align="center" space-before="0.5em" space-after="0.5em">
+        <fo:basic-link external-destination="url({$uri})" fox:alt-text="{$uri}">
+            <xsl:call-template name="link-attributes"/>
+            <fo:inline font-family="{$font-family-monospace}">
+                <xsl:value-of select="$uri"/>
+            </fo:inline>
+        </fo:basic-link>
+    </fo:block>
+</xsl:template>
+
 <!-- The filename, relative to the directory where FOP runs: the  -->
 <!-- managed external or generated directory, the indicated file, -->
 <!-- and an absent extension means a manufactured SVG (all the    -->
