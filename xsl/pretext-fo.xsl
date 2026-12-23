@@ -522,6 +522,34 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </xsl:choose>
 </xsl:template>
 
+<!-- The "contributors" of an "acknowledgement": a name, then the   -->
+<!-- affiliation and electronic address, indented.  A "contributor" -->
+<!-- can be the target of a cross-reference.                        -->
+<xsl:template match="contributors">
+    <xsl:apply-templates select="contributor"/>
+</xsl:template>
+
+<xsl:template match="contributor">
+    <fo:block space-before="1em" space-after="1em">
+        <xsl:apply-templates select="." mode="link-id-attribute"/>
+        <fo:block keep-with-next.within-page="always">
+            <xsl:apply-templates select="personname"/>
+        </fo:block>
+        <xsl:if test="affiliation|email">
+            <fo:block start-indent="2em"
+                      font-style="italic"
+                      keep-together.within-page="always">
+                <xsl:apply-templates select="affiliation"/>
+                <xsl:if test="email">
+                    <fo:block>
+                        <xsl:apply-templates select="email"/>
+                    </fo:block>
+                </xsl:if>
+            </fo:block>
+        </xsl:if>
+    </fo:block>
+</xsl:template>
+
 <!-- A "credit" is a lesser contribution, with a title -->
 <xsl:template match="bibinfo/credit[title]">
     <fo:block text-align="center" space-after="1em">
