@@ -738,8 +738,23 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <!-- from its scope by the generator in pretext-common.xsl -->
         <xsl:when test="self::solutions">
             <xsl:apply-templates select="idx"/>
+            <!-- The level sets the size of each repeated heading.  The -->
+            <!-- numbers are those of the LaTeX conversion, where a     -->
+            <!-- chapter is always 2, whether or not a book has parts,  -->
+            <!-- and the outermost divisions of an article are 3.       -->
+            <xsl:variable name="level">
+                <xsl:apply-templates select="." mode="division-name"/>
+            </xsl:variable>
             <xsl:apply-templates select="." mode="solutions">
-                <xsl:with-param name="heading-level" select="count(ancestor::*[&STRUCTURAL-FILTER;]) + 1"/>
+                <xsl:with-param name="heading-level">
+                    <xsl:choose>
+                        <xsl:when test="$level = 'chapter'">2</xsl:when>
+                        <xsl:when test="$level = 'section'">3</xsl:when>
+                        <xsl:when test="$level = 'subsection'">4</xsl:when>
+                        <xsl:when test="$level = 'subsubsection'">5</xsl:when>
+                        <xsl:otherwise>6</xsl:otherwise>
+                    </xsl:choose>
+                </xsl:with-param>
             </xsl:apply-templates>
         </xsl:when>
         <xsl:otherwise>
