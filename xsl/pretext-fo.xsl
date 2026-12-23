@@ -573,8 +573,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- so the document title renders as a large, centered heading. -->
 <!-- The @role attributes here and below become PDF structure    -->
 <!-- tags (H1, H2, ...) in FOP's Tagged PDF output, the heading  -->
-<!-- outline PDF/UA and WCAG call for; division nesting means    -->
-<!-- levels are never skipped.                                   -->
+<!-- outline PDF/UA and WCAG call for.  See the "heading-tag"    -->
+<!-- template for the levels.                                    -->
 <xsl:template match="article|book">
     <xsl:apply-templates select="." mode="document-title-block"/>
     <xsl:apply-templates/>
@@ -640,8 +640,10 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                   font-weight="bold"
                   space-before="2.5em"
                   space-after="1em"
-                  keep-with-next.within-page="always"
-                  role="H{count(ancestor::*[&STRUCTURAL-FILTER;]) + 1}">
+                  keep-with-next.within-page="always">
+            <xsl:attribute name="role">
+                <xsl:apply-templates select="." mode="heading-tag"/>
+            </xsl:attribute>
             <xsl:apply-templates select="." mode="link-id-attribute"/>
             <xsl:apply-templates select="." mode="title-full"/>
         </fo:block>
@@ -668,7 +670,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:variable name="page-break">
         <xsl:apply-templates select="." mode="division-break"/>
     </xsl:variable>
-    <xsl:variable name="hN" select="count(ancestor::*[&STRUCTURAL-FILTER;]) + 1"/>
+    <xsl:variable name="heading-tag">
+        <xsl:apply-templates select="." mode="heading-tag"/>
+    </xsl:variable>
     <xsl:choose>
         <!-- "display" shape: "part" and "chapter" -->
         <xsl:when test="($level = 'part') or ($level = 'chapter')">
@@ -689,7 +693,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                       space-before="50pt"
                       space-after="40pt"
                       keep-with-next.within-page="always"
-                      role="H{$hN}">
+                      role="{$heading-tag}">
                 <xsl:if test="$level = 'part'">
                     <xsl:attribute name="text-align">center</xsl:attribute>
                 </xsl:if>
@@ -739,7 +743,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                       space-before="{$gap-before}"
                       space-after="{$gap-after}"
                       keep-with-next.within-page="always"
-                      role="H{$hN}">
+                      role="{$heading-tag}">
                 <xsl:if test="not($page-break = '')">
                     <xsl:attribute name="break-before">
                         <xsl:value-of select="$page-break"/>
@@ -755,6 +759,17 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             </fo:block>
         </xsl:otherwise>
     </xsl:choose>
+</xsl:template>
+
+<!-- The PDF structure tag of a division's heading: H1 is the title  -->
+<!-- of the document, and each enclosing division is one level more. -->
+<!-- "frontmatter" and "backmatter" print no heading, so they do not -->
+<!-- count.  Then a "preface" or an "appendix" is a peer of the      -->
+<!-- outermost divisions, as in the bookmarks, and no level is       -->
+<!-- skipped, a requirement of PDF/UA-1 [ISO 14289-1:2014, 7.4.2].   -->
+<xsl:template match="*" mode="heading-tag">
+    <xsl:text>H</xsl:text>
+    <xsl:value-of select="count(ancestor::*[(&STRUCTURAL-FILTER;) and not(self::frontmatter or self::backmatter)]) + 1"/>
 </xsl:template>
 
 <!-- The page break, if any, opening a division.  A chapter-level   -->
