@@ -264,8 +264,6 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <xsl:variable name="b-has-geogebra"     select="boolean($document-root//interactive[@platform='geogebra'])"/>
 <xsl:variable name="b-has-doenetml"     select="boolean($document-root//interactive[@platform='doenetml'])"/>
 <xsl:variable name="b-has-mermaid"      select="boolean($document-root//image[mermaid]|/image[mermaid])"/>
-<!-- 2018-04-06:  jsxgraph deprecated -->
-<xsl:variable name="b-has-jsxgraph"     select="boolean($document-root//jsxgraph)"/>
 <!-- Plural "annotations" is a child of "diagram" -->
 <xsl:variable name="b-has-prefigure-annotations" select="boolean($document-root//pf:prefigure/pf:diagram/pf:annotations)"/>
 <xsl:variable name="b-dynamics-static-seed" select="false()"/>
@@ -11418,56 +11416,6 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </script>
 </xsl:template>
 
-<!-- JSXGraph -->
-<!-- DEPRECATED (2018-04-06)                             -->
-<!-- Restrict edits to cosmetic, no functional change    -->
-<!-- Remove when continued maintenance becomes untenable -->
-<xsl:template match="jsxgraph">
-    <!-- interpret @width percentage and @aspect ratio -->
-    <xsl:variable name="width-percent">
-        <xsl:apply-templates select="." mode="get-width-percentage" />
-    </xsl:variable>
-    <xsl:variable name="width-fraction">
-        <xsl:value-of select="substring-before($width-percent,'%') div 100" />
-    </xsl:variable>
-    <xsl:variable name="aspect-ratio">
-        <xsl:apply-templates select="." mode="get-aspect-ratio">
-            <xsl:with-param name="default-aspect" select="'1:1'" />
-        </xsl:apply-templates>
-    </xsl:variable>
-    <!-- these are now standardized templates -->
-    <xsl:variable name="local-design-width">
-        <xsl:apply-templates select="." mode="get-design-width" />
-    </xsl:variable>
-    <xsl:variable name="width"  select="$local-design-width * $width-fraction" />
-    <xsl:variable name="height" select="$local-design-width * $width-fraction div $aspect-ratio" />
-    <!-- the div to hold the JSX output -->
-    <xsl:element name="div">
-        <xsl:attribute name="id">
-            <xsl:apply-templates select="." mode="unique-id" />
-        </xsl:attribute>
-        <xsl:attribute name="class">
-            <xsl:text>jxgbox</xsl:text>
-        </xsl:attribute>
-        <xsl:attribute name="style">
-            <xsl:text>width:</xsl:text>
-            <xsl:value-of select="$width" />
-            <xsl:text>px; height:</xsl:text>
-            <xsl:value-of select="$height" />
-            <xsl:text>px;</xsl:text>
-        </xsl:attribute>
-    </xsl:element>
-    <!-- the script to hold the code                       -->
-    <!-- JSXGraph code must reference the id on the div,   -->
-    <!-- so ideally an xml:id specifies this in the source -->
-    <xsl:element name="script">
-        <xsl:call-template name="sanitize-text">
-            <xsl:with-param name="text" select="input" />
-        </xsl:call-template>
-    </xsl:element>
-    <xsl:copy-of select="controls" />
-</xsl:template>
-
 <!-- ########################## -->
 <!-- WeBWorK Embedded Exercises -->
 <!-- ########################## -->
@@ -11849,7 +11797,6 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:call-template name="syntax-highlight"/>
     <xsl:call-template name="hypothesis-annotation" />
     <xsl:call-template name="geogebra" />
-    <xsl:call-template name="jsxgraph" />
     <xsl:call-template name="mermaid-header" />
 </xsl:variable>
 
@@ -15162,14 +15109,6 @@ TODO:
         <!-- as anything but the string "false", so the publisher's "no"    -->
         <!-- must be stringified as "false" rather than passed through.     -->
         <script defer="defer" src="{$doenet-coordinator-url}" data-iframe-selector="iframe[data-doenet-coordinate]" data-max-live-viewers="{$doenetml-max-live-viewers}" data-max-concurrent-boots="{$doenetml-max-concurrent-boots}" data-shared-core-workers="{$b-doenetml-shared-core-workers}"></script>
-    </xsl:if>
-</xsl:template>
-
-<!-- JSXGraph -->
-<xsl:template name="jsxgraph">
-    <xsl:if test="$b-has-jsxgraph">
-        <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/jsxgraph/0.99.6/jsxgraph.css" />
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/jsxgraph/0.99.6/jsxgraphcore.js"></script>
     </xsl:if>
 </xsl:template>
 
