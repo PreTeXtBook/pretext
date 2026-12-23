@@ -369,6 +369,18 @@ systems.
                 </description>
             </image>
 
+            <p>The <attr>source</attr> of an <c>image</c> is a location within the project's external directory, so a url there draws an error, whether it begins with a scheme or with <c>//</c>.</p>
+
+            <p>A url with a scheme.</p>
+            <image source="https://example.com/plot.png">
+                <shortdescription>A picture kept somewhere else</shortdescription>
+            </image>
+
+            <p>A url with no scheme.</p>
+            <image source="//example.com/plot.png">
+                <shortdescription>A picture kept somewhere else</shortdescription>
+            </image>
+
         </section>
 
         <section>
