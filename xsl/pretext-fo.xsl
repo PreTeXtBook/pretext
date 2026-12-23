@@ -2517,8 +2517,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- Born-in-source images live in kind-specific subdirectories  -->
 <!-- of the generated directory, with filenames decided by the   -->
 <!-- "image-source-basename" machinery, as manufactured SVG;     -->
-<!-- companion generation components produce the files.  (A 3-D  -->
-<!-- "sageplot" has no useful print representation yet.)         -->
+<!-- companion generation components produce the files.  A 3-D    -->
+<!-- "sageplot" is a PNG, the only static format Sage makes.     -->
 <xsl:template match="image[latex-image]|image[sageplot]|image[asymptote]|image[pf:prefigure]|image[mermaid]" mode="image-filename">
     <xsl:value-of select="$generated-directory"/>
     <xsl:choose>
@@ -2542,6 +2542,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:choose>
         <xsl:when test="pf:prefigure">
             <xsl:text>-11.svg</xsl:text>
+        </xsl:when>
+        <xsl:when test="sageplot/@variant = '3d'">
+            <xsl:text>.png</xsl:text>
         </xsl:when>
         <xsl:otherwise>
             <xsl:text>.svg</xsl:text>
