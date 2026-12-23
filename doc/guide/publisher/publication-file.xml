@@ -209,6 +209,40 @@
                 cross-references of your article agree with the journal's pages.  You will
                 see a warning if your publication file sets any numbering.
             </p>
+
+            <p>
+                Some journals leave divisions unnumbered: <pubtitle>Mathematics Magazine</pubtitle>
+                and <pubtitle>The College Mathematics Journal</pubtitle> number no divisions, and
+                <pubtitle>The American Mathematical Monthly</pubtitle> numbers sections but not
+                subsections.  A cross-reference to an unnumbered division has no number to print,
+                so give its <tag>xref</tag> the attribute <attr>text</attr> with the value
+                <c>title</c> (<xref ref="topic-cross-referencing"/>), and it prints the title of
+                the division instead.
+            </p>
+
+            <p>
+                The journal styles are prepared for the <c>pdflatex</c> engine, while <pretext/>
+                uses <c>xelatex</c> unless told otherwise.  Under <c>xelatex</c> an article may not
+                look as its journal intends, or may not compile at all: the journals of the
+                Mathematical Association of America come out in Latin Modern rather than their
+                Times, and the class of the Society for Industrial and Applied Mathematics
+                (<init>SIAM</init>) stops with an error.  So build an article
+                for a journal with <c>pdflatex</c>, by giving its target the attribute
+                <attr>latex-engine</attr> with the value <c>pdflatex</c>
+                (<xref ref="cli-project-manifest"/>).
+            </p>
+
+            <p>
+                A journal's style usually relies on a class or package that the journal provides.
+                A build of a <init>PDF</init> downloads that file, and keeps a copy in the
+                <c>latex-packages</c> folder of your generated directory
+                (<xref ref="processing-directory-management"/>), in a folder named for the journal's
+                style, so that later builds need no download.  A journal's server may refuse the
+                download, as the server of <init>SIAM</init> does, and then the build stops with
+                an error.  In that case, get the file from the journal yourself and put it in that
+                folder.  For <pubtitle>SIAM Review</pubtitle>, the file <c>siamart251216.cls</c>
+                goes in <c>latex-packages/siam</c>.
+            </p>
         </subsection>
 
         <subsection xml:id="common-csl">

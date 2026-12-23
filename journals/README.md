@@ -44,3 +44,16 @@ A journal whose class or package fixes how divisions, blocks, or equations are n
 - A comment beside the element says where each entry comes from, such as the line of the journal's package that sets it.
 - A texstyle file that extends another inherits the element of its base, unless it has a `numbering` element of its own.
 - The sample research article, `examples/sample-research-article`, has a publication file for each journal style, to test this.
+
+## Texstyle features for journals with their own conventions
+
+Any texstyle file may use these, which serve journals such as those of the Mathematical Association of America.
+
+- `<ptx-preamble main-font="journal">`: the journal's class or package sets the text font (as `mathmag.sty` sets Times), so under pdflatex PreTeXt keeps the T1 font encoding but does not load Latin Modern.
+- `<appendices>`: the first appendix is preceded by `\appendix`, or by the command named in `@cmd` (without its backslash); inside an environment (`@env`) nothing more is written.  Each appendix is a `\section`.  `@title-prefix` (for example `"Appendix: "`) goes before each appendix title, for journals whose sections are unnumbered.
+- `<biographies>`: authors' biographies, from `author/biography`, for journals that set them at the end of an article.  The children are applied once for each author who has a biography, as in an `<author-list>`, with `<ptx-personname/>` and `<ptx-biography/>` available.  `@env` or `@heading` wraps the list, and nothing is written if no author has a biography.
+- `<text>` may be a child of `<texstyle>` itself, for raw LaTeX between other elements, as in the Monthly's submission title page.
+- The `theorem` counter, which theorem-like environments share, resets at the division where the numbering of blocks resets: the journal's numbering when its texstyle file has a `numbering` element, and otherwise the publication file's.
+- `<ptx-email before="(" after=")"/>`: the text of `@before` and `@after` is written only when the author has an email, so an author without one leaves no empty parentheses.
+- `<mainmatter title-punctuation="yes"/>`: the titles of sections, subsections, and subsubsections end with a period, for a journal whose template has its authors type one, as the Monthly's does for its run-in headings.  The same attribute on `<appendices>` does this for the titles of appendices.  A title that already ends with a question mark or an exclamation point gets no period, and a cross-reference by title does not include the period.
+- A `<keywords>` with `<keywords>` children wraps them, in an environment (`@env`) or after a heading (`@heading`).  The wrapper is written only when the document has keywords with the `@authority` that one of the children asks for, so an article without keywords gets no empty environment.

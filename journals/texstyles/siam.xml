@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--********************************************************************
+Copyright (C) 2026  Robert A. Beezer
+
+This file is part of PreTeXt.
+
+PreTeXt is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 2 or version 3 of the
+License (at your option).
+
+PreTeXt is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
+*****************************************************************-->
+<texstyle>
+    <metadata>
+        <code>siam</code>
+        <name>SIAM journals</name>
+        <publisher>Society for Industrial and Applied Mathematics</publisher>
+        <!-- SIAM's server answers an automated request with a challenge -->
+        <!-- (HTTP 403), so a build cannot download the class.  An       -->
+        <!-- author gets "siamart_251216.zip" from SIAM's page of macros -->
+        <!-- and puts the class in the folder "latex-packages/siam" of   -->
+        <!-- the generated directory, where a build finds it.            -->
+        <required-files>
+            <file name="siamart251216.cls" href="https://epubs.siam.org/pb-assets/macros/standard/siamart251216.cls"/>
+        </required-files>
+        <!-- The class compiles only with pdflatex.  For any engine that -->
+        <!-- does not write a PDF as pdflatex does, xelatex included, it -->
+        <!-- loads "breakurl" and "hypdvips", which are for dvips.       -->
+        <latex-engine command="pdflatex"/>
+
+        <style-author>Oscar Levin</style-author>
+        <date>2026-12-14</date>
+    </metadata>
+
+    <!-- The class, siamart251216.cls, numbers theorems, equations,    -->
+    <!-- figures, tables, and algorithms within sections, each with    -->
+    <!-- "\numberwithin{...}{section}", unless an option ("onethmnum", -->
+    <!-- "oneeqnum", "onefignum", "onetabnum", "onealgnum") numbers it -->
+    <!-- through the article.  SIAM's template, ex_article.tex, passes -->
+    <!-- "onefignum" and "onetabnum", and so does the "documentclass"  -->
+    <!-- below.  The theorem-like environments of the class share the  -->
+    <!-- "theorem" counter ("\newsiamthm").  Divisions are numbered to -->
+    <!-- the default depth ("secnumdepth" is 3).                       -->
+    <numbering>
+        <blocks level="1"/>
+        <equations level="1"/>
+        <footnotes level="0"/>
+        <figures level="0" distinct="yes"/>
+    </numbering>
+
+    <documentclass name="siamart251216" opt="review,hidelinks,onefignum,onetabnum"/>
+
+    <!-- The class loads "ntheorem", "hyperref", "cleveref", "xcolor", -->
+    <!-- and "algorithm".  It defines "theorem", "lemma", "corollary", -->
+    <!-- "proposition", "definition", and "proof", and PreTeXt defines -->
+    <!-- the rest on the "theorem" counter.  An "algorithm" is left    -->
+    <!-- out, since the class has a floating environment of that name. -->
+    <!-- So a PreTeXt "algorithm" is not supported: it lands in the    -->
+    <!-- float, where one with a title does not compile.               -->
+    <ptx-preamble>
+        <theoremstyle name="plain" define-counter="no" environments="claim, fact, identity, conjecture, axiom, principle, heuristic, hypothesis, assumption, openproblem, openquestion, question, activity, exercise, inlineexercise, investigation, exploration, problem, example, project, remark, warning, convention, insight, note, observation, computation, technology, data"/>
+    </ptx-preamble>
+
+    <!-- The running heads: a short title, and the authors -->
+    <title cmd="headers">
+        <arg><ptx-short-title/></arg>
+        <arg>
+            <author-list sep=", ">
+                <ptx-personname/>
+            </author-list>
+        </arg>
+    </title>
+
+    <!-- The article-level support is a "\funding" in a "\thanks" on the title -->
+    <title cmd="title">
+        <arg>
+            <ptx-title/>
+            <support cmd="thanks">
+                <arg>
+                    <text>\funding{</text>
+                    <ptx-bibinfo-support/>
+                    <text>}</text>
+                </arg>
+            </support>
+        </arg>
+    </title>
+
+    <!-- Each author is a name with a "\thanks" giving the affiliation -->
+    <!-- and, when there is one, the email.  The affiliation ends its  -->
+    <!-- line, so "\unskip" keeps the period against it when there is  -->
+    <!-- no email.                                                     -->
+    <author cmd="author">
+        <arg>
+            <author-list sep="\and">
+                <ptx-personname/>
+                <fntext cmd="thanks">
+                    <arg>
+                        <ptx-affiliation sep=", "/>
+                        <ptx-email before="(\email{" after="})"/>
+                        <text>\unskip.</text>
+                    </arg>
+                </fntext>
+            </author-list>
+        </arg>
+    </author>
+
+    <begin-document/>
+
+    <maketitle/>
+
+    <abstract env="abstract">
+        <ptx-abstract/>
+    </abstract>
+
+    <keywords env="keywords">
+        <keywords authority="author" sep=", "/>
+    </keywords>
+
+    <keywords env="MSCcodes">
+        <keywords authority="msc" sep=", "/>
+    </keywords>
+
+    <mainmatter/>
+
+    <appendices/>
+
+    <acknowledgments heading="\section*{Acknowledgments}"/>
+
+    <bibliography/>
+
+    <end-document/>
+</texstyle>

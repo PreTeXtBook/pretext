@@ -42,6 +42,12 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
   </journal>
 
   <journal>
+    <code>siam</code>
+    <name>SIAM journals</name>
+    <publisher>Society for Industrial and Applied Mathematics</publisher>
+  </journal>
+
+  <journal>
     <code>springer-nature</code>
     <name>Springer Nature journals</name>
     <publisher>Springer Nature</publisher>
@@ -64,11 +70,25 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
   </journal>
 
   <journal>
+    <code>amer-math-monthly</code>
+    <name>The American Mathematical Monthly</name>
+    <publisher>Mathematical Association of America</publisher>
+    <citation-stylesheet-language style="taylor-and-francis-national-library-of-medicine"/>
+  </journal>
+
+  <journal>
     <code>bull-amer-math-soc</code>
     <name>Bulletin (New Series) of the American Mathematical Society</name>
     <publisher>American Mathematical Society</publisher>
     <citation-stylesheet-language style="american-mathematical-society-numeric"/>
     <method dependent="yes"/>
+  </journal>
+
+  <journal>
+    <code>college-math-j</code>
+    <name>The College Mathematics Journal</name>
+    <publisher>Mathematical Association of America</publisher>
+    <citation-stylesheet-language style="taylor-and-francis-national-library-of-medicine"/>
   </journal>
 
   <journal>
@@ -119,6 +139,13 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
   </journal>
 
   <journal>
+    <code>math-mag</code>
+    <name>Mathematics Magazine</name>
+    <publisher>Mathematical Association of America</publisher>
+    <citation-stylesheet-language style="taylor-and-francis-national-library-of-medicine"/>
+  </journal>
+
+  <journal>
     <code>quart-appl-math</code>
     <name>Quarterly of Applied Mathematics</name>
     <publisher>American Mathematical Society</publisher>
@@ -140,6 +167,13 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <publisher>American Mathematical Society</publisher>
     <citation-stylesheet-language style="american-mathematical-society-numeric"/>
     <method dependent="yes"/>
+  </journal>
+
+  <journal>
+    <code>siam-rev</code>
+    <name>SIAM Review</name>
+    <publisher>Society for Industrial and Applied Mathematics</publisher>
+    <method texstyle="siam"/>
   </journal>
 
   <journal>
