@@ -5923,7 +5923,7 @@
             <title><pretext /> provided accessibility features</title>
 
 
-        <p>Continuing our discussion from <xref ref="overview-accessibility" /> we begin by listing features of our conversions to <init>HTML</init> and <init>EPUB</init> which happen automatically.  These come in part from the recommendations at the <url href="https://www.w3.org/WAI/standards-guidelines/wcag/" visual="www.w3.org/WAI/standards-guidelines/wcag/">Web Content Accessibility Guidelines</url> of the Web Accessibility Initiative.<dl width="narrow">
+        <p>Continuing our discussion from <xref ref="overview-accessibility" /> we begin by listing accessibility features our conversions provide automatically.  The <init>HTML</init> and <init>EPUB</init> features come in part from the recommendations at the <url href="https://www.w3.org/WAI/standards-guidelines/wcag/" visual="www.w3.org/WAI/standards-guidelines/wcag/">Web Content Accessibility Guidelines</url> of the Web Accessibility Initiative.<dl width="narrow">
             <li>
                 <title>HTML</title>
                 <p>Wherever possible we supply <init>HTML</init> elements and attributes that will be interpreted sensibly by a screen reader in the absence of the visual styling provided by <init>CSS</init>.  This means we are very careful about the role of headings (<c>h1</c> through <c>h6</c>) for screenreaders, both for divisions and the block elements they contain.  We provide HTML that passes validation checks.  And so on.  Employing attributes from the <url href="https://www.w3.org/WAI/standards-guidelines/aria/" visual="www.w3.org/WAI/standards-guidelines/aria/">Accessible Rich Internet Applications</url> suite of web standards (<init>ARIA</init>) will go a long way to improving accessibility.  This work is on-going, as of 2021-11-03.</p>
@@ -5931,6 +5931,10 @@
             <li>
                 <title>EPUB</title>
                 <p>The conversion to <init>EPUB</init> works toward <init>EPUB</init> Accessibility 1.1, the standard for an accessible electronic book.  Images carry alternative text, every page declares a language, and headings follow the structure of your divisions.  Footnotes, the table of contents, and the landmarks of the navigation carry the roles a screen reader understands.  Mathematics always has a text form: speech as the name of each image of mathematics, or MathML.  A wide program listing or table can be scrolled from the keyboard.  The package of the <init>EPUB</init> describes the accessibility of the book, from your source and from your declarations (<xref ref="subsec-accessibility-declarations"/>).  For details, and for checking an <init>EPUB</init>, see <xref ref="epub-accessibility"/>.</p>
+            </li>
+            <li>
+                <title>PDF via XSL-FO</title>
+                <p>The experimental <init>XSL-FO</init> conversion works toward <init>PDF/UA</init>, the standard for an accessible <init>PDF</init>.  It creates a tagged <init>PDF</init> with fully embedded fonts, records the document's language and title, creates bookmarks for divisions, and tags their headings by level.  The alternative text of an image is its <tag>shortdescription</tag>, and the alternative text of mathematics is speech, from MathJax and the Speech Rule Engine.  An image with <attr>decorative</attr> set to <c>yes</c> becomes a <init>PDF</init> artifact that assistive technology can skip.  See <xref ref="pdf-xsl-fo"/> for details.</p>
             </li>
             <li>
                 <title>Mathematics</title>
