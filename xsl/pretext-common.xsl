@@ -12162,6 +12162,13 @@ http://andrewmccarthy.ie/2014/11/06/swung-dash-in-latex/
         <xsl:with-param name="message" select="'the &quot;elements&quot; attribute of a &quot;list-of&quot; now names a type of &quot;exercise&quot; the way a publication file does: &quot;exercise-inline&quot;, &quot;exercise-divisional&quot;, &quot;exercise-worksheet&quot;, or &quot;exercise-reading&quot;.  The one-word names are deprecated, and will continue to be honored'"/>
     </xsl:call-template>
     <!--  -->
+    <!-- 2026-12-23  "jsxgraph" is ignored, after 2018-04-06 deprecation -->
+    <xsl:call-template name="deprecation-message">
+        <xsl:with-param name="occurrences" select="&quot;$document-root//jsxgraph&quot;" />
+        <xsl:with-param name="date-string" select="'2026-12-23'" />
+        <xsl:with-param name="message" select="'the &quot;jsxgraph&quot; element is being ignored, after a deprecation period starting from 2018-04-06.  The graph will not appear in any output.  Please convert to an &quot;interactive&quot; element with a &quot;@platform&quot; attribute set to &quot;jsxgraph&quot;.  Move the code into a file named by the &quot;@source&quot; attribute of the &quot;interactive&quot;, and move the &quot;@xml:id&quot; onto a contained &quot;slate&quot; with a &quot;@surface&quot; attribute set to &quot;jsxboard&quot;'"/>
+    </xsl:call-template>
+    <!--  -->
     <!-- End of the chronological sequence: a new entry goes just above. -->
 </xsl:template>
 

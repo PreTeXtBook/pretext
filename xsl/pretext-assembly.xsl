@@ -3813,6 +3813,12 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </p>
 </xsl:template>
 
+<!-- 2026-12-23  "jsxgraph" killed, from 2018-04-06 deprecation -->
+
+<!-- The replacement is an "interactive" with a "jsxgraph" platform, -->
+<!-- and the deprecation warning says so.                            -->
+<xsl:template match="jsxgraph" mode="repair"/>
+
 <!-- ########## -->
 <!-- Enrichment -->
 <!-- ########## -->
