@@ -840,9 +840,19 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- count.  Then a "preface" or an "appendix" is a peer of the      -->
 <!-- outermost divisions, as in the bookmarks, and no level is       -->
 <!-- skipped, a requirement of PDF/UA-1 [ISO 14289-1:2014, 7.4.2].   -->
+<!-- H6 is the deepest of the standard heading tags                  -->
+<!-- [ISO 32000-1:2008, 14.8.4], so any deeper division repeats H6.  -->
 <xsl:template match="*" mode="heading-tag">
+    <xsl:variable name="depth" select="count(ancestor::*[(&STRUCTURAL-FILTER;) and not(self::frontmatter or self::backmatter)]) + 1"/>
     <xsl:text>H</xsl:text>
-    <xsl:value-of select="count(ancestor::*[(&STRUCTURAL-FILTER;) and not(self::frontmatter or self::backmatter)]) + 1"/>
+    <xsl:choose>
+        <xsl:when test="$depth &lt; 7">
+            <xsl:value-of select="$depth"/>
+        </xsl:when>
+        <xsl:otherwise>
+            <xsl:text>6</xsl:text>
+        </xsl:otherwise>
+    </xsl:choose>
 </xsl:template>
 
 <!-- The page break, if any, opening a division.  A chapter-level   -->
