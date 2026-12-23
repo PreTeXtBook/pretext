@@ -651,7 +651,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </fo:block>
 </xsl:template>
 
-<!-- The "abstract", indented, with a run-in localized heading. -->
+<!-- The "abstract", indented, with a run-in localized heading.  -->
+<!-- The keywords and support of an article follow, as in the    -->
+<!-- HTML conversion; those of a book are in its front colophon. -->
 <xsl:template match="abstract">
     <fo:block margin-left="2.5em" margin-right="2.5em" space-before="1em" space-after="1em">
         <xsl:apply-templates select="." mode="link-id-attribute"/>
@@ -665,6 +667,12 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <xsl:call-template name="heading-then-content">
             <xsl:with-param name="heading" select="$heading"/>
         </xsl:call-template>
+        <xsl:if test="$bibinfo/keywords|$bibinfo/support">
+            <fo:block space-before="1em">
+                <xsl:apply-templates select="$bibinfo/keywords"/>
+                <xsl:apply-templates select="$bibinfo/support"/>
+            </fo:block>
+        </xsl:if>
     </fo:block>
 </xsl:template>
 
