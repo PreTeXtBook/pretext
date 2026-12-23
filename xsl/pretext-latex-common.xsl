@@ -7132,11 +7132,6 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:text>{\ptxmono{c3d.libretexts.org/CalcPlot3D/index.html}}&#xa;</xsl:text>
 </xsl:template>
 
-<!-- JSXGraph -->
-<xsl:template match="jsxgraph">
-    <xsl:text>\par\smallskip\centerline{A deprecated JSXGraph interactive demonstration goes here in interactive output.}\smallskip&#xa;</xsl:text>
-</xsl:template>
-
 <!-- A "sidebyside" as the first content of "paragraphs" follows -->
 <!-- the run-in title, and each token below is load-bearing, by  -->
 <!-- measurement: dropping "\leavevmode" un-indents the first    -->
