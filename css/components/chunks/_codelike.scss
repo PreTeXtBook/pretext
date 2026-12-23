@@ -21,7 +21,7 @@
   font-family: var(--font-monospace);
   background: var(--code-background);
   font-size: .93rem;
-  line-height: 1.2;
+  line-height: var(--code-line-height, 1.35);
 }
 
 @mixin code-inline-spacing {
@@ -66,6 +66,14 @@
   @include code-inline-spacing();
 }
 
+// a "program" or "pf", which Runestone's code highlighter colors
+[data-syntax-highlight-language] {
+  tab-size: 4;
+}
+
+.code-inline[data-syntax-highlight-language] {
+  border: 1px solid color-mix(in oklab, var(--code-inline-background) 50%, #888);
+}
 
 .prompt.unselectable {
   user-select: none;

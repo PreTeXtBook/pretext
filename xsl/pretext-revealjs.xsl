@@ -147,6 +147,33 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- the "level" template wasn't working right for a "slideshow".) -->
 <xsl:variable name="toc-cache-rtf" select="''"/>
 
+<!-- Runestone's code highlighter colors programs, on its own: a  -->
+<!-- slideshow loads no other part of Runestone.  Code stays light -->
+<!-- ("data-color-scheme"), as slides have no dark mode to follow. -->
+<!-- An embedded slideshow is a single file, so it loads the       -->
+<!-- highlighter from Runestone's CDN, needing the network for     -->
+<!-- color (but not to show the code).  The script tag carries an  -->
+<!-- attribute besides "src", so embedding leaves it alone.        -->
+<xsl:template name="reveal-syntax-highlight">
+    <xsl:if test="$document-root//program|$document-root//pf">
+        <script data-color-scheme="light">
+            <xsl:attribute name="src">
+                <xsl:choose>
+                    <xsl:when test="$b-reveal-embedded-resources">
+                        <xsl:text>https://runestone.academy/cdn/runestone/</xsl:text>
+                        <xsl:value-of select="$rs-version"/>
+                        <xsl:text>/</xsl:text>
+                    </xsl:when>
+                    <xsl:otherwise>
+                        <xsl:text>_static/</xsl:text>
+                    </xsl:otherwise>
+                </xsl:choose>
+                <xsl:text>prefix-code-highlight.js</xsl:text>
+            </xsl:attribute>
+        </script>
+    </xsl:if>
+</xsl:template>
+
 <!-- Write the infrastructure for a page -->
 <xsl:template match="slideshow">
     <xsl:call-template name="converter-blurb-html" />
@@ -160,7 +187,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
             <xsl:call-template name="sagecell-code" />
             <xsl:apply-templates select="." mode="sagecell" />
-            <xsl:call-template name="syntax-highlight"/>
+            <xsl:call-template name="reveal-syntax-highlight"/>
 
             <!-- load reveal.js resources; w/ v 6.x                 -->
             <!-- paths are relative to the distribution's "dist"    -->
