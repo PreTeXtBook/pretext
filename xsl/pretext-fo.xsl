@@ -725,6 +725,10 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <xsl:if test="$level = 'part'">
                     <xsl:attribute name="text-align">center</xsl:attribute>
                 </xsl:if>
+                <!-- the byline carries the space instead -->
+                <xsl:if test="author">
+                    <xsl:attribute name="space-after">0pt</xsl:attribute>
+                </xsl:if>
                 <xsl:if test="not($page-break = '')">
                     <xsl:attribute name="break-before">
                         <xsl:value-of select="$page-break"/>
@@ -743,6 +747,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     <xsl:apply-templates select="." mode="title-full"/>
                 </fo:block>
             </fo:block>
+            <xsl:apply-templates select="." mode="author-byline">
+                <xsl:with-param name="font-size" select="'127%'"/>
+                <xsl:with-param name="space-after" select="'40pt'"/>
+                <xsl:with-param name="b-centered" select="$level = 'part'"/>
+            </xsl:apply-templates>
         </xsl:when>
         <!-- "hang" shape: "section" through "paragraph" level -->
         <xsl:otherwise>
@@ -772,6 +781,10 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                       space-after="{$gap-after}"
                       keep-with-next.within-page="always"
                       role="{$heading-tag}">
+                <!-- the byline carries the space instead -->
+                <xsl:if test="author">
+                    <xsl:attribute name="space-after">0pt</xsl:attribute>
+                </xsl:if>
                 <xsl:if test="not($page-break = '')">
                     <xsl:attribute name="break-before">
                         <xsl:value-of select="$page-break"/>
@@ -785,8 +798,40 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 </xsl:if>
                 <xsl:apply-templates select="." mode="title-full"/>
             </fo:block>
+            <xsl:apply-templates select="." mode="author-byline">
+                <xsl:with-param name="font-size">
+                    <xsl:choose>
+                        <xsl:when test="$level = 'section'">109%</xsl:when>
+                        <xsl:otherwise>100%</xsl:otherwise>
+                    </xsl:choose>
+                </xsl:with-param>
+                <xsl:with-param name="space-after" select="$gap-after"/>
+                <xsl:with-param name="b-centered" select="false()"/>
+            </xsl:apply-templates>
         </xsl:otherwise>
     </xsl:choose>
+</xsl:template>
+
+<!-- The "author" of a division, or several in a list, just below    -->
+<!-- the title, with sizes from the LaTeX conversion.  The names are -->
+<!-- not part of the heading, as in HTML, so this block follows the  -->
+<!-- block tagged as a heading.                                      -->
+<xsl:template match="*" mode="author-byline">
+    <xsl:param name="font-size"/>
+    <xsl:param name="space-after"/>
+    <xsl:param name="b-centered"/>
+
+    <xsl:if test="author">
+        <fo:block font-size="{$font-size}"
+                  font-weight="bold"
+                  space-after="{$space-after}"
+                  keep-with-next.within-page="always">
+            <xsl:if test="$b-centered">
+                <xsl:attribute name="text-align">center</xsl:attribute>
+            </xsl:if>
+            <xsl:apply-templates select="author" mode="name-list"/>
+        </fo:block>
+    </xsl:if>
 </xsl:template>
 
 <!-- The PDF structure tag of a division's heading: H1 is the title  -->
@@ -4911,7 +4956,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         self::q or self::sq or self::dblbrackets or self::angles or
         self::c or self::cline or self::tag or self::tage or self::attr or self::today or self::timeofday or self::pi:localize or
         self::sharp or self::flat or self::natural or self::doublesharp or self::doubleflat or
-        self::origins or
+        self::origins or self::author or self::editor or
         self::xref or self::index-list or self::notation-list or self::list-of)]">
     <xsl:message>PTX:FO-TODO: <xsl:value-of select="local-name()"/> (child of "<xsl:value-of select="local-name(parent::*)"/>")</xsl:message>
     <xsl:apply-templates select="*"/>
