@@ -2942,10 +2942,10 @@ Book (with parts), "section" at level 3
 <!--       is handled as in case 1, relative to the available width       -->
 <!--       where it sits.                                                 -->
 <!--                                                                      -->
-<!-- Entirely similar for jsxgraph, audio, video, interactive and slate,  -->
+<!-- Entirely similar for audio, video, interactive and slate,            -->
 <!-- but we do not consult default *image* width in docinfo               -->
 
-<xsl:template match="image[not(&SBS-LAYOUT-FILTER;)]|audio[not(&SBS-LAYOUT-FILTER;)]|video[not(&SBS-LAYOUT-FILTER;)]|jsxgraph[not(&SBS-LAYOUT-FILTER;)]|interactive[not(&SBS-LAYOUT-FILTER;)]|slate[not(&SBS-LAYOUT-FILTER;)]" mode="get-width-percentage">
+<xsl:template match="image[not(&SBS-LAYOUT-FILTER;)]|audio[not(&SBS-LAYOUT-FILTER;)]|video[not(&SBS-LAYOUT-FILTER;)]|interactive[not(&SBS-LAYOUT-FILTER;)]|slate[not(&SBS-LAYOUT-FILTER;)]" mode="get-width-percentage">
     <!-- find it first -->
     <xsl:variable name="raw-width">
         <xsl:choose>
@@ -3006,7 +3006,7 @@ Book (with parts), "section" at level 3
 <!-- Widths from sidebyside layouts have been error-checked as input    -->
 
 <!-- a panel of a sidebyside, or the content of a stack or figure panel -->
-<xsl:template match="audio[&SBS-LAYOUT-FILTER;]|video[&SBS-LAYOUT-FILTER;]|jsxgraph[&SBS-LAYOUT-FILTER;]|interactive[&SBS-LAYOUT-FILTER;]|slate[&SBS-LAYOUT-FILTER;]|image[asymptote and (&SBS-LAYOUT-FILTER;)]|image[sageplot and (&SBS-LAYOUT-FILTER;)]" mode="get-width-percentage">
+<xsl:template match="audio[&SBS-LAYOUT-FILTER;]|video[&SBS-LAYOUT-FILTER;]|interactive[&SBS-LAYOUT-FILTER;]|slate[&SBS-LAYOUT-FILTER;]|image[asymptote and (&SBS-LAYOUT-FILTER;)]|image[sageplot and (&SBS-LAYOUT-FILTER;)]" mode="get-width-percentage">
     <!-- in a side-by-side, get layout, locate in layout -->
     <!-- and get width.  The layout-parameters template  -->
     <!-- will analyze an enclosing sbsgroup              -->
@@ -3032,7 +3032,7 @@ Book (with parts), "section" at level 3
 <!-- Input:  "width:height", or decimal width/height -->
 <!-- Return: real number as fraction width/height    -->
 <!-- Totally blank means nothing could be determined -->
-<xsl:template match="slate|interactive|jsxgraph|audio|video|image[asymptote]|image[sageplot]" mode="get-aspect-ratio">
+<xsl:template match="slate|interactive|audio|video|image[asymptote]|image[sageplot]" mode="get-aspect-ratio">
     <xsl:param name="default-aspect" select="''" />
 
     <!-- look to element first, then to supplied default          -->
@@ -12160,6 +12160,13 @@ http://andrewmccarthy.ie/2014/11/06/swung-dash-in-latex/
         <xsl:with-param name="occurrences" select="&quot;$document-root//list-of[contains(@elements, 'inlineexercise') or contains(@elements, 'divisionexercise') or contains(@elements, 'divisionalexercise') or contains(@elements, 'worksheetexercise') or contains(@elements, 'readingquestion')]&quot;" />
         <xsl:with-param name="date-string" select="'2026-09-22'" />
         <xsl:with-param name="message" select="'the &quot;elements&quot; attribute of a &quot;list-of&quot; now names a type of &quot;exercise&quot; the way a publication file does: &quot;exercise-inline&quot;, &quot;exercise-divisional&quot;, &quot;exercise-worksheet&quot;, or &quot;exercise-reading&quot;.  The one-word names are deprecated, and will continue to be honored'"/>
+    </xsl:call-template>
+    <!--  -->
+    <!-- 2026-12-23  "jsxgraph" is ignored, after 2018-04-06 deprecation -->
+    <xsl:call-template name="deprecation-message">
+        <xsl:with-param name="occurrences" select="&quot;$document-root//jsxgraph&quot;" />
+        <xsl:with-param name="date-string" select="'2026-12-23'" />
+        <xsl:with-param name="message" select="'the &quot;jsxgraph&quot; element is being ignored, after a deprecation period starting from 2018-04-06.  The graph will not appear in any output.  Please convert to an &quot;interactive&quot; element with a &quot;@platform&quot; attribute set to &quot;jsxgraph&quot;.  Move the code into a file named by the &quot;@source&quot; attribute of the &quot;interactive&quot;, and move the &quot;@xml:id&quot; onto a contained &quot;slate&quot; with a &quot;@surface&quot; attribute set to &quot;jsxboard&quot;'"/>
     </xsl:call-template>
     <!--  -->
     <!-- End of the chronological sequence: a new entry goes just above. -->
