@@ -2496,10 +2496,22 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <xsl:with-param name="filename" select="$location"/>
         </xsl:call-template>
     </xsl:variable>
-    <xsl:value-of select="$location"/>
-    <xsl:if test="$extension = ''">
-        <xsl:text>.svg</xsl:text>
-    </xsl:if>
+    <xsl:choose>
+        <xsl:when test="$extension = ''">
+            <xsl:value-of select="$location"/>
+            <xsl:text>.svg</xsl:text>
+        </xsl:when>
+        <!-- A plot of a STACK exercise is named as a PDF, which FOP     -->
+        <!-- 2.10 cannot read.  An SVG and a PNG are made with the PDF,  -->
+        <!-- and the SVG has only a @viewBox (see above), so use the PNG -->
+        <xsl:when test="@pi:generated and ($extension = 'pdf')">
+            <xsl:value-of select="substring($location, 1, string-length($location) - 4)"/>
+            <xsl:text>.png</xsl:text>
+        </xsl:when>
+        <xsl:otherwise>
+            <xsl:value-of select="$location"/>
+        </xsl:otherwise>
+    </xsl:choose>
 </xsl:template>
 
 <!-- Born-in-source images live in kind-specific subdirectories  -->
