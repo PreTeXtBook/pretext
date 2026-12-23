@@ -566,6 +566,91 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </fo:block>
 </xsl:template>
 
+<!-- The "colophon-items" element is the hook requesting the items -->
+<!-- of the front colophon, a block for each, in the order of the  -->
+<!-- HTML conversion.                                              -->
+<xsl:template match="colophon-items">
+    <xsl:apply-templates select="$bibinfo/credit[role]"/>
+    <xsl:apply-templates select="$bibinfo/edition"/>
+    <xsl:apply-templates select="$bibinfo/website"/>
+    <xsl:apply-templates select="$bibinfo/copyright"/>
+    <xsl:apply-templates select="$bibinfo/keywords"/>
+    <xsl:apply-templates select="$bibinfo/support"/>
+</xsl:template>
+
+<xsl:template match="bibinfo/credit[role]">
+    <fo:block space-after="1em">
+        <fo:inline font-weight="bold">
+            <xsl:apply-templates select="role"/>
+        </fo:inline>
+        <xsl:text>: </xsl:text>
+        <xsl:apply-templates select="entity"/>
+    </fo:block>
+</xsl:template>
+
+<xsl:template match="bibinfo/credit/role|bibinfo/credit/entity">
+    <xsl:apply-templates/>
+</xsl:template>
+
+<xsl:template match="bibinfo/edition">
+    <fo:block space-after="1em">
+        <fo:inline font-weight="bold">
+            <xsl:apply-templates select="." mode="type-name"/>
+        </fo:inline>
+        <xsl:text>: </xsl:text>
+        <xsl:apply-templates/>
+    </fo:block>
+</xsl:template>
+
+<!-- The "url" of a "website" may have become a footnote -->
+<!-- during assembly.  Only one is presumed.             -->
+<xsl:template match="bibinfo/website">
+    <fo:block space-after="1em">
+        <fo:inline font-weight="bold">
+            <xsl:apply-templates select="." mode="type-name"/>
+        </fo:inline>
+        <xsl:text>: </xsl:text>
+        <xsl:apply-templates select="url[1]|fn[1]"/>
+    </fo:block>
+</xsl:template>
+
+<xsl:template match="bibinfo/copyright">
+    <fo:block space-after="1em">
+        <!-- COPYRIGHT SIGN -->
+        <xsl:text>&#xA9;</xsl:text>
+        <xsl:apply-templates select="year"/>
+        <xsl:text> </xsl:text>
+        <xsl:apply-templates select="holder"/>
+    </fo:block>
+    <xsl:if test="shortlicense">
+        <fo:block text-align="{$text-alignment}" space-after="1em">
+            <xsl:apply-templates select="shortlicense"/>
+        </fo:block>
+    </xsl:if>
+</xsl:template>
+
+<xsl:template match="bibinfo/copyright/year|bibinfo/copyright/holder|bibinfo/copyright/shortlicense">
+    <xsl:apply-templates/>
+</xsl:template>
+
+<xsl:template match="bibinfo/keywords">
+    <fo:block text-align="{$text-alignment}" space-after="1em">
+        <fo:inline font-weight="bold">
+            <xsl:apply-templates select="." mode="title-full"/>
+        </fo:inline>
+        <xsl:text>. </xsl:text>
+        <xsl:apply-templates select="keyword"/>
+        <xsl:text>.</xsl:text>
+    </fo:block>
+</xsl:template>
+
+<!-- Support for the work, and not for one author -->
+<xsl:template match="bibinfo/support">
+    <fo:block text-align="{$text-alignment}" space-after="1em">
+        <xsl:apply-templates/>
+    </fo:block>
+</xsl:template>
+
 <!-- The "abstract", indented, with a run-in localized heading. -->
 <xsl:template match="abstract">
     <fo:block margin-left="2.5em" margin-right="2.5em" space-before="1em" space-after="1em">
@@ -4966,7 +5051,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         self::q or self::sq or self::dblbrackets or self::angles or
         self::c or self::cline or self::tag or self::tage or self::attr or self::today or self::timeofday or self::pi:localize or
         self::sharp or self::flat or self::natural or self::doublesharp or self::doubleflat or
-        self::origins or self::author or self::editor or
+        self::origins or self::author or self::editor or self::keyword or
         self::xref or self::index-list or self::notation-list or self::list-of)]">
     <xsl:message>PTX:FO-TODO: <xsl:value-of select="local-name()"/> (child of "<xsl:value-of select="local-name(parent::*)"/>")</xsl:message>
     <xsl:apply-templates select="*"/>
