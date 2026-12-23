@@ -1377,6 +1377,7 @@
       </optional>
     </element>
   </define>
+  <!-- "@sage-server" is "runestone" only when "@host" is "runestone" -->
   <define name="Platform">
     <element name="platform">
       <optional>
@@ -1392,6 +1393,14 @@
           <choice>
             <value>yes</value>
             <value>no</value>
+          </choice>
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="sage-server">
+          <choice>
+            <value>runestone</value>
+            <value>public</value>
           </choice>
         </attribute>
       </optional>

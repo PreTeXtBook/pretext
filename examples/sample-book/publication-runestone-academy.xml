@@ -53,7 +53,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <!-- Python and we are specifying C++.                     -->
         <calculator activecode="cpp"/>
         <!-- build for a Runestone server, not viewable otherwise  -->
-        <platform host="runestone"/>
+        <!-- Sage cells run on the Runestone server's SageCell     -->
+        <!-- server, the default for a Runestone build; "public"   -->
+        <!-- would choose the public SageCell server, which can    -->
+        <!-- read files from a fixed list of sites on the internet -->
+        <platform host="runestone" sage-server="runestone"/>
         <!-- knowled checkpoints interfere with ActiveCode         -->
         <!-- problems, perhaps keep this anyway, but knowl         -->
         <!-- some limited range for testing                        -->

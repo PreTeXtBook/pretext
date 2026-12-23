@@ -55,6 +55,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- HTML conversion (preferably avoid using this).                -->
 <xsl:variable name="b-reveal-build" select="true()" />
 
+<!-- The slideshow conversion makes a page with no Runestone hosting,   -->
+<!-- whatever the publication file says about hosting HTML, so the Sage -->
+<!-- cells of a slideshow use the public SageCell server.               -->
+<xsl:variable name="sagecell-server-url" select="$sagecell-public-server-url"/>
+
 <!-- Embedded mathematics: files of per-equation SVG and speech     -->
 <!-- representations, keyed by id, manufactured at build time by    -->
 <!-- the "mathjax_latex()" routine and passed in here as string     -->
