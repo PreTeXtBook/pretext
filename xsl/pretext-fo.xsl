@@ -2062,11 +2062,15 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </xsl:choose>
 </xsl:template>
 
+<!-- An "idx" of a list item is placed in the label, here and for -->
+<!-- a "dl", since FOP 2.10 halts on an "fo:wrapper" that is a    -->
+<!-- child of an "fo:list-item-body".                             -->
 <xsl:template match="ol/li|ul/li">
     <fo:list-item>
         <xsl:apply-templates select="." mode="link-id-attribute"/>
         <fo:list-item-label end-indent="label-end()">
             <fo:block text-align="end">
+                <xsl:apply-templates select="idx"/>
                 <xsl:apply-templates select="." mode="list-label"/>
             </fo:block>
         </fo:list-item-label>
@@ -2127,11 +2131,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </xsl:if>
     <xsl:choose>
         <xsl:when test="p|blockquote|pre|image|video|program|console|tabular|&FIGURE-LIKE;|&ASIDE-LIKE;|sidebyside|sbsgroup|sage">
-            <xsl:apply-templates select="*[not(self::title)]"/>
+            <xsl:apply-templates select="*[not(self::title or self::idx)]"/>
         </xsl:when>
         <xsl:otherwise>
             <fo:block text-align="{$text-alignment}" space-after="0.5em">
-                <xsl:apply-templates select="node()[not(self::title)]"/>
+                <xsl:apply-templates select="node()[not(self::title or self::idx)]"/>
             </fo:block>
         </xsl:otherwise>
     </xsl:choose>
@@ -2172,11 +2176,12 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <xsl:apply-templates select="." mode="link-id-attribute"/>
         <fo:list-item-label end-indent="label-end()">
             <fo:block font-weight="bold" text-align="{$label-align}">
+                <xsl:apply-templates select="idx"/>
                 <xsl:apply-templates select="." mode="title-full"/>
             </fo:block>
         </fo:list-item-label>
         <fo:list-item-body start-indent="body-start()">
-            <xsl:apply-templates select="*[not(self::title)]"/>
+            <xsl:apply-templates select="*[not(self::title or self::idx)]"/>
         </fo:list-item-body>
     </fo:list-item>
 </xsl:template>
