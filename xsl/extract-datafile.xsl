@@ -49,6 +49,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- the authored version for a dynamic representation.        -->
 <xsl:variable name="exercise-style" select="'dynamic'"/>
 
+<!-- In "normal" circumstances, this variable is   -->
+<!-- set to "false()", but when employing this     -->
+<!-- specialized stylesheet, we override to "true" -->
+<xsl:variable name="b-extracting-datafile" select="true()"/>
+
 <!-- Note: identifiers from @label on enclosing "datafile" -->
 
 <!-- One line per file; an id to coordinate use      -->

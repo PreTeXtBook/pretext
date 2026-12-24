@@ -47,6 +47,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- web target rather than a static print target.                      -->
 <xsl:variable name="exercise-style" select="'dynamic'"/>
 
+<!-- In "normal" circumstances, this variable is   -->
+<!-- set to "false()", but when employing this     -->
+<!-- specialized stylesheet, we override to "true" -->
+<xsl:variable name="b-extracting-gdscript" select="true()"/>
+
 <!-- Unique id, pck, scene name, and version as a comma-separated quadruple per line -->
 <xsl:template match="program[@pck and @interactive='activecode']" mode="extraction">
     <xsl:apply-templates select="." mode="unique-id" />

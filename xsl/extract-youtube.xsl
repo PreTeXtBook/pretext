@@ -49,6 +49,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- available for extraction.                                           -->
 <xsl:variable name="exercise-style" select="'dynamic'"/>
 
+<!-- In "normal" circumstances, this variable is   -->
+<!-- set to "false()", but when employing this     -->
+<!-- specialized stylesheet, we override to "true" -->
+<xsl:variable name="b-extracting-youtube" select="true()"/>
+
 <!-- YouTube ID, and internal id as a comma-separated pair per line -->
 <xsl:template match="video[@youtube and not(@preview)]" mode="extraction">
     <!-- replace commas with spaces, then normalize space,                       -->
