@@ -50,6 +50,16 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- Output LaTeX as text -->
 <xsl:output method="text" encoding="UTF-8"/>
 
+<!-- In "normal" circumstances, this variable is   -->
+<!-- set to "false()", but when employing this     -->
+<!-- specialized stylesheet, we override to "true" -->
+<xsl:variable name="b-extracting-latex-image" select="true()"/>
+
+<!-- An authored "webwork" is intact during an extraction, but  -->
+<!-- the WeBWorK server makes the images inside it, so do not   -->
+<!-- descend into one looking for a "latex-image".              -->
+<xsl:template match="webwork" mode="extraction"/>
+
 <!-- LaTeX graphics to a standalone file for subsequent processing.     -->
 <!-- Intercept "extraction" process in extract-identity.xsl stylesheet. -->
 <xsl:template match="image[latex-image]" mode="extraction">

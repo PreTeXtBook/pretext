@@ -331,6 +331,12 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- does not disturb the identifiers in use to coordinate the       -->
 <!-- extraction and substitution.                                    -->
 <!--                                                                 -->
+<!-- The first kind of object is part of this too.  Extracting a     -->
+<!-- "latex-image", "asymptote", "sageplot", "mermaid", or PreFigure -->
+<!-- diagram has no use for the static versions of the second kind,  -->
+<!-- and should not require that their files exist.  So these        -->
+<!-- extraction stylesheets also over-ride a variable here.          -->
+<!--                                                                 -->
 <!-- At most, one of the following is true, and only if running      -->
 <!-- an extraction stylesheet.  In general use (producing useful     -->
 <!-- final output formats), they are all false.  The "extraction"    -->
@@ -342,8 +348,13 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <xsl:variable name="b-extracting-biblio" select="false()"/>
 <xsl:variable name="b-extracting-stack" select="false()"/>
 <xsl:variable name="b-extracting-qrcode" select="false()"/>
+<xsl:variable name="b-extracting-latex-image" select="false()"/>
+<xsl:variable name="b-extracting-asymptote" select="false()"/>
+<xsl:variable name="b-extracting-sageplot" select="false()"/>
+<xsl:variable name="b-extracting-mermaid" select="false()"/>
+<xsl:variable name="b-extracting-prefigure" select="false()"/>
 
-<xsl:variable name="b-extracting" select="$b-extracting-pg or $b-extracting-mom or $b-extracting-fitb or $b-extracting-biblio or $b-extracting-stack or $b-extracting-qrcode"/>
+<xsl:variable name="b-extracting" select="$b-extracting-pg or $b-extracting-mom or $b-extracting-fitb or $b-extracting-biblio or $b-extracting-stack or $b-extracting-qrcode or $b-extracting-latex-image or $b-extracting-asymptote or $b-extracting-sageplot or $b-extracting-mermaid or $b-extracting-prefigure"/>
 
 <!-- ############################## -->
 <!-- Source Assembly Infrastructure -->
@@ -5365,8 +5376,12 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <xsl:variable name="data-filename">
                 <xsl:apply-templates select="."  mode="datafile-filename"/>
             </xsl:variable>
-            <xsl:variable name="text-file-elt" select="document($data-filename, $original)/pi:text-file"/>
-            <xsl:value-of select="$text-file-elt"/>
+            <!-- An extraction has no use for the text, and -->
+            <!-- the generated file may not exist yet       -->
+            <xsl:if test="not($b-extracting)">
+                <xsl:variable name="text-file-elt" select="document($data-filename, $original)/pi:text-file"/>
+                <xsl:value-of select="$text-file-elt"/>
+            </xsl:if>
         </xsl:when>
         <!-- via source "pre" element content -->
         <xsl:otherwise>
