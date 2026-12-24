@@ -5346,8 +5346,12 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <xsl:variable name="data-filename">
                 <xsl:apply-templates select="."  mode="datafile-filename"/>
             </xsl:variable>
-            <xsl:variable name="text-file-elt" select="document($data-filename, $original)/pi:text-file"/>
-            <xsl:value-of select="$text-file-elt"/>
+            <!-- An extraction has no use for the text, and -->
+            <!-- the generated file may not exist yet       -->
+            <xsl:if test="not($b-extracting)">
+                <xsl:variable name="text-file-elt" select="document($data-filename, $original)/pi:text-file"/>
+                <xsl:value-of select="$text-file-elt"/>
+            </xsl:if>
         </xsl:when>
         <!-- via source "pre" element content -->
         <xsl:otherwise>
