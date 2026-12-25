@@ -62,16 +62,14 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
                 <p>These serve as test cases.</p>
 
-                <!-- Note: If you include LaTeX images, you'll have to compile
-                static versions of the STACK questions even when building an
-                HTML version of the book -->
-                <!-- <image xml:id="my-image">
+                <image xml:id="my-image" width="25%">
+                    <shortdescription>the word "Circle" inside a circle</shortdescription>
                     <latex-image label="my-latex-image">
                         \begin{tikzpicture}[scale=2.4]
                             \node[circle, draw] {Circle};
                         \end{tikzpicture}
                     </latex-image>
-                </image> -->
+                </image>
 
                 <p>
                     Issues:
