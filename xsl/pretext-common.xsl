@@ -1637,6 +1637,27 @@ Book (with parts), "section" at level 3
     </xsl:choose>
 </xsl:template>
 
+<!-- The full text of an "input", for a conversion that does not style  -->
+<!-- a prompt differently than the rest of a line.  The first line      -->
+<!-- begins with the prompt, and every later line, even a blank one,    -->
+<!-- begins with the continuation.  The last line ends with a newline.  -->
+<xsl:template match="console/input" mode="text-with-prompts">
+    <xsl:variable name="sanitized-text">
+        <xsl:call-template name="sanitize-text">
+            <xsl:with-param name="text" select="."/>
+        </xsl:call-template>
+    </xsl:variable>
+    <xsl:apply-templates select="." mode="determine-console-prompt"/>
+    <xsl:value-of select="substring-before($sanitized-text, '&#xa;')"/>
+    <xsl:text>&#xa;</xsl:text>
+    <xsl:call-template name="add-indentation">
+        <xsl:with-param name="text" select="substring-after($sanitized-text, '&#xa;')"/>
+        <xsl:with-param name="indent">
+            <xsl:apply-templates select="." mode="determine-console-continuation"/>
+        </xsl:with-param>
+    </xsl:call-template>
+</xsl:template>
+
 <!-- ################# -->
 <!-- Preformatted Text -->
 <!-- ################# -->
