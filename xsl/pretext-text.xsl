@@ -190,8 +190,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <xsl:template match="console/input">
     <xsl:call-template name="verbatim-block">
         <xsl:with-param name="content">
-            <xsl:value-of select="../@prompt"/>
-            <xsl:value-of select="."/>
+            <xsl:apply-templates select="." mode="text-with-prompts"/>
         </xsl:with-param>
     </xsl:call-template>
 </xsl:template>
