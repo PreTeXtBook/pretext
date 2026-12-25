@@ -55,6 +55,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- the authored version for a dynamic representation.        -->
 <xsl:variable name="exercise-style" select="'dynamic'"/>
 
+<!-- In "normal" circumstances, this variable is   -->
+<!-- set to "false()", but when employing this     -->
+<!-- specialized stylesheet, we override to "true" -->
+<xsl:variable name="b-extracting-trace" select="true()"/>
+
 <!-- Constructs a block of text for trace output                       -->
 <!-- Each of the following as its own line:                            -->
 <!--   unique-id                                                       -->

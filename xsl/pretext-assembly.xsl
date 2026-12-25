@@ -334,8 +334,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- The first kind of object is part of this too.  Extracting a     -->
 <!-- "latex-image", "asymptote", "sageplot", "mermaid", or PreFigure -->
 <!-- diagram has no use for the static versions of the second kind,  -->
-<!-- and should not require that their files exist.  So these        -->
-<!-- extraction stylesheets also over-ride a variable here.          -->
+<!-- and should not require that their files exist.  The same is     -->
+<!-- true when extracting a "datafile", a program trace, a preview   -->
+<!-- of an "interactive" or of a YouTube "video", or a GDScript      -->
+<!-- program.  So these extraction stylesheets also over-ride a      -->
+<!-- variable here.                                                  -->
 <!--                                                                 -->
 <!-- At most, one of the following is true, and only if running      -->
 <!-- an extraction stylesheet.  In general use (producing useful     -->
@@ -353,8 +356,13 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <xsl:variable name="b-extracting-sageplot" select="false()"/>
 <xsl:variable name="b-extracting-mermaid" select="false()"/>
 <xsl:variable name="b-extracting-prefigure" select="false()"/>
+<xsl:variable name="b-extracting-datafile" select="false()"/>
+<xsl:variable name="b-extracting-trace" select="false()"/>
+<xsl:variable name="b-extracting-interactive" select="false()"/>
+<xsl:variable name="b-extracting-youtube" select="false()"/>
+<xsl:variable name="b-extracting-gdscript" select="false()"/>
 
-<xsl:variable name="b-extracting" select="$b-extracting-pg or $b-extracting-mom or $b-extracting-fitb or $b-extracting-biblio or $b-extracting-stack or $b-extracting-qrcode or $b-extracting-latex-image or $b-extracting-asymptote or $b-extracting-sageplot or $b-extracting-mermaid or $b-extracting-prefigure"/>
+<xsl:variable name="b-extracting" select="$b-extracting-pg or $b-extracting-mom or $b-extracting-fitb or $b-extracting-biblio or $b-extracting-stack or $b-extracting-qrcode or $b-extracting-latex-image or $b-extracting-asymptote or $b-extracting-sageplot or $b-extracting-mermaid or $b-extracting-prefigure or $b-extracting-datafile or $b-extracting-trace or $b-extracting-interactive or $b-extracting-youtube or $b-extracting-gdscript"/>
 
 <!-- ############################## -->
 <!-- Source Assembly Infrastructure -->

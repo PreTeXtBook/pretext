@@ -58,6 +58,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- applet GeoGebra does not host.  So the election is overridden here.    -->
 <xsl:variable name="b-geogebra-play-button" select="false()"/>
 
+<!-- In "normal" circumstances, this variable is   -->
+<!-- set to "false()", but when employing this     -->
+<!-- specialized stylesheet, we override to "true" -->
+<xsl:variable name="b-extracting-interactive" select="true()"/>
+
 <!-- @preview indicates custom image is present    -->
 <!-- Stylesheet output is text, with "unique-id"   -->
 <!-- of each interactive, one per line, to be      -->
