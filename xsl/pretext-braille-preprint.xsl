@@ -2124,8 +2124,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </block>
 </xsl:template>
 
-<!-- For a "console" session, we work hardest on the "input", pulling in -->
-<!-- a preceding prompt, and considering the possibility of no "output". -->
+<!-- For a "console" session, we work hardest on the "input", which      -->
+<!-- includes its prompts, considering the possibility of no "output".   -->
 <!-- For "output", if extant, we provide necessary separators.           -->
 
 <xsl:template match="console">
@@ -2138,13 +2138,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
 <xsl:template match="console/input">
     <xsl:variable name="console-input">
-        <!-- prompt first, if provided; author provides -->
-        <!-- any space that prompt would create         -->
-        <xsl:value-of select="preceding-sibling::*[1][self::prompt]"/>
-        <!-- remainder of the input -->
-        <xsl:call-template name="sanitize-text">
-            <xsl:with-param name="text" select="."/>
-        </xsl:call-template>
+        <xsl:apply-templates select="." mode="text-with-prompts"/>
     </xsl:variable>
     <!-- now feed to braille-ification -->
     <xsl:call-template name="braille-source-code">

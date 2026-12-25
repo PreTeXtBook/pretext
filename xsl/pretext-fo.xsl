@@ -3466,7 +3466,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
 <!-- A "console" session: each "input" line carries its prompt   -->
 <!-- (resolved by pretext-common.xsl) and is bold, distinct from -->
-<!-- plain "output".  Continuation lines are a refinement.       -->
+<!-- plain "output".                                             -->
 <xsl:template match="console">
     <xsl:call-template name="verbatim-block">
         <xsl:with-param name="content">
@@ -3477,10 +3477,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
 <xsl:template match="console/input">
     <fo:inline font-weight="bold">
-        <xsl:apply-templates select="." mode="determine-console-prompt"/>
-        <xsl:call-template name="sanitize-text">
-            <xsl:with-param name="text" select="."/>
-        </xsl:call-template>
+        <xsl:apply-templates select="." mode="text-with-prompts"/>
     </fo:inline>
 </xsl:template>
 
