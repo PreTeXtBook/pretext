@@ -425,7 +425,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:apply-templates select="*" mode="bookmark"/>
 </xsl:template>
 
-<xsl:template match="chapter|section|subsection|subsubsection|appendix|exercises|worksheet|handout|reading-questions|solutions|references|glossary|preface|acknowledgement|foreword|dedication|biography|colophon|index" mode="bookmark">
+<xsl:template match="part|chapter|section|subsection|subsubsection|appendix|exercises|worksheet|handout|reading-questions|solutions|references|glossary|preface|acknowledgement|foreword|dedication|biography|colophon|index" mode="bookmark">
     <fo:bookmark>
         <xsl:attribute name="internal-destination">
             <xsl:apply-templates select="." mode="unique-id"/>
@@ -522,6 +522,34 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </xsl:choose>
 </xsl:template>
 
+<!-- The "contributors" of an "acknowledgement": a name, then the   -->
+<!-- affiliation and electronic address, indented.  A "contributor" -->
+<!-- can be the target of a cross-reference.                        -->
+<xsl:template match="contributors">
+    <xsl:apply-templates select="contributor"/>
+</xsl:template>
+
+<xsl:template match="contributor">
+    <fo:block space-before="1em" space-after="1em">
+        <xsl:apply-templates select="." mode="link-id-attribute"/>
+        <fo:block keep-with-next.within-page="always">
+            <xsl:apply-templates select="personname"/>
+        </fo:block>
+        <xsl:if test="affiliation|email">
+            <fo:block start-indent="2em"
+                      font-style="italic"
+                      keep-together.within-page="always">
+                <xsl:apply-templates select="affiliation"/>
+                <xsl:if test="email">
+                    <fo:block>
+                        <xsl:apply-templates select="email"/>
+                    </fo:block>
+                </xsl:if>
+            </fo:block>
+        </xsl:if>
+    </fo:block>
+</xsl:template>
+
 <!-- A "credit" is a lesser contribution, with a title -->
 <xsl:template match="bibinfo/credit[title]">
     <fo:block text-align="center" space-after="1em">
@@ -538,7 +566,94 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </fo:block>
 </xsl:template>
 
-<!-- The "abstract", indented, with a run-in localized heading. -->
+<!-- The "colophon-items" element is the hook requesting the items -->
+<!-- of the front colophon, a block for each, in the order of the  -->
+<!-- HTML conversion.                                              -->
+<xsl:template match="colophon-items">
+    <xsl:apply-templates select="$bibinfo/credit[role]"/>
+    <xsl:apply-templates select="$bibinfo/edition"/>
+    <xsl:apply-templates select="$bibinfo/website"/>
+    <xsl:apply-templates select="$bibinfo/copyright"/>
+    <xsl:apply-templates select="$bibinfo/keywords"/>
+    <xsl:apply-templates select="$bibinfo/support"/>
+</xsl:template>
+
+<xsl:template match="bibinfo/credit[role]">
+    <fo:block space-after="1em">
+        <fo:inline font-weight="bold">
+            <xsl:apply-templates select="role"/>
+        </fo:inline>
+        <xsl:text>: </xsl:text>
+        <xsl:apply-templates select="entity"/>
+    </fo:block>
+</xsl:template>
+
+<xsl:template match="bibinfo/credit/role|bibinfo/credit/entity">
+    <xsl:apply-templates/>
+</xsl:template>
+
+<xsl:template match="bibinfo/edition">
+    <fo:block space-after="1em">
+        <fo:inline font-weight="bold">
+            <xsl:apply-templates select="." mode="type-name"/>
+        </fo:inline>
+        <xsl:text>: </xsl:text>
+        <xsl:apply-templates/>
+    </fo:block>
+</xsl:template>
+
+<!-- The "url" of a "website" may have become a footnote -->
+<!-- during assembly.  Only one is presumed.             -->
+<xsl:template match="bibinfo/website">
+    <fo:block space-after="1em">
+        <fo:inline font-weight="bold">
+            <xsl:apply-templates select="." mode="type-name"/>
+        </fo:inline>
+        <xsl:text>: </xsl:text>
+        <xsl:apply-templates select="url[1]|fn[1]"/>
+    </fo:block>
+</xsl:template>
+
+<xsl:template match="bibinfo/copyright">
+    <fo:block space-after="1em">
+        <!-- COPYRIGHT SIGN -->
+        <xsl:text>&#xA9;</xsl:text>
+        <xsl:apply-templates select="year"/>
+        <xsl:text> </xsl:text>
+        <xsl:apply-templates select="holder"/>
+    </fo:block>
+    <xsl:if test="shortlicense">
+        <fo:block text-align="{$text-alignment}" space-after="1em">
+            <xsl:apply-templates select="shortlicense"/>
+        </fo:block>
+    </xsl:if>
+</xsl:template>
+
+<xsl:template match="bibinfo/copyright/year|bibinfo/copyright/holder|bibinfo/copyright/shortlicense">
+    <xsl:apply-templates/>
+</xsl:template>
+
+<xsl:template match="bibinfo/keywords">
+    <fo:block text-align="{$text-alignment}" space-after="1em">
+        <fo:inline font-weight="bold">
+            <xsl:apply-templates select="." mode="title-full"/>
+        </fo:inline>
+        <xsl:text>. </xsl:text>
+        <xsl:apply-templates select="keyword"/>
+        <xsl:text>.</xsl:text>
+    </fo:block>
+</xsl:template>
+
+<!-- Support for the work, and not for one author -->
+<xsl:template match="bibinfo/support">
+    <fo:block text-align="{$text-alignment}" space-after="1em">
+        <xsl:apply-templates/>
+    </fo:block>
+</xsl:template>
+
+<!-- The "abstract", indented, with a run-in localized heading.  -->
+<!-- The keywords and support of an article follow, as in the    -->
+<!-- HTML conversion; those of a book are in its front colophon. -->
 <xsl:template match="abstract">
     <fo:block margin-left="2.5em" margin-right="2.5em" space-before="1em" space-after="1em">
         <xsl:apply-templates select="." mode="link-id-attribute"/>
@@ -552,6 +667,12 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <xsl:call-template name="heading-then-content">
             <xsl:with-param name="heading" select="$heading"/>
         </xsl:call-template>
+        <xsl:if test="$bibinfo/keywords|$bibinfo/support">
+            <fo:block space-before="1em">
+                <xsl:apply-templates select="$bibinfo/keywords"/>
+                <xsl:apply-templates select="$bibinfo/support"/>
+            </fo:block>
+        </xsl:if>
     </fo:block>
 </xsl:template>
 
@@ -573,8 +694,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- so the document title renders as a large, centered heading. -->
 <!-- The @role attributes here and below become PDF structure    -->
 <!-- tags (H1, H2, ...) in FOP's Tagged PDF output, the heading  -->
-<!-- outline PDF/UA and WCAG call for; division nesting means    -->
-<!-- levels are never skipped.                                   -->
+<!-- outline PDF/UA and WCAG call for.  See the "heading-tag"    -->
+<!-- template for the levels.                                    -->
 <xsl:template match="article|book">
     <xsl:apply-templates select="." mode="document-title-block"/>
     <xsl:apply-templates/>
@@ -610,15 +731,30 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- The specialized divisions ("exercises", "references", ...)     -->
 <!-- take the very same heading; their specialized *contents* are   -->
 <!-- implemented (or not, yet) elsewhere.                           -->
-<xsl:template match="chapter|section|subsection|subsubsection|appendix|exercises|worksheet|handout|reading-questions|solutions|references|glossary|preface|acknowledgement|foreword|dedication|biography|colophon|index">
+<xsl:template match="part|chapter|section|subsection|subsubsection|appendix|exercises|worksheet|handout|reading-questions|solutions|references|glossary|preface|acknowledgement|foreword|dedication|biography|colophon|index">
     <xsl:apply-templates select="." mode="division-heading"/>
     <xsl:choose>
         <!-- a "solutions" division is empty; its content is mined -->
         <!-- from its scope by the generator in pretext-common.xsl -->
         <xsl:when test="self::solutions">
             <xsl:apply-templates select="idx"/>
+            <!-- The level sets the size of each repeated heading.  The -->
+            <!-- numbers are those of the LaTeX conversion, where a     -->
+            <!-- chapter is always 2, whether or not a book has parts,  -->
+            <!-- and the outermost divisions of an article are 3.       -->
+            <xsl:variable name="level">
+                <xsl:apply-templates select="." mode="division-name"/>
+            </xsl:variable>
             <xsl:apply-templates select="." mode="solutions">
-                <xsl:with-param name="heading-level" select="count(ancestor::*[&STRUCTURAL-FILTER;]) + 1"/>
+                <xsl:with-param name="heading-level">
+                    <xsl:choose>
+                        <xsl:when test="$level = 'chapter'">2</xsl:when>
+                        <xsl:when test="$level = 'section'">3</xsl:when>
+                        <xsl:when test="$level = 'subsection'">4</xsl:when>
+                        <xsl:when test="$level = 'subsubsection'">5</xsl:when>
+                        <xsl:otherwise>6</xsl:otherwise>
+                    </xsl:choose>
+                </xsl:with-param>
             </xsl:apply-templates>
         </xsl:when>
         <xsl:otherwise>
@@ -640,8 +776,10 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                   font-weight="bold"
                   space-before="2.5em"
                   space-after="1em"
-                  keep-with-next.within-page="always"
-                  role="H{count(ancestor::*[&STRUCTURAL-FILTER;]) + 1}">
+                  keep-with-next.within-page="always">
+            <xsl:attribute name="role">
+                <xsl:apply-templates select="." mode="heading-tag"/>
+            </xsl:attribute>
             <xsl:apply-templates select="." mode="link-id-attribute"/>
             <xsl:apply-templates select="." mode="title-full"/>
         </fo:block>
@@ -668,7 +806,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:variable name="page-break">
         <xsl:apply-templates select="." mode="division-break"/>
     </xsl:variable>
-    <xsl:variable name="hN" select="count(ancestor::*[&STRUCTURAL-FILTER;]) + 1"/>
+    <xsl:variable name="heading-tag">
+        <xsl:apply-templates select="." mode="heading-tag"/>
+    </xsl:variable>
     <xsl:choose>
         <!-- "display" shape: "part" and "chapter" -->
         <xsl:when test="($level = 'part') or ($level = 'chapter')">
@@ -689,9 +829,13 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                       space-before="50pt"
                       space-after="40pt"
                       keep-with-next.within-page="always"
-                      role="H{$hN}">
+                      role="{$heading-tag}">
                 <xsl:if test="$level = 'part'">
                     <xsl:attribute name="text-align">center</xsl:attribute>
+                </xsl:if>
+                <!-- the byline carries the space instead -->
+                <xsl:if test="author">
+                    <xsl:attribute name="space-after">0pt</xsl:attribute>
                 </xsl:if>
                 <xsl:if test="not($page-break = '')">
                     <xsl:attribute name="break-before">
@@ -711,6 +855,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     <xsl:apply-templates select="." mode="title-full"/>
                 </fo:block>
             </fo:block>
+            <xsl:apply-templates select="." mode="author-byline">
+                <xsl:with-param name="font-size" select="'127%'"/>
+                <xsl:with-param name="space-after" select="'40pt'"/>
+                <xsl:with-param name="b-centered" select="$level = 'part'"/>
+            </xsl:apply-templates>
         </xsl:when>
         <!-- "hang" shape: "section" through "paragraph" level -->
         <xsl:otherwise>
@@ -739,7 +888,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                       space-before="{$gap-before}"
                       space-after="{$gap-after}"
                       keep-with-next.within-page="always"
-                      role="H{$hN}">
+                      role="{$heading-tag}">
+                <!-- the byline carries the space instead -->
+                <xsl:if test="author">
+                    <xsl:attribute name="space-after">0pt</xsl:attribute>
+                </xsl:if>
                 <xsl:if test="not($page-break = '')">
                     <xsl:attribute name="break-before">
                         <xsl:value-of select="$page-break"/>
@@ -753,6 +906,59 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 </xsl:if>
                 <xsl:apply-templates select="." mode="title-full"/>
             </fo:block>
+            <xsl:apply-templates select="." mode="author-byline">
+                <xsl:with-param name="font-size">
+                    <xsl:choose>
+                        <xsl:when test="$level = 'section'">109%</xsl:when>
+                        <xsl:otherwise>100%</xsl:otherwise>
+                    </xsl:choose>
+                </xsl:with-param>
+                <xsl:with-param name="space-after" select="$gap-after"/>
+                <xsl:with-param name="b-centered" select="false()"/>
+            </xsl:apply-templates>
+        </xsl:otherwise>
+    </xsl:choose>
+</xsl:template>
+
+<!-- The "author" of a division, or several in a list, just below    -->
+<!-- the title, with sizes from the LaTeX conversion.  The names are -->
+<!-- not part of the heading, as in HTML, so this block follows the  -->
+<!-- block tagged as a heading.                                      -->
+<xsl:template match="*" mode="author-byline">
+    <xsl:param name="font-size"/>
+    <xsl:param name="space-after"/>
+    <xsl:param name="b-centered"/>
+
+    <xsl:if test="author">
+        <fo:block font-size="{$font-size}"
+                  font-weight="bold"
+                  space-after="{$space-after}"
+                  keep-with-next.within-page="always">
+            <xsl:if test="$b-centered">
+                <xsl:attribute name="text-align">center</xsl:attribute>
+            </xsl:if>
+            <xsl:apply-templates select="author" mode="name-list"/>
+        </fo:block>
+    </xsl:if>
+</xsl:template>
+
+<!-- The PDF structure tag of a division's heading: H1 is the title  -->
+<!-- of the document, and each enclosing division is one level more. -->
+<!-- "frontmatter" and "backmatter" print no heading, so they do not -->
+<!-- count.  Then a "preface" or an "appendix" is a peer of the      -->
+<!-- outermost divisions, as in the bookmarks, and no level is       -->
+<!-- skipped, a requirement of PDF/UA-1 [ISO 14289-1:2014, 7.4.2].   -->
+<!-- H6 is the deepest of the standard heading tags                  -->
+<!-- [ISO 32000-1:2008, 14.8.4], so any deeper division repeats H6.  -->
+<xsl:template match="*" mode="heading-tag">
+    <xsl:variable name="depth" select="count(ancestor::*[(&STRUCTURAL-FILTER;) and not(self::frontmatter or self::backmatter)]) + 1"/>
+    <xsl:text>H</xsl:text>
+    <xsl:choose>
+        <xsl:when test="$depth &lt; 7">
+            <xsl:value-of select="$depth"/>
+        </xsl:when>
+        <xsl:otherwise>
+            <xsl:text>6</xsl:text>
         </xsl:otherwise>
     </xsl:choose>
 </xsl:template>
@@ -2047,11 +2253,15 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </xsl:choose>
 </xsl:template>
 
+<!-- An "idx" of a list item is placed in the label, here and for -->
+<!-- a "dl", since FOP 2.10 halts on an "fo:wrapper" that is a    -->
+<!-- child of an "fo:list-item-body".                             -->
 <xsl:template match="ol/li|ul/li">
     <fo:list-item>
         <xsl:apply-templates select="." mode="link-id-attribute"/>
         <fo:list-item-label end-indent="label-end()">
             <fo:block text-align="end">
+                <xsl:apply-templates select="idx"/>
                 <xsl:apply-templates select="." mode="list-label"/>
             </fo:block>
         </fo:list-item-label>
@@ -2112,11 +2322,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </xsl:if>
     <xsl:choose>
         <xsl:when test="p|blockquote|pre|image|video|program|console|tabular|&FIGURE-LIKE;|&ASIDE-LIKE;|sidebyside|sbsgroup|sage">
-            <xsl:apply-templates select="*[not(self::title)]"/>
+            <xsl:apply-templates select="*[not(self::title or self::idx)]"/>
         </xsl:when>
         <xsl:otherwise>
             <fo:block text-align="{$text-alignment}" space-after="0.5em">
-                <xsl:apply-templates select="node()[not(self::title)]"/>
+                <xsl:apply-templates select="node()[not(self::title or self::idx)]"/>
             </fo:block>
         </xsl:otherwise>
     </xsl:choose>
@@ -2157,11 +2367,12 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <xsl:apply-templates select="." mode="link-id-attribute"/>
         <fo:list-item-label end-indent="label-end()">
             <fo:block font-weight="bold" text-align="{$label-align}">
+                <xsl:apply-templates select="idx"/>
                 <xsl:apply-templates select="." mode="title-full"/>
             </fo:block>
         </fo:list-item-label>
         <fo:list-item-body start-indent="body-start()">
-            <xsl:apply-templates select="*[not(self::title)]"/>
+            <xsl:apply-templates select="*[not(self::title or self::idx)]"/>
         </fo:list-item-body>
     </fo:list-item>
 </xsl:template>
@@ -2244,6 +2455,25 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </fo:block>
 </xsl:template>
 
+<!-- An interactive music "score" is a player on a web page, so a -->
+<!-- static format provides a link to the page.                   -->
+<xsl:template match="score[@musescoreuser and @musescore]">
+    <xsl:variable name="uri">
+        <xsl:text>https://musescore.com/user/</xsl:text>
+        <xsl:value-of select="@musescoreuser"/>
+        <xsl:text>/scores/</xsl:text>
+        <xsl:value-of select="@musescore"/>
+    </xsl:variable>
+    <fo:block text-align="center" space-before="0.5em" space-after="0.5em">
+        <fo:basic-link external-destination="url({$uri})" fox:alt-text="{$uri}">
+            <xsl:call-template name="link-attributes"/>
+            <fo:inline font-family="{$font-family-monospace}">
+                <xsl:value-of select="$uri"/>
+            </fo:inline>
+        </fo:basic-link>
+    </fo:block>
+</xsl:template>
+
 <!-- The filename, relative to the directory where FOP runs: the  -->
 <!-- managed external or generated directory, the indicated file, -->
 <!-- and an absent extension means a manufactured SVG (all the    -->
@@ -2266,17 +2496,29 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <xsl:with-param name="filename" select="$location"/>
         </xsl:call-template>
     </xsl:variable>
-    <xsl:value-of select="$location"/>
-    <xsl:if test="$extension = ''">
-        <xsl:text>.svg</xsl:text>
-    </xsl:if>
+    <xsl:choose>
+        <xsl:when test="$extension = ''">
+            <xsl:value-of select="$location"/>
+            <xsl:text>.svg</xsl:text>
+        </xsl:when>
+        <!-- A plot of a STACK exercise is named as a PDF, which FOP     -->
+        <!-- 2.10 cannot read.  An SVG and a PNG are made with the PDF,  -->
+        <!-- and the SVG has only a @viewBox (see above), so use the PNG -->
+        <xsl:when test="@pi:generated and ($extension = 'pdf')">
+            <xsl:value-of select="substring($location, 1, string-length($location) - 4)"/>
+            <xsl:text>.png</xsl:text>
+        </xsl:when>
+        <xsl:otherwise>
+            <xsl:value-of select="$location"/>
+        </xsl:otherwise>
+    </xsl:choose>
 </xsl:template>
 
 <!-- Born-in-source images live in kind-specific subdirectories  -->
 <!-- of the generated directory, with filenames decided by the   -->
 <!-- "image-source-basename" machinery, as manufactured SVG;     -->
-<!-- companion generation components produce the files.  (A 3-D  -->
-<!-- "sageplot" has no useful print representation yet.)         -->
+<!-- companion generation components produce the files.  A 3-D    -->
+<!-- "sageplot" is a PNG, the only static format Sage makes.     -->
 <xsl:template match="image[latex-image]|image[sageplot]|image[asymptote]|image[pf:prefigure]|image[mermaid]" mode="image-filename">
     <xsl:value-of select="$generated-directory"/>
     <xsl:choose>
@@ -2300,6 +2542,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:choose>
         <xsl:when test="pf:prefigure">
             <xsl:text>-11.svg</xsl:text>
+        </xsl:when>
+        <xsl:when test="sageplot/@variant = '3d'">
+            <xsl:text>.png</xsl:text>
         </xsl:when>
         <xsl:otherwise>
             <xsl:text>.svg</xsl:text>
@@ -4863,7 +5108,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         self::q or self::sq or self::dblbrackets or self::angles or
         self::c or self::cline or self::tag or self::tage or self::attr or self::today or self::timeofday or self::pi:localize or
         self::sharp or self::flat or self::natural or self::doublesharp or self::doubleflat or
-        self::origins or
+        self::origins or self::author or self::editor or self::keyword or
         self::xref or self::index-list or self::notation-list or self::list-of)]">
     <xsl:message>PTX:FO-TODO: <xsl:value-of select="local-name()"/> (child of "<xsl:value-of select="local-name(parent::*)"/>")</xsl:message>
     <xsl:apply-templates select="*"/>

@@ -65,6 +65,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <directories external="ext"/>
         <macros>
         </macros>
+        <latex-image-preamble>
+            \usepackage{tikz}
+        </latex-image-preamble>
     </docinfo>
 
     <book xml:id="num-stress">

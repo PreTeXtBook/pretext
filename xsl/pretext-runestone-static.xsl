@@ -1383,7 +1383,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <p><ol format="1.">
                     <xsl:for-each select="choices/choice">
                         <li>
-                            <xsl:copy-of select="."/>
+                            <xsl:copy-of select="node()"/>
                         </li>
                     </xsl:for-each>
                 </ol></p>

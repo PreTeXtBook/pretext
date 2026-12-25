@@ -615,7 +615,7 @@ Book (with parts), "section" at level 3
 </xsl:template>
 
 <!-- Front matter divisions are only in book, and always at chapter level -->
-<xsl:template match="acknowledgement|foreword|preface" mode="division-name">
+<xsl:template match="frontmatter/colophon|biography|dedication|acknowledgement|foreword|preface" mode="division-name">
     <xsl:text>chapter</xsl:text>
 </xsl:template>
 
