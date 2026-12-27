@@ -9,7 +9,8 @@ const stackstring = {
   "api_out_of": "out of",
   "api_marks_sub": "Marks for this submission",
   "api_submit": "Submit Answers",
-  "generalfeedback": "General feedback",
+  "solution_show": "Click to show solution",
+  "solution_hide": "Hide solution",
   "score": "Score",
   "api_response": "Response summary",
   "api_correct": "Correct answers",
@@ -216,13 +217,12 @@ function send(qfile, qname, qprefix) {
 
         wireSubmitButton(qprefix, qfile, qname);
 
-        let sampleText = json.questionsamplesolutiontext;
-        if (sampleText) {
-          sampleText = replaceFeedbackTags(sampleText, qprefix);
-          document.getElementById(qprefix + 'generalfeedback').innerHTML = wrap_math(sampleText);
-        }
+        // always overwrite, so a question without a solution doesn't keep the
+        // solution of the question that was here before
+        const sampleText = replaceFeedbackTags(json.questionsamplesolutiontext || '', qprefix);
+        document.getElementById(qprefix + 'generalfeedback').innerHTML = wrap_math(sampleText);
         // reset everything to a fresh state for the new question
-        document.getElementById(qprefix + 'stackapi_generalfeedback').style.display = 'none';
+        hideSolution(qprefix);
         document.getElementById(qprefix + 'stackapi_score').style.display = 'none';
         document.getElementById(qprefix + 'stackapi_validity').innerText = '';
         const innerFeedback = document.getElementById(qprefix + 'specificfeedback');
@@ -364,7 +364,7 @@ function answer(qfile, qname, qprefix, seed) {
           ' ' + stackstring["api_out_of"] + ' ' + json.scoreweights.total;
         document.getElementById(qprefix + 'stackapi_score').style.display = 'block';
         document.getElementById(qprefix + 'response_summary').innerText = json.responsesummary;
-        document.getElementById(qprefix + 'stackapi_generalfeedback').style.display = 'block';
+        offerSolution(qprefix);
         document.getElementById(qprefix + 'stackapi_summary').style.display = 'none';
 
         const feedback = json.prts;
@@ -419,6 +419,7 @@ function answer(qfile, qname, qprefix, seed) {
   }
   document.getElementById(qprefix + 'stackapi_score').style.display = 'none';
   document.getElementById(qprefix + 'stackapi_validity').innerText = '';
+  hideSolution(qprefix);
 
   collectData(qfile, qname, qprefix).then((data) => {
     if (!data) {
@@ -429,6 +430,25 @@ function answer(qfile, qname, qprefix, seed) {
     data.seed = seed;
     http.send(JSON.stringify(data));
   });
+}
+
+// The solution (STACK's "general feedback") sits in a <details> element, so a
+// reader who wants to try again, or move on, only sees it on request.
+
+// close the solution and remove its "show" control from view
+function hideSolution(qprefix) {
+  const solution = document.getElementById(qprefix + 'stackapi_generalfeedback');
+  solution.open = false;
+  solution.style.display = 'none';
+}
+
+// make the "show" control available, provided there is something to show:
+// text, or a picture or interactive graph without any text
+function offerSolution(qprefix) {
+  const content = document.getElementById(qprefix + 'generalfeedback');
+  if (content.textContent.trim() || content.querySelector('img, svg, iframe, [id^="stack-iframe-holder"]')) {
+    document.getElementById(qprefix + 'stackapi_generalfeedback').style.display = 'block';
+  }
 }
 
 // download a file attached to the question (e.g. a generated worksheet)
@@ -602,10 +622,10 @@ function createQuestionBlocks() {
             <input type="button" class="btn btn-primary" value="${stackstring["api_submit"]}"/>
             <span id="${questionPrefix}stackapi_validity" style="color:darkred"></span>
           </div>
-          <div id="${questionPrefix}stackapi_generalfeedback" class="col-lg-8" style="display:none">
-            <h2>${stackstring['generalfeedback']}:</h2>
-            <div id="${questionPrefix}generalfeedback" class="feedback"></div>
-          </div>
+          <details id="${questionPrefix}stackapi_generalfeedback" class="col-lg-8" style="display:none">
+            <summary class="knowl__link">${stackstring['solution_show']}</summary>
+            <div id="${questionPrefix}generalfeedback" class="feedback knowl__content"></div>
+          </details>
           <h2 id="${questionPrefix}stackapi_score" style="display:none">${stackstring['score']}: <span id="${questionPrefix}score"></span></h2>
           <div id="${questionPrefix}stackapi_summary" class="col-lg-10" style="display:none">
             <h2>${stackstring['api_response']}:</h2>
@@ -623,6 +643,11 @@ function createQuestionBlocks() {
             value="Show new example question"/>
         </div>
       </form>`;
+    const solution = document.getElementById(questionPrefix + 'stackapi_generalfeedback');
+    solution.addEventListener('toggle', () => {
+      solution.querySelector('summary').textContent =
+        stackstring[solution.open ? 'solution_hide' : 'solution_show'];
+    });
   }
 }
 
