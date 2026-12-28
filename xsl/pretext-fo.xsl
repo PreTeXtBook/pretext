@@ -3607,9 +3607,10 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
 <!-- A "stack" within a "figure" holds subfigures, each a      -->
 <!-- "figure" with its own caption, subnumbered "(a)", "(b)",  -->
-<!-- ...; the enclosing figure captions the whole.             -->
+<!-- ..., or holds bare images, with no numbers.  The          -->
+<!-- enclosing figure captions the whole.                      -->
 <xsl:template match="figure/stack">
-    <xsl:apply-templates select="figure"/>
+    <xsl:apply-templates select="figure|image"/>
 </xsl:template>
 
 <!-- A "sbsgroup" is as pure a container as there can be: the -->
