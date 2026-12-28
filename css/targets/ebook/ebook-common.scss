@@ -194,6 +194,12 @@
             break-after: avoid !important;
         }
     }
+
+    // Images stacked in a figure have no image-box to separate them, and
+    // each "img" may have an inline style with a vertical margin of zero
+    .figure-stack > img:not(:first-child) {
+        margin-top: 0.5em !important;
+    }
 } // .ptx-content
 
 
