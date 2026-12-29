@@ -1061,6 +1061,15 @@ function isPageFurnitureEl(el) {
          isPageTailEl(el);
 }
 
+// Throw away the furniture of every page and build it again, to match what is on
+// each page now.
+function rebuildPageFurniture() {
+  document.querySelectorAll('.printout > .onepage').forEach(page => {
+    [...page.children].filter(isPageFurnitureEl).forEach(el => el.remove());
+  });
+  addHeadersAndFootersToPrintout();
+}
+
 // Whether a new page could legally start at `contentChildren[index]`: not
 // with blank writing space (see openingWorkspaceIndex()), and not splitting a
 // question from its own solutions/workspace. Shared by both directions
@@ -1091,8 +1100,8 @@ function addSpilloverPages(margins) {
     const page = pages[i];
     const contentChildren = [...page.children].filter(c => !isPageFurnitureEl(c));
 
-    // The footnote block sits below every row, so the room a page has for
-    // content is its own height less whatever that block takes.  Measuring the
+    // The footnote block sits below every row, as does the footer, so the room a
+    // page has for content is its own height less whatever they take.  Measuring the
     // rows against that reduced bottom is what makes a page carrying footnotes
     // split early enough to hold them.
     //
@@ -1106,8 +1115,8 @@ function addSpilloverPages(margins) {
     // Reserving the block's *current* height is always enough, and never traps
     // the layout in a cycle: rows only ever move off this page, and every
     // footnote leaving with one makes the block smaller, never bigger.
-    const footnotes = [...page.children].find(c => c.classList.contains('footnotes'));
-    const contentBottom = getPageContentBottom(page) - (footnotes ? getElementTotalHeight(footnotes) : 0);
+    const contentBottom = [...page.children].filter(isPageTailEl)
+      .reduce((bottom, el) => bottom - getElementTotalHeight(el), getPageContentBottom(page));
 
     let overflowStartIndex = -1;
     for (let j = 0; j < contentChildren.length; j++) {
@@ -1181,15 +1190,15 @@ function addSpilloverPages(margins) {
     overflowElems.forEach(el => newPage.appendChild(el));
     page.parentNode.insertBefore(newPage, page.nextSibling);
 
-    [...page.children].filter(isPageFurnitureEl).forEach(hf => hf.remove());
+    // The new page is about to be measured, and needs its furniture for that: a
+    // header takes room, and even a hidden one keeps the first row from being
+    // the first child of the page, which the print stylesheet gives no margin.
+    rebuildPageFurniture();
 
     pages.splice(i + 1, 0, newPage); // let the loop also check the new page for cascading overflow
   }
 
-  printout.querySelectorAll(':scope > .onepage').forEach(p => {
-    [...p.children].filter(isPageFurnitureEl).forEach(hf => hf.remove());
-  });
-  addHeadersAndFootersToPrintout();
+  rebuildPageFurniture();
 }
 
 // Append `children` onto the end of a page's *content*, i.e. ahead of whatever
@@ -1236,10 +1245,7 @@ function collapseSpilloverPages(margins) {
     page.remove();
   }
 
-  printout.querySelectorAll(':scope > .onepage').forEach(p => {
-    [...p.children].filter(isPageFurnitureEl).forEach(hf => hf.remove());
-  });
-  addHeadersAndFootersToPrintout();
+  rebuildPageFurniture();
 }
 
 // Lists //
