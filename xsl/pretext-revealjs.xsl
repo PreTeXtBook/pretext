@@ -153,7 +153,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <html>
         <head>
             <title>
-                <xsl:apply-templates select="." mode="title-simple" />
+                <xsl:apply-templates select="." mode="title-plain" />
             </title>
 
             <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes"></meta>

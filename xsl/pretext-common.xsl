@@ -2793,8 +2793,11 @@ Book (with parts), "section" at level 3
 <!-- these devices should not be in a title anyway          -->
 <!-- N.B. this would be a place to do some crude            -->
 <!-- substitutions, such as "\delta" -> "δ" (U+03B4)        -->
+<!-- When a conversion moves punctuation from the text      -->
+<!-- following into the mathematics, it is added here       -->
 <xsl:template match="m" mode="plain-title-edit">
     <xsl:value-of select="."/>
+    <xsl:apply-templates select="." mode="get-clause-punctuation-mark"/>
 </xsl:template>
 
 <!-- We do not wrap an "c" element as part of a plain title -->
@@ -2809,18 +2812,32 @@ Book (with parts), "section" at level 3
 
 <xsl:template match="q" mode="plain-title-edit">
     <xsl:text>"</xsl:text>
-    <xsl:apply-templates/>
+    <xsl:apply-templates select="node()[not(self::fn)]" mode="plain-title-edit"/>
     <xsl:text>"</xsl:text>
 </xsl:template>
 
 <xsl:template match="sq" mode="plain-title-edit">
     <xsl:text>'</xsl:text>
-    <xsl:apply-templates/>
+    <xsl:apply-templates select="node()[not(self::fn)]" mode="plain-title-edit"/>
     <xsl:text>'</xsl:text>
 </xsl:template>
 
-<!-- Return processing to defaults for most elements of titles -->
-<xsl:template match="node()" mode="plain-title-edit">
+<!-- Elements whose only effect is on the appearance of their -->
+<!-- content, which may be mathematics, or another of these   -->
+<xsl:template match="em|term|alert|foreign|pubtitle|delete|insert|stale" mode="plain-title-edit">
+    <xsl:apply-templates select="node()[not(self::fn)]" mode="plain-title-edit"/>
+</xsl:template>
+
+<!-- Any other element has its usual result for a conversion, but -->
+<!-- as a string, so without the markup, such as an HTML "abbr"   -->
+<xsl:template match="*" mode="plain-title-edit">
+    <xsl:variable name="result">
+        <xsl:apply-templates select="."/>
+    </xsl:variable>
+    <xsl:value-of select="$result"/>
+</xsl:template>
+
+<xsl:template match="text()" mode="plain-title-edit">
     <xsl:apply-templates select="."/>
 </xsl:template>
 
