@@ -3356,17 +3356,19 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:value-of select="false()" />
 </xsl:template>
 
-<!-- A "stack" within a "figure" holds subfigures, which the    -->
-<!-- enclosing figure captions as a whole.  Each is an ordinary -->
-<!-- figure, subnumbered "(a)", "(b)", ... by the numbering     -->
-<!-- routines, and never a knowl.  The wrapper is a hook for    -->
-<!-- styling the vertical arrangement.                          -->
+<!-- A "stack" within a "figure" holds subfigures, or bare      -->
+<!-- images, which the enclosing figure captions as a whole.    -->
+<!-- Each subfigure is an ordinary figure, subnumbered "(a)",   -->
+<!-- "(b)", ... by the numbering routines, and never a knowl.   -->
+<!-- An image has no number, and is sized by its own @width.    -->
+<!-- The wrapper is a hook for styling the vertical             -->
+<!-- arrangement.                                               -->
 <xsl:template match="figure/stack">
     <xsl:param name="b-original" select="true()" />
     <xsl:param name="heading-level"/>
 
     <div class="figure-stack">
-        <xsl:apply-templates select="figure">
+        <xsl:apply-templates select="figure|image">
             <xsl:with-param name="b-original" select="$b-original" />
             <xsl:with-param name="heading-level" select="$heading-level"/>
         </xsl:apply-templates>

@@ -934,12 +934,14 @@
                     )
                 } |
                 FigureTable | FigureListing | FigureList
-            # a "stack" of subfigures: the enclosing "figure" numbers
-            # and captions the whole, and each stacked "figure" is a
-            # lettered subfigure with a caption of its own
+            # a "stack" of subfigures, or of bare images: the enclosing
+            # "figure" numbers and captions the whole.  Each stacked
+            # "figure" is a lettered subfigure with a caption of its
+            # own, while an "image" has neither letter nor caption.
             FigureStack =
                 element stack {
-                    FigureInterior, FigureInterior+
+                    (FigureInterior, FigureInterior+) |
+                    (Image, Image+)
                 }
             # the one route to a numbered, titled "tabular"
             FigureTable =

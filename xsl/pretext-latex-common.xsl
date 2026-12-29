@@ -7219,12 +7219,14 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:call-template name="end-saved-footnotes"/>
 </xsl:template>
 
-<!-- A "stack" within a "figure" holds subfigures: each is a  -->
-<!-- "figure" set in the subnumbered environment, one after   -->
-<!-- another at full width, and the enclosing figure supplies -->
-<!-- the caption for the whole.                               -->
+<!-- A "stack" within a "figure" holds subfigures, or bare      -->
+<!-- images, one after another, and the enclosing figure        -->
+<!-- supplies the caption for the whole.  A subfigure is a      -->
+<!-- "figure" set in the subnumbered environment at full width. -->
+<!-- An "image" is set as it is alone in a "figure", sized by   -->
+<!-- its own @width.                                            -->
 <xsl:template match="figure/stack">
-    <xsl:apply-templates select="figure"/>
+    <xsl:apply-templates select="figure|image"/>
 </xsl:template>
 
 <!-- Tables, (Named) Lists -->

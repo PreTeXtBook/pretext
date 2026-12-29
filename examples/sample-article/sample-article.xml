@@ -13175,6 +13175,20 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     </stack>
                 </figure>
 
+                <p>When the pictures need no captions of their own, the <c>stack</c> may hold two or more <c>image</c> instead, each with its own width, as in <xref ref="figure-stack-images"/>.  There are no letters, and the caption of the <c>figure</c> covers all of the images.</p>
+
+                <figure xml:id="figure-stack-images">
+                    <caption>Two images, stacked</caption>
+                    <stack>
+                        <image source="images/cross-rectangle.png" width="70%">
+                            <shortdescription>a wide rectangle with a cross drawn through it</shortdescription>
+                        </image>
+                        <image source="images/cross-rectangle.png" width="50%">
+                            <shortdescription>a smaller copy of the wide rectangle above</shortdescription>
+                        </image>
+                    </stack>
+                </figure>
+
                 <p>A long poem, when placed into a <c>sidebyside</c> will not fit onto a physical page and will not break across pages.  With a <c>sbsgroup</c> you can put each stanza (say) into its own <c>sidebyside</c> and place something (commentary) next to it.  We include the <c>title</c> with the first stanza and the <c>author</c> with the last stanza.  This device can also be useful to attach commentary to specific stanzas.</p>
 
                 <sbsgroup widths="60% 40%">
