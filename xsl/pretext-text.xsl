@@ -396,7 +396,16 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <xsl:apply-templates select="." mode="title-full"/>
         <xsl:text>&#xa;</xsl:text>
     </xsl:if>
-    <xsl:apply-templates select="stanza"/>
+    <!-- "stanza" of "line", or every "line" as a child -->
+    <xsl:apply-templates select="stanza|line"/>
+    <xsl:if test="line">
+        <xsl:text>&#xa;</xsl:text>
+    </xsl:if>
+    <!-- as metadata, "author" is killed when not in a mode -->
+    <xsl:if test="author">
+        <xsl:apply-templates select="author" mode="name-only"/>
+        <xsl:text>&#xa;&#xa;</xsl:text>
+    </xsl:if>
 </xsl:template>
 
 <xsl:template match="stanza">
@@ -404,7 +413,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:text>&#xa;</xsl:text>
 </xsl:template>
 
-<xsl:template match="stanza/line">
+<xsl:template match="stanza/line|poem/line">
     <xsl:text>    </xsl:text>
     <xsl:apply-templates/>
     <xsl:text>&#xa;</xsl:text>
