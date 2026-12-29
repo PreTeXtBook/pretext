@@ -1523,7 +1523,7 @@
         <p>A <tag>plaintitle</tag> is similar, but slightly different, so you might want both.  In limited situations, <pretext/> markup does not travel well in certain conversions.  The best example is mathematics, which might be in a title of a division, and then in a conversion to HTML, will fail to render in the tab of a browser, or the list of open tabs for a browser window.  Two examples<cd>
             <cline>&lt;title&gt;&lt;m&gt;q&lt;/m&gt;-crystalline cohomology&lt;/title&gt;</cline>
             <cline>&lt;title&gt;&lt;m&gt;\delta&lt;/m&gt;-rings&lt;/title&gt;</cline>
-        </cd>  <pretext/> will automatically do a nice job for you with the first, but the second will retain <c>\delta</c> in a browser tab.  However, you can add a <tag>plaintitle</tag> element where the <latex/> <c>\delta</c> can be replaced by a Unicode delta (<c>U+03B4</c>), which will used preferentially and be fine in <init>HTML</init> output.</p>
+        </cd>  <pretext/> will automatically do a nice job for you with the first, but the second will retain <c>\delta</c> in a browser tab.  However, you can add a <tag>plaintitle</tag> element where the <latex/> <c>\delta</c> can be replaced by a Unicode delta (<c>U+03B4</c>), which will be used preferentially and be fine in <init>HTML</init> output.</p>
 
         <p>To avoid confusing your readers, use these alternate titles sparingly, and ideally only when you have a really, really, really long title and then use a short title that is easily recognizable as a variant of the long title, or when markup is behaving poorly in situations such as a browser tab.  Your first option should be to ask if your long title must absolutely be so long, or if the markup is strictly necessary.</p>
 
@@ -2498,7 +2498,7 @@
 
             <p>A comparison involving <tag>jscmp</tag> allows the author to provide arbitrary Javascript code that will evaluate to either true/false or a string containing feedback for a valid match, where the reader's evaluated response is available as a variable <c>ans</c> and all of the reader's responses are in an array <c>ans_array</c>. This allows custom evaluation that can allow the evaluation of one blank to depend on what was answered in another blank. The Javascript is evaluated in the context of a local, anonymous function. Nevertheless, the author should take care that no commands are included that invoke mutable side-effects.</p>
 
-            <p>To create dynamic, potentially randomizable versions of a fill-in-the-blank question, a <tag>setup</tag> element is required as a sibling of the <tag>statement</tag> and <tag>evaluation</tag> elements. For the interactive version of these questions, the problem will created with a random number generator initialized with a seed that is stored by the Runestone Component for the reader. This results in the reader seeing the same version the next time they open the question. A button allowing the reader to request a new randomized version changes the seed and regenerates the question. Static representations need to provide consistent versions each time, so the <tag>setup</tag> requires a <attr>seed</attr> attribute. The <tag>setup</tag> can also define other libraries that need to be imported.</p>
+            <p>To create dynamic, potentially randomizable versions of a fill-in-the-blank question, a <tag>setup</tag> element is required as a sibling of the <tag>statement</tag> and <tag>evaluation</tag> elements. For the interactive version of these questions, the problem will be created with a random number generator initialized with a seed that is stored by the Runestone Component for the reader. This results in the reader seeing the same version the next time they open the question. A button allowing the reader to request a new randomized version changes the seed and regenerates the question. Static representations need to provide consistent versions each time, so the <tag>setup</tag> requires a <attr>seed</attr> attribute. The <tag>setup</tag> can also define other libraries that need to be imported.</p>
 
             <p>Within the <tag>setup</tag>, the author provides statements that will initialize Javascript objects that will be accessible in the <tag>statement</tag>, <tag>solution</tag>, and <tag>evaluation</tag> elements. The author can provide Javascript code within a <tag>setupScript</tag> child of the <tag>setup</tag>. It is likely that the script contents will need to be escaped to avoid XML conflicts, for example by individually escaping problematic characters or surrounding the code with <c>&lt;![CDATA[...]]&gt;</c>. In the context in which the script runs, there is an object <c>v</c> representing the dynamic variable namespace. Any object that the author wants to access should be created as a member of that object, such as <c>v.myObject = ...</c>. The name <c>myObject</c> could then be used (without reference to <c>v</c>) in an <attr>ansobj</attr> attribute of a <tag>fillin</tag>, in an <attr>object</attr> attribute of an <tag>eval</tag> or directly in a <tag>jscmp</tag> comparison.</p>
 
@@ -3811,7 +3811,7 @@
                 <cline>&lt;archive from="the-xml:id-on-a-chapter"&gt;svg png&lt;/archive&gt;</cline>
                 <cline>&lt;archive from="the-xml:id-on-the-introduction"&gt;jpeg&lt;/archive&gt;</cline>
                 <cline>&lt;archive from="the-xml:id-on-a-section-within" /&gt;</cline>
-            </cd>will put two links on every image of a chapter, but just one link on images in the introduction, and no links at all on every image image within one specific section.  Again, do not mix with the global form.  You can use the root document node (<eg /> <tag>book</tag>) for <attr>from</attr> to obtain a global treatment, but it is unnecessary (and inefficient) to provide empty content for the root node as first in the list<mdash />the same effect is the default behavior.</p>
+            </cd>will put two links on every image of a chapter, but just one link on images in the introduction, and no links at all on every image within one specific section.  Again, do not mix with the global form.  You can use the root document node (<eg /> <tag>book</tag>) for <attr>from</attr> to obtain a global treatment, but it is unnecessary (and inefficient) to provide empty content for the root node as first in the list<mdash />the same effect is the default behavior.</p>
 
             <p>Notice that this facility does not restrict you to providing files of the same image, or even images at all.  You could choose to make data files available for each data plot you provide, as spreadsheets, or text files, or whatever you have, or whatever you think your readers need.</p>
 
@@ -4061,7 +4061,7 @@
             </listing>
 
             <p>
-                There are a wealth of attributes that can be used to control the behavior of ActiveCode. (These are in addition to the standard ones allowed for for <tag>program</tag>. see <xref ref="topic-program"/> for those.) Below is a list of the extra attributes available. Any attribute that lists other elements for inclusion will take a list of <attr>xml:id</attr>s for those elements.
+                There are a wealth of attributes that can be used to control the behavior of ActiveCode. (These are in addition to the standard ones allowed for <tag>program</tag>. see <xref ref="topic-program"/> for those.) Below is a list of the extra attributes available. Any attribute that lists other elements for inclusion will take a list of <attr>xml:id</attr>s for those elements.
                 <dl>
                     <li>
                         <title>autorun</title>
@@ -5561,7 +5561,7 @@
         <introduction>
             <p>A video is a natural way to enhance a document when rendered in an electronic format, such as <init>HTML</init> web pages.  It might be additional information that is hard to communicate with text (marine invertebrates swimming), a lecture or presentation that augments your text, or even some artistic work, such as a symphony legally hosted on YouTube, when you could never hope to get copyright clearance yourself.</p>
 
-            <p><pretext /> supports videos you own and distribute with your source, videos shared openly on the Internet via stable <init>URL</init>s, and videos available on YouTube.  Go straight to to the end of this section to see how easy it is to incorporate a YouTube video.</p>
+            <p><pretext /> supports videos you own and distribute with your source, videos shared openly on the Internet via stable <init>URL</init>s, and videos available on YouTube.  Go straight to the end of this section to see how easy it is to incorporate a YouTube video.</p>
 
             <p>HTML5 web browsers are able to play video files in three formats, summarized in the following table.</p>
 
@@ -6008,7 +6008,7 @@
     <subsection xml:id="subsec-accessibility-author-provided">
         <title>Author Provided Accessibility Features</title>
 
-        <p>Here are features which are <pretext /> helps facilitate, but require your participation as the author.<dl width="narrow">
+        <p>Here are features which <pretext /> helps facilitate, but require your participation as the author.<dl width="narrow">
             <li>
                 <title>Image Description</title>
                 <p>Images you author or supply will be invisible to some readers.  Within every <tag>image</tag> element you can provide both a <tag>shortdescription</tag>, which will migrate to the <init>HTML</init> <attr>alt</attr> attribute, as well as a  a <tag>description</tag> element (structured with <tag>p</tag> and <tag>tabular</tag> children) that will be provided as a longer description.  The content will picked up by screen readers.</p>

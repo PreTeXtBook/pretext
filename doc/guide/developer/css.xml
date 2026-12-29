@@ -36,7 +36,7 @@
     <section xml:id="css-building" label="css-building">
         <title>Building the CSS</title>
 
-        <p>The distributed CSS files are build from <init>SCSS</init> (or <q>Sass</q>) source files. <init>SCSS</init> is a superset of <init>CSS</init> that adds variables, nesting, functions, and a module system (<c>@use</c>) for splitting styles across files. This source is built into ordinary <init>CSS</init> for use by the browser.
+        <p>The distributed CSS files are built from <init>SCSS</init> (or <q>Sass</q>) source files. <init>SCSS</init> is a superset of <init>CSS</init> that adds variables, nesting, functions, and a module system (<c>@use</c>) for splitting styles across files. This source is built into ordinary <init>CSS</init> for use by the browser.
         </p>
 
         <p>Plain <init>CSS</init> is valid <init>SCSS</init>, so for the most part, adding styles to elements just involves writing normal <init>CSS</init>. The extra features of <init>SCSS</init> are only needed when you want to differentiate the <init>CSS</init> output for different themes or integrate with the color palettes. The <url href="https://sass-lang.com/guide/">Sass basics guide</url> is a good resource for learning about <init>SCSS</init> features.

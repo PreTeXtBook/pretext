@@ -258,7 +258,7 @@
     <section xml:id="aspell">
         <title>Aspell</title> <!-- lowercase "s" -->
 
-        <p>Aspell is a spell-checker which you can easily configure to skip every piece of text used as a name of an <init>XML</init> element, and to skip <pretext/> elements that are likely to contain text that is not really made up of words and sentences.  For example, the element <tag>chapter</tag> might not be flagged by some mainstream spell checkers, but most likely the element <tage>mdash</tage> will be flagged by every spell checker, including the default configuration of Aspell.  And your <tag>m</tag> elements are full of <latex/>, not words.  Unfortunately, Aspell will not follow your <c>xi:xinclude</c> directives, so you need to run it against each of your files if you have modularized your source.  A command-line invocation would like like:<cd>
+        <p>Aspell is a spell-checker which you can easily configure to skip every piece of text used as a name of an <init>XML</init> element, and to skip <pretext/> elements that are likely to contain text that is not really made up of words and sentences.  For example, the element <tag>chapter</tag> might not be flagged by some mainstream spell checkers, but most likely the element <tage>mdash</tage> will be flagged by every spell checker, including the default configuration of Aspell.  And your <tag>m</tag> elements are full of <latex/>, not words.  Unfortunately, Aspell will not follow your <c>xi:xinclude</c> directives, so you need to run it against each of your files if you have modularized your source.  A command-line invocation would look like:<cd>
             <cline>aspell -c ~/aota/src/fish.xml</cline>
         </cd></p>
 
@@ -787,7 +787,7 @@
             <c>:imap &lt;C-X&gt; &lt;esc&gt;&lt;C-X&gt;a</c>
             defines a binding for Insert mode. The first character,
             <c> &lt;esc&gt;</c>, changes to Normal mode; the next character,
-            <c>&lt;C-X&gt;</c>, will use the the Normal mode definition of
+            <c>&lt;C-X&gt;</c>, will use the Normal mode definition of
             <c>&lt;C-X&gt;</c>.  The final character <c>a</c> returns to the
             previous position in Insert mode.
             </p>
@@ -842,7 +842,7 @@
                 </row>
                 <row>
                     <cell right="minor">&lt;esc&gt;</cell>
-                    <cell>Go to to Normal mode</cell>
+                    <cell>Go to Normal mode</cell>
                 </row>
                 <row>
                     <cell right="minor">e</cell>
