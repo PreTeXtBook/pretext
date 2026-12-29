@@ -519,7 +519,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <xsl:when test="@opt = 'unique-id'">
                 <xsl:apply-templates select="$ptx-node" mode="unique-id"/>
             </xsl:when>
-            <xsl:when test="@arg = 'ordinal'">
+            <xsl:when test="@opt = 'ordinal'">
                 <xsl:apply-templates select="$ptx-node" mode="texstyle-number"/>
             </xsl:when>
         </xsl:choose>
