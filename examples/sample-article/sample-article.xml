@@ -17276,6 +17276,39 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 </exercise>
             </worksheet>
 
+            <worksheet xml:id="worksheet-divided-example" label="worksheet-divided-example">
+                <title>An Example Divided Between Sheets</title>
+                <introduction>
+                    <p>This is a mock worksheet for testing where the print preview ends a sheet.  The page is laid out on two sheets, and the first should end inside the example.  Kept whole, the example would leave the second exercise with less than half of the workspace requested for it.</p>
+                </introduction>
+
+                <page pages="2">
+                    <exercise workspace="7in">
+                        <statement>
+                            <p>Use the Euclidean Algorithm to compute the greatest common divisor of <m>390</m> and <m>150</m>.</p>
+                        </statement>
+                    </exercise>
+
+                    <example>
+                        <title>The Extended Euclidean Algorithm</title>
+                        <p>We write the greatest common divisor of <m>1071</m> and <m>462</m> as a combination of the two numbers.  Begin by dividing the larger number by the smaller one, and keep the remainder.<md>1071=2\cdot 462+147</md></p>
+                        <p>Any number that divides both <m>1071</m> and <m>462</m> also divides <m>147</m>.  So we may replace the larger number by the remainder, and divide again.<md>462=3\cdot 147+21</md></p>
+                        <p>Once more, replace the larger number by the remainder.<md>147=7\cdot 21+0</md></p>
+                        <p>The remainder is zero, so the algorithm stops.  The last nonzero remainder, <m>21</m>, is the greatest common divisor.</p>
+                        <p>Now work backward.  The second division gives <m>21</m> in terms of <m>462</m> and <m>147</m>.<md>21=462-3\cdot 147</md></p>
+                        <p>The first division gives <m>147</m> in terms of the two original numbers.<md>147=1071-2\cdot 462</md></p>
+                        <p>Substitute the second of these into the first, and collect the multiples of each number.<md>21=462-3(1071-2\cdot 462)=7\cdot 462-3\cdot 1071</md></p>
+                        <p>It is wise to check the result.  Indeed, <m>7\cdot 462=3234</m> and <m>3\cdot 1071=3213</m>, and their difference is <m>21</m>.</p>
+                    </example>
+
+                    <exercise workspace="7in">
+                        <statement>
+                            <p>Write the greatest common divisor of <m>390</m> and <m>150</m> as a combination of the two numbers.</p>
+                        </statement>
+                    </exercise>
+                </page>
+            </worksheet>
+
             <worksheet label="worksheet-multiple-sheet-pages">
                 <title>Pages on Several Sheets</title>
                 <introduction>
@@ -17782,6 +17815,31 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     </statement>
                 </example>
             </page>
+        </handout>
+
+        <handout xml:id="handout-checkpoint" label="handout-checkpoint">
+            <title>A handout with a checkpoint</title>
+            <p>
+                An <tag>exercise</tag> on a handout is a knowl on screen, unless the publisher chooses otherwise.  In the print preview it should be open, on the white of the page, and its hint and solution should follow the choices made in the <q>Printing options</q>.
+            </p>
+
+            <exercise>
+                <statement>
+                    <p>
+                        Find the derivative of <m>f(x) = x^3 + \sin(x)</m>.
+                    </p>
+                </statement>
+                <hint>
+                    <p>
+                        The derivative of a sum is the sum of the derivatives.
+                    </p>
+                </hint>
+                <solution>
+                    <p>
+                        <m>f'(x) = 3x^2 + \cos(x)</m>
+                    </p>
+                </solution>
+            </exercise>
         </handout>
 
         <handout>
