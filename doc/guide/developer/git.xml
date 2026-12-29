@@ -216,14 +216,14 @@
 
             <p><ol>
                 <li>
-                    <p>At any time after pushing your branch to your clone you can/should switch to the default branch (<c>dev</c> now, but changing to <c>master</c> later).<cd>
-                        <cline>git checkout dev</cline>
+                    <p>At any time after pushing your branch to your clone you can/should switch to the default branch, <c>master</c>.<cd>
+                        <cline>git checkout master</cline>
                     </cd></p>
                 </li>
 
                 <li>
                     <p>Your pull request ends when the lead developers <term>merge</term><idx>merge</idx> your branch into the main branch that everybody uses.  The commit will have your name on it, as part of the permanent record.  But the commit may have changed slightly between initiating the pull request and its subsequent merge.  You will want to remove your original branch from your clone on your local computer.<cd>
-                        <cline>git checkout dev</cline>
+                        <cline>git checkout master</cline>
                         <cline>git branch -d my-big-improvement</cline>
                         <cline>git branch -D my-big-improvement</cline>
                     </cd>The second command will fail, as a safeguard against deleting branches with temporary (but important) work on them.  The capital <q>D</q> is a <q>forced deletion</q> so should be used with care!  But it is the right thing to do here, since your work has been incorporated into the official repository.</p>
@@ -231,15 +231,15 @@
 
                 <li>
                     <p>But, of course, you want your new improvement like everybody else.  So you are now going to pull it from the official repository into your clone on your local computer.  Remember that the official repository is known as <c>upstream</c>.<cd>
-                        <cline>git checkout dev</cline>
-                        <cline>git pull upstream dev</cline>
+                        <cline>git checkout master</cline>
+                        <cline>git pull upstream master</cline>
                     </cd></p>
                 </li>
 
                 <li>
                     <p>Technically, you could now totally trash your fork (making your clone disconnected), and make a new fork and clone for your next contribution.  Instead, you can sync your clone with the fork.<cd>
-                        <cline>git checkout dev</cline>
-                        <cline>git push origin dev</cline>
+                        <cline>git checkout master</cline>
+                        <cline>git push origin master</cline>
                     </cd>Now all three repositories (clone, fork, official) look the same and have your contribution.  Before your next contribution you will want to pull from <c>upstream</c> into your clone, and then push that into <c>origin</c> (your fork).</p>
                 </li>
             </ol></p>
