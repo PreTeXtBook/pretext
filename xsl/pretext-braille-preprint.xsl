@@ -1480,14 +1480,6 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:text>PreTeXt</xsl:text>
 </xsl:template>
 
-<xsl:template match="tex">
-    <xsl:text>TeX</xsl:text>
-</xsl:template>
-
-<xsl:template match="latex">
-    <xsl:text>LaTeX</xsl:text>
-</xsl:template>
-
 <!-- static, all "webwork" as problems are gone -->
 <xsl:template match="webwork">
     <xsl:text>WeBWorK</xsl:text>
@@ -2414,6 +2406,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- phonomark, copyleft, servicemark, ldblbracket, rdblbracket, swungdash, permille, solidus: lack liblouis translations, so common's versions emit an accurate unimplemented-character warning (move a character up as it is implemented) -->
 <!-- q, sq, dblbrackets, angles: groupings of the characters above -->
 <!-- xref: xref-number and xref-link defined above -->
+<!-- tex, latex: pure text in common -->
 <!-- today, timeofday: pure text in common -->
 <!-- ad, am, bc, ca, eg, etal, etc, ie, nb, pm, ps, vs, viz: Latin abbreviations, defined as text in common -->
 <!-- title, subtitle, shorttitle, plaintitle, creator, origins: killed in common as metadata -->
@@ -2509,6 +2502,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         self::phonomark or self::copyleft or self::servicemark or self::ldblbracket or self::rdblbracket or self::swungdash or self::permille or self::solidus or
         self::q or self::sq or self::dblbrackets or self::angles or
         self::xref or
+        self::tex or self::latex or
         self::today or self::timeofday or
         self::ad or self::am or self::bc or self::ca or self::eg or self::etal or self::etc or self::ie or self::nb or self::pm or self::ps or self::vs or self::viz or
         self::title or self::subtitle or self::shorttitle or self::plaintitle or self::creator or self::origins or

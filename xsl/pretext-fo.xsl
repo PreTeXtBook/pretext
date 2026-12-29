@@ -3891,16 +3891,6 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </xsl:for-each>
 </xsl:template>
 
-<!-- The TeX-family logos have no implementation in the imported -->
-<!-- stylesheets (the HTML conversion styles them with CSS), so  -->
-<!-- they are plain text here.                                   -->
-<xsl:template match="tex">
-    <xsl:text>TeX</xsl:text>
-</xsl:template>
-<xsl:template match="latex">
-    <xsl:text>LaTeX</xsl:text>
-</xsl:template>
-
 <!-- Quotation marks follow the document's language: each side  -->
 <!-- resolves the ambient quotation style (primary for double,  -->
 <!-- secondary for single) to its Unicode character, exactly as -->
@@ -5100,7 +5090,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!--         | sort | uniq -c | sort -rn                               -->
 <xsl:template priority="-0.5" match="*[not(
         self::pretext or self::prefigure[not(node())] or self::webwork[not(* or @copy or @source)] or
-        self::xetex or self::xelatex or
+        self::tex or self::latex or self::xetex or self::xelatex or
         self::ad or self::am or self::bc or self::ca or self::eg or self::etal or self::etc or self::ie or self::nb or self::pm or self::ps or self::vs or self::viz or
         self::nbsp or self::ndash or self::mdash or self::lsq or self::rsq or self::lq or self::rq or self::ldblbracket or self::rdblbracket or self::langle or self::rangle or self::ellipsis or self::midpoint or self::swungdash or self::permille or self::pilcrow or self::section-mark or self::minus or self::times or self::solidus or self::obelus or self::plusminus or self::copyright or self::phonomark or self::copyleft or self::registered or self::trademark or self::servicemark or self::degree or self::prime or self::dblprime or
         self::q or self::sq or self::dblbrackets or self::angles or
