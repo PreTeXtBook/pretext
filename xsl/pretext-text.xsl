@@ -175,10 +175,30 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </xsl:call-template>
 </xsl:template>
 
+<!-- The code, with the visible parts before and after.  Each part -->
+<!-- begins and ends on lines of its own in the source, so removing -->
+<!-- a newline where two parts meet avoids a blank line             -->
 <xsl:template match="program">
     <xsl:call-template name="verbatim-block">
         <xsl:with-param name="content">
-            <xsl:value-of select="code"/>
+            <xsl:if test="preamble[not(@visible = 'no')]">
+                <xsl:call-template name="substring-before-last">
+                    <xsl:with-param name="input" select="preamble"/>
+                    <xsl:with-param name="substr" select="'&#xa;'"/>
+                </xsl:call-template>
+            </xsl:if>
+            <xsl:choose>
+                <xsl:when test="postamble[not(@visible = 'no')]">
+                    <xsl:call-template name="substring-before-last">
+                        <xsl:with-param name="input" select="code"/>
+                        <xsl:with-param name="substr" select="'&#xa;'"/>
+                    </xsl:call-template>
+                    <xsl:value-of select="postamble"/>
+                </xsl:when>
+                <xsl:otherwise>
+                    <xsl:value-of select="code"/>
+                </xsl:otherwise>
+            </xsl:choose>
         </xsl:with-param>
     </xsl:call-template>
 </xsl:template>
@@ -243,17 +263,18 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- Media -->
 <!-- ##### -->
 
-<!-- An image is its author-provided description; failing that, a  -->
-<!-- note that an image was here                                   -->
+<!-- An image is its author-provided descriptions, first the short -->
+<!-- one; failing that, a note that an image was here              -->
 <xsl:template match="image">
     <xsl:text>&#xa;</xsl:text>
     <xsl:call-template name="producer-note">
         <xsl:with-param name="message">
             <xsl:choose>
-                <xsl:when test="shortdescription">
+                <xsl:when test="shortdescription or description">
                     <xsl:apply-templates select="shortdescription"/>
-                </xsl:when>
-                <xsl:when test="description">
+                    <xsl:if test="shortdescription and description">
+                        <xsl:text>&#xa;&#xa;</xsl:text>
+                    </xsl:if>
                     <xsl:apply-templates select="description"/>
                 </xsl:when>
                 <xsl:otherwise>
@@ -267,6 +288,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
 <xsl:template match="shortdescription|description">
     <xsl:apply-templates/>
+</xsl:template>
+
+<!-- structured, so no whitespace from between the children -->
+<xsl:template match="description[p or tabular]">
+    <xsl:apply-templates select="p|tabular"/>
 </xsl:template>
 
 <xsl:template match="video|audio|interactive|slate">
@@ -396,7 +422,16 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <xsl:apply-templates select="." mode="title-full"/>
         <xsl:text>&#xa;</xsl:text>
     </xsl:if>
-    <xsl:apply-templates select="stanza"/>
+    <!-- "stanza" of "line", or every "line" as a child -->
+    <xsl:apply-templates select="stanza|line"/>
+    <xsl:if test="line">
+        <xsl:text>&#xa;</xsl:text>
+    </xsl:if>
+    <!-- as metadata, "author" is killed when not in a mode -->
+    <xsl:if test="author">
+        <xsl:apply-templates select="author" mode="name-only"/>
+        <xsl:text>&#xa;&#xa;</xsl:text>
+    </xsl:if>
 </xsl:template>
 
 <xsl:template match="stanza">
@@ -404,7 +439,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:text>&#xa;</xsl:text>
 </xsl:template>
 
-<xsl:template match="stanza/line">
+<xsl:template match="stanza/line|poem/line">
     <xsl:text>    </xsl:text>
     <xsl:apply-templates/>
     <xsl:text>&#xa;</xsl:text>
@@ -499,11 +534,12 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:copy-of select="$content"/>
 </xsl:template>
 
-<!-- One locator: climb from the "idx" to the nearest enclosure   -->
+<!-- One locator: climb from the "idx" (or, for a notation list,  -->
+<!-- from the "notation") to the nearest enclosure                -->
 <!-- that is structural or a block AND has a number (the HTML     -->
 <!-- conversion's approach; there are no page numbers to cite),   -->
 <!-- then present it through the "index-locator" flavor template  -->
-<xsl:template match="index-list" mode="index-enclosure">
+<xsl:template match="index-list|notation" mode="index-enclosure">
     <xsl:param name="enclosure"/>
     <xsl:variable name="structural">
         <xsl:apply-templates select="$enclosure" mode="is-structural"/>
@@ -528,7 +564,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <xsl:with-param name="the-number" select="$the-number"/>
             </xsl:apply-templates>
         </xsl:when>
-        <!-- climb; the "index-list" context rides along -->
+        <!-- climb; the context rides along -->
         <xsl:otherwise>
             <xsl:apply-templates select="." mode="index-enclosure">
                 <xsl:with-param name="enclosure" select="$enclosure/parent::*"/>
@@ -539,12 +575,42 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
 <!-- "Theorem 2.1", "Section 3": the type announces what the -->
 <!-- number leads to; the markdown flavor adds the link      -->
-<xsl:template match="index-list" mode="index-locator">
+<xsl:template match="index-list|notation" mode="index-locator">
     <xsl:param name="enclosure"/>
     <xsl:param name="the-number"/>
     <xsl:apply-templates select="$enclosure" mode="type-name"/>
     <xsl:text> </xsl:text>
     <xsl:value-of select="$the-number"/>
+</xsl:template>
+
+<!-- ############# -->
+<!-- Notation List -->
+<!-- ############# -->
+
+<!-- The template in -common walks every "notation" of the -->
+<!-- document.  Here, one line for each: a sample usage,   -->
+<!-- the description, and a locator as in the index        -->
+<xsl:template name="present-notation-list">
+    <xsl:param name="content"/>
+    <!-- space with a blank line if not -->
+    <!-- first in a structured element  -->
+    <!-- barring metadata-ish           -->
+    <xsl:if test="preceding-sibling::*[not(self::title)]">
+        <xsl:text>&#xa;</xsl:text>
+    </xsl:if>
+    <xsl:copy-of select="$content"/>
+</xsl:template>
+
+<xsl:template match="notation" mode="present-notation-item">
+    <xsl:text>- </xsl:text>
+    <xsl:apply-templates select="usage/m[1]"/>
+    <xsl:text>: </xsl:text>
+    <xsl:apply-templates select="description/node()"/>
+    <xsl:text> (</xsl:text>
+    <xsl:apply-templates select="." mode="index-enclosure">
+        <xsl:with-param name="enclosure" select="parent::*"/>
+    </xsl:apply-templates>
+    <xsl:text>)&#xa;</xsl:text>
 </xsl:template>
 
 <!-- ####### -->
@@ -595,6 +661,85 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:if test="not($the-number = '')">
         <xsl:text> </xsl:text>
         <xsl:value-of select="$the-number"/>
+    </xsl:if>
+</xsl:template>
+
+<!-- ############################ -->
+<!-- Blanks, Keys, and Quantities -->
+<!-- ############################ -->
+
+<!-- A run of underscores, ten when an author does not say; -->
+<!-- within mathematics, -common has a LaTeX version        -->
+<xsl:template match="fillin[not(parent::m or parent::mrow)]">
+    <xsl:variable name="characters">
+        <xsl:choose>
+            <xsl:when test="@characters">
+                <xsl:value-of select="@characters"/>
+            </xsl:when>
+            <xsl:otherwise>
+                <xsl:text>10</xsl:text>
+            </xsl:otherwise>
+        </xsl:choose>
+    </xsl:variable>
+    <xsl:call-template name="fillin-blank">
+        <xsl:with-param name="characters" select="$characters"/>
+    </xsl:call-template>
+    <xsl:apply-templates select="." mode="fillin-array"/>
+</xsl:template>
+
+<xsl:template name="fillin-blank">
+    <xsl:param name="characters"/>
+    <xsl:value-of select="str:padding($characters, '_')"/>
+</xsl:template>
+
+<!-- A key given by @name prints as the symbol on the key -->
+<xsl:template match="kbd[@name]">
+    <xsl:variable name="kbdkey-name" select="@name"/>
+    <xsl:for-each select="$kbdkey-table">
+        <xsl:value-of select="key('kbdkey-key', $kbdkey-name)/@unicode"/>
+    </xsl:for-each>
+</xsl:template>
+
+<!-- A magnitude and/or units: "9.8 m/s^2" -->
+<xsl:key name="prefix-key" match="prefix" use="concat(../@name, @full)"/>
+<xsl:key name="base-key" match="base" use="concat(../@name, @full)"/>
+
+<xsl:template match="quantity">
+    <xsl:apply-templates select="mag"/>
+    <xsl:if test="mag and (unit or per)">
+        <xsl:text> </xsl:text>
+    </xsl:if>
+    <xsl:if test="per and not(unit)">
+        <xsl:text>1</xsl:text>
+    </xsl:if>
+    <xsl:apply-templates select="unit"/>
+    <xsl:if test="per">
+        <xsl:text>/</xsl:text>
+        <!-- a product as a denominator -->
+        <xsl:if test="count(per) &gt; 1">
+            <xsl:text>(</xsl:text>
+        </xsl:if>
+        <xsl:apply-templates select="per"/>
+        <xsl:if test="count(per) &gt; 1">
+            <xsl:text>)</xsl:text>
+        </xsl:if>
+    </xsl:if>
+</xsl:template>
+
+<xsl:template match="quantity/unit|quantity/per">
+    <xsl:variable name="the-prefix" select="concat('prefixes', @prefix)"/>
+    <xsl:variable name="the-base" select="concat('bases', @base)"/>
+    <xsl:if test="(self::unit and preceding-sibling::unit) or (self::per and preceding-sibling::per)">
+        <!-- MIDDLE DOT -->
+        <xsl:text>&#xb7;</xsl:text>
+    </xsl:if>
+    <xsl:for-each select="document('pretext-units.xsl')">
+        <xsl:value-of select="key('prefix-key', $the-prefix)/@short"/>
+        <xsl:value-of select="key('base-key', $the-base)/@short"/>
+    </xsl:for-each>
+    <xsl:if test="@exp">
+        <xsl:text>^</xsl:text>
+        <xsl:value-of select="@exp"/>
     </xsl:if>
 </xsl:template>
 
@@ -700,6 +845,14 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:text>&#xa;&#xa;</xsl:text>
 </xsl:template>
 
+<!-- The authors of a division, when it has its own -->
+<xsl:template match="*" mode="author-byline">
+    <xsl:if test="author">
+        <xsl:apply-templates select="author" mode="name-list"/>
+        <xsl:text>&#xa;&#xa;</xsl:text>
+    </xsl:if>
+</xsl:template>
+
 <!-- Footnotes belonging to a division (and not to a deeper -->
 <!-- one) collect at its end                                -->
 <xsl:template match="*" mode="division-footnotes">
@@ -712,6 +865,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
 <xsl:template match="part|chapter|appendix|preface|acknowledgement|biography|foreword|dedication|colophon|section|subsection|subsubsection|exercises|reading-questions|worksheet|handout|glossary|references|solutions|index">
     <xsl:apply-templates select="." mode="heading-lines"/>
+    <xsl:apply-templates select="." mode="author-byline"/>
     <!-- metadata-ish, eg "title", should be killed by default -->
     <xsl:apply-templates select="*"/>
     <xsl:apply-templates select="." mode="division-footnotes"/>
@@ -727,6 +881,14 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:text>&#xa;</xsl:text>
     <xsl:value-of select="str:padding(string-length($heading), '*')"/>
     <xsl:text>&#xa;&#xa;</xsl:text>
+    <xsl:apply-templates select="." mode="subtitle-line"/>
+</xsl:template>
+
+<xsl:template match="book|article" mode="subtitle-line">
+    <xsl:if test="subtitle">
+        <xsl:apply-templates select="." mode="subtitle"/>
+        <xsl:text>&#xa;&#xa;</xsl:text>
+    </xsl:if>
 </xsl:template>
 
 <xsl:template match="book|article">
@@ -738,6 +900,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- Whole-document containers with no heading of their own -->
 <xsl:template match="frontmatter|backmatter|mainmatter">
     <xsl:apply-templates select="*"/>
+    <!-- "bibinfo" may have footnotes -->
+    <xsl:apply-templates select="." mode="division-footnotes"/>
 </xsl:template>
 
 <!-- ######## -->
@@ -811,6 +975,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:apply-templates select="." mode="file-wrap">
         <xsl:with-param name="content">
             <xsl:apply-templates select="." mode="heading-lines"/>
+            <xsl:apply-templates select="." mode="author-byline"/>
             <xsl:apply-templates select="introduction"/>
             <xsl:text>&#xa;</xsl:text>
             <xsl:for-each select="*[&STRUCTURAL-FILTER;]">
@@ -894,21 +1059,120 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </xsl:if>
 </xsl:template>
 
-<!-- The title page is mined for a byline, rather than templates -->
+<!-- ############ -->
+<!-- Front Matter -->
+<!-- ############ -->
+
+<!-- The "bibinfo" is pure metadata.  An empty "titlepage-items" or -->
+<!-- "colophon-items" is the request for some of that information,  -->
+<!-- here in the order of the HTML conversion.                      -->
 <xsl:template match="titlepage">
-    <xsl:for-each select="../../docinfo/../frontmatter/bibinfo/author/personname">
-        <xsl:apply-templates/>
-        <xsl:text>&#xa;</xsl:text>
-    </xsl:for-each>
+    <xsl:apply-templates select="titlepage-items"/>
 </xsl:template>
 
-<!-- Bibliographic metadata: quiet, mined above -->
-<xsl:template match="bibinfo"/>
+<xsl:template match="titlepage-items">
+    <xsl:apply-templates select="$bibinfo/author|$bibinfo/editor" mode="full-info"/>
+    <xsl:for-each select="$bibinfo/credit[title]">
+        <xsl:apply-templates select="." mode="title-full"/>
+        <xsl:text>&#xa;&#xa;</xsl:text>
+        <xsl:apply-templates select="author" mode="full-info"/>
+    </xsl:for-each>
+    <xsl:apply-templates select="$bibinfo/date" mode="front-item"/>
+</xsl:template>
+
+<!-- One author or editor: name, affiliation, electronic -->
+<!-- address, and support, each on its own line          -->
+<xsl:template match="author|editor" mode="full-info">
+    <xsl:apply-templates select="personname"/>
+    <xsl:if test="self::editor">
+        <xsl:text>, </xsl:text>
+        <xsl:apply-templates select="." mode="type-name"/>
+    </xsl:if>
+    <xsl:for-each select="affiliation/*|email|support">
+        <xsl:call-template name="line-separator"/>
+        <xsl:choose>
+            <xsl:when test="line">
+                <xsl:apply-templates select="line"/>
+            </xsl:when>
+            <xsl:otherwise>
+                <xsl:apply-templates/>
+            </xsl:otherwise>
+        </xsl:choose>
+    </xsl:for-each>
+    <xsl:text>&#xa;&#xa;</xsl:text>
+</xsl:template>
+
+<xsl:template match="colophon-items">
+    <xsl:for-each select="$bibinfo/credit[role]">
+        <xsl:call-template name="run-in-heading">
+            <xsl:with-param name="heading">
+                <xsl:apply-templates select="role"/>
+                <xsl:text>:</xsl:text>
+            </xsl:with-param>
+        </xsl:call-template>
+        <xsl:apply-templates select="entity"/>
+        <xsl:text>&#xa;&#xa;</xsl:text>
+    </xsl:for-each>
+    <xsl:for-each select="$bibinfo/edition|$bibinfo/website">
+        <xsl:call-template name="run-in-heading">
+            <xsl:with-param name="heading">
+                <xsl:apply-templates select="." mode="type-name"/>
+                <xsl:text>:</xsl:text>
+            </xsl:with-param>
+        </xsl:call-template>
+        <xsl:apply-templates/>
+        <xsl:text>&#xa;&#xa;</xsl:text>
+    </xsl:for-each>
+    <xsl:for-each select="$bibinfo/copyright">
+        <!-- COPYRIGHT SIGN -->
+        <xsl:text>&#xa9;</xsl:text>
+        <xsl:apply-templates select="year"/>
+        <xsl:text> </xsl:text>
+        <xsl:apply-templates select="holder"/>
+        <xsl:text>&#xa;&#xa;</xsl:text>
+        <xsl:apply-templates select="shortlicense" mode="front-item"/>
+    </xsl:for-each>
+    <xsl:apply-templates select="$bibinfo/keywords|$bibinfo/support" mode="front-item"/>
+</xsl:template>
+
+<!-- one item of the front matter, as a paragraph -->
+<xsl:template match="*" mode="front-item">
+    <xsl:apply-templates/>
+    <xsl:text>&#xa;&#xa;</xsl:text>
+</xsl:template>
+
+<xsl:template match="keywords" mode="front-item">
+    <xsl:call-template name="run-in-heading">
+        <xsl:with-param name="heading">
+            <xsl:apply-templates select="." mode="title-full"/>
+            <xsl:text>:</xsl:text>
+        </xsl:with-param>
+    </xsl:call-template>
+    <xsl:apply-templates select="keyword"/>
+    <xsl:text>.&#xa;&#xa;</xsl:text>
+</xsl:template>
+
+<!-- The keywords and support of an article follow its "abstract"; -->
+<!-- those of a book are in its front colophon                     -->
+<xsl:template match="abstract">
+    <xsl:call-template name="block-heading-line">
+        <xsl:with-param name="heading">
+            <xsl:apply-templates select="." mode="title-full"/>
+        </xsl:with-param>
+    </xsl:call-template>
+    <xsl:apply-templates select="*"/>
+    <xsl:text>&#xa;</xsl:text>
+    <xsl:apply-templates select="$bibinfo/keywords|$bibinfo/support" mode="front-item"/>
+</xsl:template>
 
 <!-- Unstructured containers: just their content; an addressable -->
 <!-- one is a landing spot, glued to its title or first content   -->
 <!-- so the anchor never sits alone on a line                     -->
 <xsl:template match="introduction|conclusion|statement|paragraphs|subexercises|exercisegroup">
+    <!-- set off from the preceding content, notably the last "task" -->
+    <xsl:if test="self::conclusion or (self::statement and preceding-sibling::introduction)">
+        <xsl:text>&#xa;</xsl:text>
+    </xsl:if>
     <xsl:choose>
         <xsl:when test="title">
             <xsl:text>&#xa;</xsl:text>
@@ -1094,13 +1358,14 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <!-- space with a blank line if not -->
     <!-- first in a structured element  -->
     <!-- barring metadata-ish           -->
-    <xsl:if test="preceding-sibling::*[not(self::title)]">
+    <xsl:variable name="b-leading" select="not(preceding-sibling::*[not(self::title or self::idx)])"/>
+    <xsl:if test="not($b-leading)">
         <xsl:text>&#xa;</xsl:text>
     </xsl:if>
     <!-- within a list item or task, a paragraph indents to the -->
     <!-- item's content, except the one leading a list item,    -->
     <!-- which runs in right after the marker                   -->
-    <xsl:if test="(ancestor::li or ancestor::task) and not(parent::li and not(preceding-sibling::*[not(self::title)]))">
+    <xsl:if test="(ancestor::li or ancestor::task) and not(parent::li and $b-leading)">
         <xsl:apply-templates select="." mode="item-indent"/>
     </xsl:if>
     <!-- mixed-content -->
@@ -1120,6 +1385,14 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:param name="heading"/>
     <xsl:copy-of select="$heading"/>
     <xsl:text>&#xa;&#xa;</xsl:text>
+</xsl:template>
+
+<!-- A heading on the same line as the content it introduces; -->
+<!-- the markdown flavor overrides to embolden it             -->
+<xsl:template name="run-in-heading">
+    <xsl:param name="heading"/>
+    <xsl:copy-of select="$heading"/>
+    <xsl:text> </xsl:text>
 </xsl:template>
 
 <!-- The heading line of a block: type, number when there is one,  -->
@@ -1154,7 +1427,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </xsl:call-template>
 </xsl:template>
 
-<xsl:template match="&REMARK-LIKE;|&DEFINITION-LIKE;|&COMPUTATION-LIKE;|&ASIDE-LIKE;|&GOAL-LIKE;|assemblage">
+<xsl:template match="&REMARK-LIKE;|&DEFINITION-LIKE;|&AXIOM-LIKE;|&COMPUTATION-LIKE;|&ASIDE-LIKE;|&GOAL-LIKE;|assemblage">
     <!-- space with a blank line if not -->
     <!-- first in a structured element  -->
     <!-- barring metadata-ish           -->
@@ -1166,12 +1439,27 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:apply-templates select="*"/>
 </xsl:template>
 
+<!-- A "prelude" is before the heading of its block, -->
+<!-- and a "postlude" is after all the rest          -->
 <xsl:template match="&PROJECT-LIKE;|&OPENPROBLEM-LIKE;">
     <xsl:if test="preceding-sibling::*[not(self::title)]">
         <xsl:text>&#xa;</xsl:text>
     </xsl:if>
+    <xsl:if test="prelude">
+        <xsl:apply-templates select="prelude"/>
+        <xsl:text>&#xa;</xsl:text>
+    </xsl:if>
     <xsl:apply-templates select="." mode="block-heading"/>
-    <xsl:apply-templates select="introduction|statement|task|conclusion|&SOLUTION-LIKE;"/>
+    <!-- structured by "statement" or "task", or not at all -->
+    <xsl:apply-templates select="*[not(self::prelude or self::postlude)]"/>
+    <xsl:if test="postlude">
+        <xsl:text>&#xa;</xsl:text>
+        <xsl:apply-templates select="postlude"/>
+    </xsl:if>
+</xsl:template>
+
+<xsl:template match="prelude|postlude">
+    <xsl:apply-templates select="*"/>
 </xsl:template>
 
 <!-- A task is an item of a list, in the manner of "ol/li": its   -->
@@ -1246,12 +1534,59 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:call-template name="block-heading-line">
         <xsl:with-param name="heading">
             <xsl:apply-templates select="." mode="type-name"/>
-            <xsl:text>.</xsl:text>
+            <xsl:choose>
+                <xsl:when test="title">
+                    <xsl:text> </xsl:text>
+                    <xsl:apply-templates select="." mode="title-full"/>
+                </xsl:when>
+                <xsl:otherwise>
+                    <xsl:text>.</xsl:text>
+                </xsl:otherwise>
+            </xsl:choose>
         </xsl:with-param>
     </xsl:call-template>
     <!-- structured -->
     <xsl:apply-templates select="*"/>
 </xsl:template>
+
+<!-- A "case" of a proof: the arrow of its direction and/or its    -->
+<!-- title, run in to the content.  With neither, a default title. -->
+<xsl:template match="case">
+    <xsl:if test="preceding-sibling::*[not(self::title)]">
+        <xsl:text>&#xa;</xsl:text>
+    </xsl:if>
+    <xsl:call-template name="run-in-heading">
+        <xsl:with-param name="heading">
+            <xsl:variable name="direction">
+                <xsl:apply-templates select="." mode="case-direction"/>
+            </xsl:variable>
+            <!-- an arrow arrives with a trailing non-breaking space, -->
+            <!-- which only belongs when a title follows              -->
+            <xsl:value-of select="normalize-space(translate($direction, '&#xa0;', ' '))"/>
+            <xsl:if test="@direction and title">
+                <xsl:text> </xsl:text>
+            </xsl:if>
+            <xsl:if test="title or not(@direction)">
+                <xsl:apply-templates select="." mode="title-full"/>
+            </xsl:if>
+        </xsl:with-param>
+    </xsl:call-template>
+    <xsl:apply-templates select="*"/>
+</xsl:template>
+
+<!-- The arrows, and the spacing, that -common expects -->
+<!-- for the direction of a "case"                     -->
+<xsl:template name="double-right-arrow-symbol">
+    <!-- RIGHTWARDS DOUBLE ARROW -->
+    <xsl:text>&#x21d2;</xsl:text>
+</xsl:template>
+
+<xsl:template name="double-left-arrow-symbol">
+    <!-- LEFTWARDS DOUBLE ARROW -->
+    <xsl:text>&#x21d0;</xsl:text>
+</xsl:template>
+
+<xsl:template name="case-cycle-delimiter-space"/>
 
 <!-- ######### -->
 <!-- Exercises -->
@@ -1265,15 +1600,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <xsl:text>&#xa;</xsl:text>
     </xsl:if>
     <xsl:apply-templates select="." mode="block-heading"/>
-    <xsl:choose>
-        <xsl:when test="statement">
-            <xsl:apply-templates select="statement"/>
-            <xsl:apply-templates select="&SOLUTION-LIKE;"/>
-        </xsl:when>
-        <xsl:otherwise>
-            <xsl:apply-templates select="*[self::hint|self::answer|self::solution]"/>
-        </xsl:otherwise>
-    </xsl:choose>
+    <!-- structured by "statement" or "task", or not at all -->
+    <xsl:apply-templates select="*"/>
 </xsl:template>
 
 <xsl:template match="exercise">
@@ -1291,23 +1619,27 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <xsl:apply-templates select="." mode="title-full"/>
         <xsl:text>)</xsl:text>
     </xsl:if>
-    <xsl:text> </xsl:text>
+    <!-- A leading "task" is an item of a list and begins on its -->
+    <!-- own line, anything else runs in to the serial number    -->
     <xsl:choose>
-        <xsl:when test="statement">
-            <xsl:apply-templates select="statement"/>
-            <xsl:apply-templates select="&SOLUTION-LIKE;"/>
+        <xsl:when test="task and not(introduction)">
+            <xsl:text>&#xa;&#xa;</xsl:text>
         </xsl:when>
         <xsl:otherwise>
-            <xsl:apply-templates select="*[self::hint|self::answer|self::solution]"/>
+            <xsl:text> </xsl:text>
         </xsl:otherwise>
     </xsl:choose>
+    <!-- structured by "statement" or "task", or not at all -->
+    <xsl:apply-templates select="*"/>
 </xsl:template>
 
-<xsl:template match="&SOLUTION-LIKE;">
+<xsl:template match="&SOLUTION-LIKE;|&DISCUSSION-LIKE;">
     <!-- set off from a preceding statement -->
     <xsl:if test="preceding-sibling::*[not(self::title)]">
         <xsl:text>&#xa;</xsl:text>
     </xsl:if>
+    <!-- indented as its content is, within a "task" -->
+    <xsl:apply-templates select="." mode="item-indent"/>
     <xsl:call-template name="block-heading-line">
         <xsl:with-param name="heading">
             <xsl:apply-templates select="." mode="type-name"/>
@@ -1320,7 +1652,36 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <xsl:text> </xsl:text>
                 <xsl:apply-templates select="." mode="serial-number" />
             </xsl:if>
-            <xsl:text>.</xsl:text>
+            <xsl:choose>
+                <xsl:when test="title">
+                    <xsl:text> </xsl:text>
+                    <xsl:apply-templates select="." mode="title-full"/>
+                </xsl:when>
+                <xsl:otherwise>
+                    <xsl:text>.</xsl:text>
+                </xsl:otherwise>
+            </xsl:choose>
+        </xsl:with-param>
+    </xsl:call-template>
+    <xsl:apply-templates select="*"/>
+</xsl:template>
+
+<!-- ######## -->
+<!-- Glossary -->
+<!-- ######## -->
+
+<!-- The term, run in to its definition -->
+<xsl:template match="gi">
+    <!-- space with a blank line if not -->
+    <!-- first in a structured element  -->
+    <!-- barring metadata-ish           -->
+    <xsl:if test="preceding-sibling::*[not(self::title)]">
+        <xsl:text>&#xa;</xsl:text>
+    </xsl:if>
+    <xsl:apply-templates select="." mode="fragment-anchor"/>
+    <xsl:call-template name="run-in-heading">
+        <xsl:with-param name="heading">
+            <xsl:apply-templates select="." mode="title-full"/>
         </xsl:with-param>
     </xsl:call-template>
     <xsl:apply-templates select="*"/>
@@ -1394,6 +1755,18 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </xsl:if>
 </xsl:template>
 
+<!-- An optional title of an "ol/li" or "ul/li" runs in to the -->
+<!-- content, after the marker                                 -->
+<xsl:template match="li" mode="item-title">
+    <xsl:if test="title">
+        <xsl:call-template name="run-in-heading">
+            <xsl:with-param name="heading">
+                <xsl:apply-templates select="." mode="title-full"/>
+            </xsl:with-param>
+        </xsl:call-template>
+    </xsl:if>
+</xsl:template>
+
 <!-- The marker of an ordered list item is its own number in the -->
 <!-- authored format ("item-number"), not the dotted hierarchy   -->
 <!-- ("serial-number", which cross-references still use); the    -->
@@ -1410,6 +1783,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:if test="@xml:id">
         <xsl:apply-templates select="." mode="fragment-anchor"/>
     </xsl:if>
+    <xsl:apply-templates select="." mode="item-title"/>
     <xsl:apply-templates/>
     <xsl:apply-templates select="." mode="finish-item"/>
 </xsl:template>
@@ -1417,6 +1791,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <xsl:template match="ul/li">
     <xsl:apply-templates select="." mode="item-indent"/>
     <xsl:text>* </xsl:text>
+    <xsl:apply-templates select="." mode="item-title"/>
     <xsl:apply-templates/>
     <xsl:apply-templates select="." mode="finish-item"/>
 </xsl:template>

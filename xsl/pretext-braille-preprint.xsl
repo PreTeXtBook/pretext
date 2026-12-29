@@ -815,6 +815,14 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:apply-templates select="*"/>
 </xsl:template>
 
+<!-- A "gi" is a term, run in to its definition -->
+<xsl:template match="gi">
+    <runin indentation="0" separator="&#x20;">
+        <xsl:apply-templates select="." mode="title-full"/>
+    </runin>
+    <xsl:apply-templates select="*[not(self::title)]"/>
+</xsl:template>
+
 <!-- Titles of blocks can be an entire "segment" if they finish with a  -->
 <!-- newline.  Other titles are "runin" and are consolidated in a final -->
 <!-- post-processing step.                                              -->
@@ -1180,6 +1188,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <xsl:apply-templates select="." mode="title-full"/>
             </xsl:when>
         </xsl:choose>
+        <!-- an optional title runs in too, after the marker -->
+        <xsl:if test="title and not(parent::dl)">
+            <xsl:text> </xsl:text>
+            <xsl:apply-templates select="." mode="title-full"/>
+        </xsl:if>
     </runin>
     <xsl:choose>
         <!-- A structured list item carries paragraphs, or other   -->
@@ -1478,14 +1491,6 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
 <xsl:template match="pretext">
     <xsl:text>PreTeXt</xsl:text>
-</xsl:template>
-
-<xsl:template match="tex">
-    <xsl:text>TeX</xsl:text>
-</xsl:template>
-
-<xsl:template match="latex">
-    <xsl:text>LaTeX</xsl:text>
 </xsl:template>
 
 <!-- static, all "webwork" as problems are gone -->
@@ -2096,22 +2101,20 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <!-- build up full program text so we can apply sanitize-text to entire blob -->
     <!-- and thus allow relative indentation for preamble/code/postamble         -->
     <xsl:variable name="program-text">
-        <xsl:variable name="program-text">
-            <xsl:if test="preamble[not(@visible = 'no')]">
-                <xsl:call-template name="substring-before-last">
-                    <xsl:with-param name="input" select="preamble" />
-                    <xsl:with-param name="substr" select="'&#xA;'" />
-                </xsl:call-template>
-            </xsl:if>
+        <xsl:if test="preamble[not(@visible = 'no')]">
             <xsl:call-template name="substring-before-last">
-                <xsl:with-param name="input" select="code" />
+                <xsl:with-param name="input" select="preamble" />
                 <xsl:with-param name="substr" select="'&#xA;'" />
             </xsl:call-template>
-            <xsl:text>&#xA;</xsl:text>
-            <xsl:if test="postamble[not(@visible = 'no')]">
-                <xsl:value-of select="substring-after(postamble,'&#xA;')" />
-            </xsl:if>
-        </xsl:variable>
+        </xsl:if>
+        <xsl:call-template name="substring-before-last">
+            <xsl:with-param name="input" select="code" />
+            <xsl:with-param name="substr" select="'&#xA;'" />
+        </xsl:call-template>
+        <xsl:text>&#xA;</xsl:text>
+        <xsl:if test="postamble[not(@visible = 'no')]">
+            <xsl:value-of select="substring-after(postamble,'&#xA;')" />
+        </xsl:if>
     </xsl:variable>
     <block breakable="no">
         <xsl:call-template name="braille-source-code">
@@ -2414,7 +2417,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- phonomark, copyleft, servicemark, ldblbracket, rdblbracket, swungdash, permille, solidus: lack liblouis translations, so common's versions emit an accurate unimplemented-character warning (move a character up as it is implemented) -->
 <!-- q, sq, dblbrackets, angles: groupings of the characters above -->
 <!-- xref: xref-number and xref-link defined above -->
+<!-- tex, latex, xetex, xelatex, prefigure: pure text in common -->
 <!-- today, timeofday: pure text in common -->
+<!-- pi:localize: manufactured during assembly, a localized word in common -->
 <!-- ad, am, bc, ca, eg, etal, etc, ie, nb, pm, ps, vs, viz: Latin abbreviations, defined as text in common -->
 <!-- title, subtitle, shorttitle, plaintitle, creator, origins: killed in common as metadata -->
 <!-- caption: killed in common as metadata -->
@@ -2509,7 +2514,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         self::phonomark or self::copyleft or self::servicemark or self::ldblbracket or self::rdblbracket or self::swungdash or self::permille or self::solidus or
         self::q or self::sq or self::dblbrackets or self::angles or
         self::xref or
+        self::tex or self::latex or self::xetex or self::xelatex or self::prefigure[not(node())] or
         self::today or self::timeofday or
+        self::pi:localize or
         self::ad or self::am or self::bc or self::ca or self::eg or self::etal or self::etc or self::ie or self::nb or self::pm or self::ps or self::vs or self::viz or
         self::title or self::subtitle or self::shorttitle or self::plaintitle or self::creator or self::origins or
         self::caption or

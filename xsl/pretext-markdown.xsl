@@ -132,6 +132,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:apply-templates select="." mode="fragment-anchor"/>
     <xsl:apply-templates select="." mode="title-full"/>
     <xsl:text>&#xa;&#xa;</xsl:text>
+    <xsl:apply-templates select="." mode="subtitle-line"/>
 </xsl:template>
 
 <xsl:template match="*" mode="heading-lines">
@@ -678,11 +679,40 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <xsl:text>" width="</xsl:text>
             <xsl:value-of select="$width"/>
             <xsl:text>"&gt;&lt;/p&gt;&#xa;</xsl:text>
+            <!-- With a short description as the alternative text, a    -->
+            <!-- longer one is revealed on request, as in HTML output.  -->
+            <!-- The blank lines have the content processed as Markdown -->
+            <xsl:if test="shortdescription and description">
+                <xsl:text>&#xa;&lt;details&gt;&lt;summary&gt;</xsl:text>
+                <xsl:apply-templates select="." mode="type-name">
+                    <xsl:with-param name="string-id" select="'description'"/>
+                </xsl:apply-templates>
+                <xsl:text>&lt;/summary&gt;&#xa;&#xa;</xsl:text>
+                <xsl:apply-templates select="description"/>
+                <xsl:text>&#xa;&lt;/details&gt;&#xa;</xsl:text>
+            </xsl:if>
         </xsl:when>
         <xsl:otherwise>
             <xsl:apply-imports/>
         </xsl:otherwise>
     </xsl:choose>
+</xsl:template>
+
+<!-- Some keys are characters with a meaning in Markdown -->
+<xsl:template match="kbd[@name]">
+    <xsl:variable name="key">
+        <xsl:apply-imports/>
+    </xsl:variable>
+    <xsl:call-template name="escape-markdown">
+        <xsl:with-param name="text" select="string($key)"/>
+    </xsl:call-template>
+</xsl:template>
+
+<!-- An underscore can open emphasis, or be a rule -->
+<!-- on a line alone, so each one is escaped       -->
+<xsl:template name="fillin-blank">
+    <xsl:param name="characters"/>
+    <xsl:value-of select="str:padding(2 * $characters, '\_')"/>
 </xsl:template>
 
 <!-- ##### -->
@@ -734,6 +764,13 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:text>**</xsl:text>
     <xsl:copy-of select="$heading"/>
     <xsl:text>**&#xa;&#xa;</xsl:text>
+</xsl:template>
+
+<xsl:template name="run-in-heading">
+    <xsl:param name="heading"/>
+    <xsl:text>**</xsl:text>
+    <xsl:copy-of select="$heading"/>
+    <xsl:text>** </xsl:text>
 </xsl:template>
 
 <!-- ############ -->
@@ -854,7 +891,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 </xsl:template>
 
 <!-- each locator links to its enclosure's address -->
-<xsl:template match="index-list" mode="index-locator">
+<xsl:template match="index-list|notation" mode="index-locator">
     <xsl:param name="enclosure"/>
     <xsl:param name="the-number"/>
     <xsl:text>[</xsl:text>
