@@ -755,6 +755,12 @@
     <xsl:variable name="intermediate">
         <xsl:apply-templates select="." mode="is-intermediate"/>
     </xsl:variable>
+    <!-- A division with no divisions of its own is a page above the -->
+    <!-- chunk level, and then a specialized division at its end, at -->
+    <!-- the chunk level, is a part of that page and not another one -->
+    <xsl:variable name="parent-chunk">
+        <xsl:apply-templates select="parent::*" mode="is-chunk"/>
+    </xsl:variable>
     <xsl:choose>
         <xsl:when test="self::backmatter">
             <xsl:text>false</xsl:text>
@@ -765,6 +771,9 @@
         <!-- the better organizer.  An "article" root DOES produce  -->
         <!-- its summary page, and so is not excepted.              -->
         <xsl:when test="self::book">
+            <xsl:text>false</xsl:text>
+        </xsl:when>
+        <xsl:when test="$parent-chunk = 'true'">
             <xsl:text>false</xsl:text>
         </xsl:when>
         <xsl:when test="($chunk = 'true') or ($intermediate = 'true')">
