@@ -1746,6 +1746,9 @@ section.solutions section > h6.heading {
 .ptx-content figure .tabular-box {
   break-after: avoid !important;
 }
+.ptx-content .figure-stack > img:not(:first-child) {
+  margin-top: 0.5em !important;
+}
 .mjpage .MJX-monospace {
   font-family: monospace;
 }
