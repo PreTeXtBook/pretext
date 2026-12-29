@@ -7278,6 +7278,16 @@ Book (with parts), "section" at level 3
      <xsl:text>[[[BEGINLIST]]]</xsl:text>
  </xsl:template>
 
+<xsl:template match="*" mode="list-of-heading">
+     <xsl:message>PTX:BUG:   the modal "list-of-heading" template needs an implementation in the current conversion</xsl:message>
+     <xsl:text>[[[LISTHEADING]]]</xsl:text>
+ </xsl:template>
+
+<xsl:template match="*" mode="list-of-element">
+     <xsl:message>PTX:BUG:   the modal "list-of-element" template needs an implementation in the current conversion</xsl:message>
+     <xsl:text>[[[LISTELEMENT]]]</xsl:text>
+ </xsl:template>
+
 <xsl:template name="list-of-end">
      <xsl:message>PTX:BUG:   the "list-of-end" template needs an implementation in the current conversion</xsl:message>
      <xsl:text>[[[ENDLIST]]]</xsl:text>
