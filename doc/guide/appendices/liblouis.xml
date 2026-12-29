@@ -19,7 +19,7 @@
         <title>Installing as a system package</title>
 
         <p>
-            For many operating systems, one may install the <c>liblouis</c> Python bindings as a system package.  For instance, on Debain/Ubuntu systems and Windows Subsystem for Linux, run
+            For many operating systems, one may install the <c>liblouis</c> Python bindings as a system package.  For instance, on Debian/Ubuntu systems and Windows Subsystem for Linux, run
             <cd>
                 <cline># sudo apt install python3-louis</cline>
             </cd>

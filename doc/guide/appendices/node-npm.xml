@@ -20,7 +20,7 @@
 
     <p>Some useful <c>npm</c> commands are listed below, in the form of examples. These commands depend on running in a <term>package</term> <em/> a folder containing a file named <q>package.json</q>. So before trying to run any of them, make sure to navigate to such a folder (e.g. <c>script/mjsre</c> or <c>script/cssbuilder</c>).  In particular, note <c>npm install</c> which must be run before using a script.</p>
 
-    <p>When using node with git (see <xref ref="git-author"/>), you generally should should check <c>package.json</c> and <c>package-lock.json</c> into source control, but ignore the entire <c>node_modules</c> folder.</p>
+    <p>When using node with git (see <xref ref="git-author"/>), you generally should check <c>package.json</c> and <c>package-lock.json</c> into source control, but ignore the entire <c>node_modules</c> folder.</p>
 
     <table>
         <title>Useful <c>npm</c> commands</title>

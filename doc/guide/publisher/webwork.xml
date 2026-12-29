@@ -45,7 +45,7 @@
     <title>Using a Local Copy of PG</title>
     <p>
       <webwork/> problems can be processed using a local copy of the <c>pg</c> repository. This can
-      siginificanlty speed up processing time, compared with the other options that use a network
+      significantly speed up processing time, compared with the other options that use a network
       connection.
     </p>
     <p>
@@ -57,7 +57,7 @@
         <cline>cd webwork</cline>
         <cline>git clone https://github.com/openwebwork/pg</cline>
       </cd>
-      Note that you should end up with a verion of <c>pg</c> that is 2.19 or later. To check,
+      Note that you should end up with a version of <c>pg</c> that is 2.19 or later. To check,
       examine the <c>VERSION</c> file in the root of the repository.
     </p>
     <p>

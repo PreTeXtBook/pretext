@@ -213,7 +213,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         Notice that <tag>title</tag> tags do not have their content wrapped in <tag>p</tag>,
         which places some limits on the sorts of things that can be contained in a title.
         If you find text disappearing or displaying strangely,
-        the culprit is likely an unnecessary or or missing <tag>p</tag> tag.
+        the culprit is likely an unnecessary or missing <tag>p</tag> tag.
         See <xref ref="schema" text="type-global" /> for information on how to use some additional tools to see if your <pretext/> file is valid in terms of following the structural rules in the schema.
       </p>
     </paragraphs>
@@ -840,7 +840,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
           <idx sortby="subexercises"><tag>subexercises</tag></idx>
           <idx><h sortby="exercises"><tag>exercises</tag></h><h>grouping</h></idx>
           An alternative structure for an <tag>exercises</tag>
-          division is to use a sequence of <tag>subsexercises</tag>
+          division is to use a sequence of <tag>subexercises</tag>
           elements, optionally preceded by an <tag>introduction</tag>
           and followed by a <tag>conclusion</tag>. The content of a
           <tag>subexercises</tag> element is identical to

@@ -89,7 +89,7 @@
             <cline>    &lt;geometry&gt;a4paper,total={16cm,25cm}&lt;/geometry&gt;</cline>
             <cline>  &lt;/page&gt;</cline>
             <cline>&lt;/latex&gt;</cline>
-        </cd>twhich will produce in the <latex/> output<cd>
+        </cd>which will produce in the <latex/> output<cd>
             <cline>\geometry{a4paper,total={16cm,25cm}}</cline>
         </cd></p>
 
@@ -103,7 +103,7 @@
 
         <p>Suppose you are a publisher, or an author who is also your publisher, and you wish to manufacture a paperback copy of your book in a 6-inch wide by 9-inch tall version.  It is unlikely your printer has paper of this size.  Use the <c>geometry</c> option above to specify the logical size of the paper for your book and then set margins, etc. to determine exactly how the text block sits on the page.  Then there is a <attr>crop-marks</attr> option available though the publication file.  You set it to a paper size describing the paper in your printer, likely <c>letter</c> (US) or <c>a4</c> (Europe).  Then your logical page will be centered on the physical page, and indications in each corner will describe the boundaries of the page.</p>
 
-        <p>To see this in action, you need to explicity set a smaller page size.  So the value of the <c>geometry</c> could be set to<cd>
+        <p>To see this in action, you need to explicitly set a smaller page size.  So the value of the <c>geometry</c> could be set to<cd>
             <cline>paperwidth=6in,paperheight=9in,total={5in,7in}</cline>
         </cd>Do not forget to turn off any page-scaling in your printer configuration before printing onto paper.  See <xref ref="latex-page-options"/> for the exact syntax of how to enable crop marks.</p>
 
@@ -182,7 +182,7 @@
     <section xml:id="latex-asymptote-links">
         <title>Asymptote Links</title>
 
-        <p>An image described by an <tag>asymptote</tag> element will produce standalone <init>HTML</init> files as part of the convversion to <init>HTML</init> output.  For 3D images, these are interactive (rotate, scale).  If you set a base <init>URL</init> for your project (<xref ref="online-base-url"/>) and request this feature through a publisher switch, then each image in an electronic <init>PDF</init> (<xref ref="electronic-or-print"/>) will be a link to the <init>HTML</init> version. See <xref ref="latex-asymptote-link-options"/> for the specifics of this entry.  This feature is off by default.</p>
+        <p>An image described by an <tag>asymptote</tag> element will produce standalone <init>HTML</init> files as part of the conversion to <init>HTML</init> output.  For 3D images, these are interactive (rotate, scale).  If you set a base <init>URL</init> for your project (<xref ref="online-base-url"/>) and request this feature through a publisher switch, then each image in an electronic <init>PDF</init> (<xref ref="electronic-or-print"/>) will be a link to the <init>HTML</init> version. See <xref ref="latex-asymptote-link-options"/> for the specifics of this entry.  This feature is off by default.</p>
     </section>
 
     <section xml:id="latex-xref-page-numbers">
@@ -268,9 +268,9 @@
 
         <p>The <latex/> file created by <pretext/> will contain the majority of your content in a form that you could use it in a new standalone <latex/> document, in accordance with Principle <xref ref="principle-open" text="global"/>.  However some constructions which are not natural in <latex/>, such as a <tag>sidebyside</tag>, may be cumbersome to reuse.  We continue to improve and refine these situations, though.</p>
 
-        <p>Our philosophy is to create and use many new <latex/> environments, allowing styling and fine-tuning to occur in the preamble.  This makes the body look more like simple <latex/> and allows for much greater flexiblity in styling, along with greater reliability for successful <latex/> compilation.</p>
+        <p>Our philosophy is to create and use many new <latex/> environments, allowing styling and fine-tuning to occur in the preamble.  This makes the body look more like simple <latex/> and allows for much greater flexibility in styling, along with greater reliability for successful <latex/> compilation.</p>
 
-        <p>The existence, variety, and quality of <latex/> packages changes continuously.  We can, and will, swap out some packages for replacements, as needed or desirable.  This is to your advantage, as you are absolved of the need to evaluate competing packages, and to insure that they do not clash with each other.  So resist the temptation to modify the <latex/> output significantly prior to compilation, as it will inevitably lead to frustration.  The <latex/> file is a means to an end<mdash/>it allows us to create a <init>PDF</init> with excellent typography, and especially for the demands of technical discplines, such as <acro>STEM</acro> and music.  It is meant to ephemeral, not archival.</p>
+        <p>The existence, variety, and quality of <latex/> packages changes continuously.  We can, and will, swap out some packages for replacements, as needed or desirable.  This is to your advantage, as you are absolved of the need to evaluate competing packages, and to insure that they do not clash with each other.  So resist the temptation to modify the <latex/> output significantly prior to compilation, as it will inevitably lead to frustration.  The <latex/> file is a means to an end<mdash/>it allows us to create a <init>PDF</init> with excellent typography, and especially for the demands of technical disciplines, such as <acro>STEM</acro> and music.  It is meant to ephemeral, not archival.</p>
 
         <p>If some other variety of <latex/> (or <tex/>) file is desired, a new conversion could be created.  Many of the more complicated aspects of any conversion are purposely isolated in the <c>pretext-common.xsl</c> file so that they can be easily re-purposed and there is consistency across output formats.</p>
 
@@ -289,7 +289,7 @@
         <title>Snapshot Record</title>
         <idx><h>LaTeX</h><h>snapshot</h></idx>
 
-        <p>We are careful about which <latex/> packages we use, trying to stick with well-established packages with active maintainers.  But it can be useful to have a record of <em>exactly</em> which packagees are in play, and better still, which versions of those packages are being used.  So you can use a publication entry to request loading the <url href="https://ctan.org/pkg/snapshot"><c>snapshot</c></url> package, which will then automatically generate such a record into a <c>&lt;job&gt;.dep</c> file.  See <xref ref="latex-snapshot-record-options"/> for details on electing this feature.</p>
+        <p>We are careful about which <latex/> packages we use, trying to stick with well-established packages with active maintainers.  But it can be useful to have a record of <em>exactly</em> which packages are in play, and better still, which versions of those packages are being used.  So you can use a publication entry to request loading the <url href="https://ctan.org/pkg/snapshot"><c>snapshot</c></url> package, which will then automatically generate such a record into a <c>&lt;job&gt;.dep</c> file.  See <xref ref="latex-snapshot-record-options"/> for details on electing this feature.</p>
 
         <p>If you suspect some packages are not playing well with each other, this record might be helpful for debugging this (rare) situation.  It can also be useful if you wish to have a perfect archive of how some publication was produced.  See the package documentation for more on the format and use.</p>
     </section>

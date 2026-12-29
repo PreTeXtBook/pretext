@@ -44,7 +44,7 @@
             <cline>    schema/pretext-validation-plus.xsl aota/animals.xml</cline>
         </cd>The output will be a text file that indicates the suspect element by its location in the document tree.</p>
 
-        <p>You may get lots of output on first use, especially if your source was born <q>somewhere else,</q> not meant for use by <pretext/>.  We could make improvements in managing all this output, but for now we have one suggestion.  Sorting on the actual messages realyed, rather than a hodgepodge of messages in document order, can help you identify consistent situations that you might be able to fix in bulk.  First, apply the stylesheet again, but now use the stringparam <c>single.line.output</c> set to the value <c>yes</c> (<xref ref="publisher-string-parameters"/>).  As you suspect, this will put all the output on one line, and the message text will be in the third <q>field</q>, which can be used by the command-line utility <c>sort</c>,<cd>
+        <p>You may get lots of output on first use, especially if your source was born <q>somewhere else,</q> not meant for use by <pretext/>.  We could make improvements in managing all this output, but for now we have one suggestion.  Sorting on the actual messages relayed, rather than a hodgepodge of messages in document order, can help you identify consistent situations that you might be able to fix in bulk.  First, apply the stylesheet again, but now use the stringparam <c>single.line.output</c> set to the value <c>yes</c> (<xref ref="publisher-string-parameters"/>).  As you suspect, this will put all the output on one line, and the message text will be in the third <q>field</q>, which can be used by the command-line utility <c>sort</c>,<cd>
             <cline>cat report.txt | sort -k 3 > report-sorted.txt</cline>
         </cd></p>
 
@@ -153,7 +153,7 @@
     <section xml:id="schema-browser">
         <title>Schema Browser</title>
 
-        <p>Through the efforts of <url href="https://github.com/siefkenj/pretext-book" visual="github.com/siefkenj/pretext-book">Jason Siefkin</url>, and other contributors, we have a <term>schema browser</term> that lets you easily and naturally explore the schema through web pages, many with example uses.  Look for a link in the <url href="https://pretextbook.org/documentation.html" visual="https://pretextbook.org/documentation.html">Documentation section</url> of the <pretext/> website.</p>
+        <p>Through the efforts of <url href="https://github.com/siefkenj/pretext-book" visual="github.com/siefkenj/pretext-book">Jason Siefken</url>, and other contributors, we have a <term>schema browser</term> that lets you easily and naturally explore the schema through web pages, many with example uses.  Look for a link in the <url href="https://pretextbook.org/documentation.html" visual="https://pretextbook.org/documentation.html">Documentation section</url> of the <pretext/> website.</p>
 
         <p>Do not be intimidated by the list of roughly 300 elements available in the <q>All Tags</q> panel.  Many are configuration options, many are special-purpose, and many you will never use.  (Someday we will do lexical analysis on a substantial range of <pretext/> texts to see just which elements do get used most frequently).  We hope to document elements which have complicated restrictions that cannot be expressed with the parent-child relationships of the schema as part of this tool.</p>
 

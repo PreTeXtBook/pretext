@@ -172,7 +172,7 @@
     <gi>
         <title>git</title>
         <idx>git</idx>
-        <p>A version control system which is is used to track changes to computer files.
+        <p>A version control system which is used to track changes to computer files.
            Git is particularly useful for large projects involving multiple authors.</p>
     </gi>
 
@@ -459,7 +459,7 @@
            then the XML source of that book might mark up the title using the <c>title</c> tag,
            as <c>&lt;title>All about even&lt;/title></c>.
            In XML, most tags occur in pairs which surround their content, with the closing tag beginning
-           with a <q>slash</q> <c>/</c>.  However, some tags which do not contain content are are <q>self-closing</q>,
+           with a <q>slash</q> <c>/</c>.  However, some tags which do not contain content are <q>self-closing</q>,
            meaning that they end with a slash, such as <c>&lt;mdash/></c> and <c>&lt;pretext/></c>. </p>
     </gi>
 
@@ -556,7 +556,7 @@
     <gi>
         <title>xsltproc</title>
         <idx>xsltproc</idx>
-        <p>A command-line program which takes as input an XSL file and and XML file, using the contents of the XSL
+        <p>A command-line program which takes as input an XSL file and an XML file, using the contents of the XSL
            file to transform the contents of the XML file. It is now preferred to use the <pretext /> CLI for transforming.</p>
     </gi>
 

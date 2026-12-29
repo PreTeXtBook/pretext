@@ -71,7 +71,7 @@
     <subsection xml:id="windows-cli-python">
       <title>Python</title>
       <p>
-        One difficulty with using <pretext /> on Windows is the fact that Python is not core software, and there are many different ways to install install.
+        One difficulty with using <pretext /> on Windows is the fact that Python is not core software, and there are many different ways to install it.
         The recommended method for installing Python is to get it directly from <url href="https://www.python.org/" visual="python.org"/>.
         Other Python installations, such as Anaconda, or even Miniconda, include a lot of extras that we don't need.
       </p>
@@ -137,11 +137,11 @@
             </p>
 
             <p>
-              There are two ways to install <latex /> on Windows: <url href="https://miktex.org/" visual="miktex.org">MikTeX</url>,
+              There are two ways to install <latex /> on Windows: <url href="https://miktex.org/" visual="miktex.org">MiKTeX</url>,
               or <url href="https://www.tug.org/texlive/windows.html" visual="www.tug.org/texlive/windows.html">TeXLive</url>.
               Although TeXLive is the default <latex /> distribution for Linux and MacOS platforms,
-              most Windows users find MikTeX easier to use, since it comes with package management software to assist with automatically installing needed <latex/> packages.
-              One thing to keep in mind: with MikTeX, you <em>must</em> run an initial update from the MikTeX package manager before it will work correctly.
+              most Windows users find MiKTeX easier to use, since it comes with package management software to assist with automatically installing needed <latex/> packages.
+              One thing to keep in mind: with MiKTeX, you <em>must</em> run an initial update from the MiKTeX package manager before it will work correctly.
             </p>
           </li>
         </dl>
