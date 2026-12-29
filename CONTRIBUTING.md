@@ -52,6 +52,12 @@ If you have output that you think might be incorrect, please follow this procedu
 * If you have discovered a new problem, you can help when asked by creating an issue on GitHub.  You may copy from the discussion in the Google Group, and please link to the discussion.
 
 
+Contributions Made with AI
+--------------------------
+
+Contributions made with AI are fine, they just need to be identified.  Any pull request formulated by AI should state clearly, in its description, which model was used.
+
+
 Pull Requests
 -------------
 
