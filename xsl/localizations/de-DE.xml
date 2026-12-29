@@ -61,6 +61,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <localization string-id='volume'>Band</localization>
     <localization string-id='book'>Buch</localization>
     <localization string-id='article'>Artikel</localization>
+    <!-- <localization string-id='course'>Course</localization> -->
     <localization string-id='letter'>Brief</localization>
     <localization string-id='slideshow'>Diashow</localization>
     <localization string-id='memo'>Memo</localization> <!-- oder Memorandum? -->
@@ -74,12 +75,22 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <localization string-id='section'>Abschnitt</localization>
     <localization string-id='subsection'>Unterabschnitt</localization>
     <localization string-id='subsubsection'>Unterunterabschnitt</localization>
+    <!-- <localization string-id='module'>Module</localization> -->
+    <!-- <localization string-id='syllabus'>Syllabus</localization> -->
+    <!-- <localization string-id='schedule'>Schedule</localization> -->
+    <!-- <localization string-id='meeting'>Meeting</localization> -->
+    <!-- <localization string-id='before'>Before</localization> -->
+    <!-- <localization string-id='during'>During</localization> -->
+    <!-- <localization string-id='after'>After</localization> -->
     <!-- <localization string-id='slide'>Slide</localization> -->
     <localization string-id='introduction'>Einleitung</localization>
     <localization string-id='conclusion'>Schluss</localization>
     <localization string-id='exercises'>Übungen</localization>
     <localization string-id='worksheet'>Arbeitsblatt</localization>
     <localization string-id='handout'>Handout</localization>
+    <!-- <localization string-id='homework'>Homework</localization> -->
+    <!-- <localization string-id='quiz'>Quiz</localization> -->
+    <!-- <localization string-id='exam'>Exam</localization> -->
     <localization string-id='reading-questions'>Lesefragen</localization>
     <localization string-id='solutions'>Lösungen</localization>
     <!-- Wörterverzeichnis scheint viel weniger benutzt zu sein, s. Google ngram -->
