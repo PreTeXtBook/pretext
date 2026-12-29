@@ -65,8 +65,14 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <!-- blocks actually inside a part or backmatter — blocks       -->
     <!-- in frontmatter have no part ancestor and should use        -->
     <!-- $levels unmodified.                                        -->
+    <!-- The "syllabus" and the "schedule" of a "course" have no  -->
+    <!-- number, so an item within either has no structure number -->
+    <!-- and is known by its serial number alone.                 -->
     <xsl:variable name="effective-levels">
         <xsl:choose>
+            <xsl:when test="ancestor::syllabus or ancestor::schedule">
+                <xsl:value-of select="0"/>
+            </xsl:when>
             <xsl:when test="not($parts = 'absent') and ancestor::*[self::part or self::backmatter]">
                 <xsl:choose>
                     <xsl:when test="$levels > 0">
@@ -146,7 +152,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- application we compute the "old" level to test for consistency.         -->
 
 <!-- ####################################################################### -->
-<xsl:template match="part|chapter|appendix|section|subsection|subsubsection|exercises|solutions|reading-questions|references|glossary|worksheet|handout" mode="new-level">
+<xsl:template match="part|chapter|module|syllabus|schedule|appendix|section|subsection|subsubsection|exercises|solutions|reading-questions|references|glossary|worksheet|handout|homework|quiz|exam" mode="new-level">
     <xsl:variable name="old-level">
         <xsl:apply-templates select="." mode="level"/>
     </xsl:variable>
@@ -167,14 +173,15 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
  <!-- Specific top-level divisions -->
 <!-- article/frontmatter, article/backmatter are faux divisions, but   -->
 <!-- will function as a terminating condition in recursive count below -->
-<xsl:template match="book|article|slideshow|letter|memo|article/frontmatter|article/backmatter" mode="level">
+<xsl:template match="book|article|course|slideshow|letter|memo|article/frontmatter|article/backmatter" mode="level">
     <xsl:value-of select="0"/>
 </xsl:template>
 
 <!-- A book/part will divide the mainmatter, so a "chapter" is at -->
 <!-- level 2, so we also put the faux divisions at level 1 in the -->
-<!-- case of parts, to again terminate recursive count            -->
-<xsl:template match="book/part|book/frontmatter|book/backmatter" mode="level">
+<!-- case of parts, to again terminate recursive count.  A course -->
+<!-- never has parts, so its faux divisions are at level 0.       -->
+<xsl:template match="book/part|book/frontmatter|book/backmatter|course/frontmatter|course/backmatter" mode="level">
     <xsl:choose>
         <xsl:when test="$b-has-parts">
             <xsl:value-of select="1"/>
@@ -196,7 +203,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- chapters of books, sections of articles, or in the case of         -->
 <!-- solutions or references, children of an appendix.                  -->
 
-<xsl:template match="colophon|biography|dedication|acknowledgement|preface|chapter|section|subsection|subsubsection|slide|appendix|index|colophon|exercises|reading-questions|references|solutions|glossary|worksheet|handout" mode="level">
+<xsl:template match="colophon|biography|dedication|acknowledgement|preface|chapter|module|syllabus|schedule|section|subsection|subsubsection|slide|appendix|index|colophon|exercises|reading-questions|references|solutions|glossary|worksheet|handout|homework|quiz|exam" mode="level">
     <xsl:variable name="level-above">
         <xsl:apply-templates select="parent::*" mode="level"/>
     </xsl:variable>
@@ -262,11 +269,12 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:apply-templates select="@number" />
 </xsl:template>
 
-<xsl:template match="worksheet//exercise" mode="serial-number">
-    <xsl:number from="worksheet" level="any" count="exercise" />
+<!-- The coursework of a "course" numbers an "exercise" as a "worksheet" does -->
+<xsl:template match="worksheet//exercise|homework//exercise|quiz//exercise|exam//exercise" mode="serial-number">
+    <xsl:number from="&WORKSHEET-LIKE;" level="any" count="exercise" />
 </xsl:template>
 
-<xsl:template match="worksheet//exercise[@number]" mode="serial-number">
+<xsl:template match="worksheet//exercise[@number]|homework//exercise[@number]|quiz//exercise[@number]|exam//exercise[@number]" mode="serial-number">
     <xsl:apply-templates select="@number" />
 </xsl:template>
 
@@ -444,7 +452,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- (eg prefaces, colophons), elements.  Other elements -->
 <!-- are meant as local commentary, and may also carry   -->
 <!-- a title for identification and cross-referencing.   -->
-<xsl:template match="book|article|letter|memo|paragraphs|blockquote|preface|abstract|acknowledgement|biography|foreword|dedication|contributors|index-part|index[index-list]|colophon|webwork|p|assemblage|aside|biographical|historical|case|contributor" mode="serial-number" />
+<xsl:template match="book|article|course|letter|memo|paragraphs|blockquote|preface|abstract|acknowledgement|biography|foreword|dedication|contributors|index-part|index[index-list]|colophon|webwork|p|assemblage|aside|biographical|historical|case|contributor" mode="serial-number" />
 
 <!-- Some divisions, like "exercises", "solutions", "references",     -->
 <!-- are part of the hierarchical numbering scheme, and look simply   -->
@@ -452,7 +460,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- matter (we handle cases of children of "backmatter" carefully    -->
 <!-- elsewhere or it does not happen).  So we need an empty structure -->
 <!-- number for these cases.                                          -->
-<xsl:template match="book|article|letter|memo" mode="structure-number" />
+<xsl:template match="book|article|course|letter|memo" mode="structure-number" />
 
 <!-- Some items are "containers".  They are not numbered, you  -->
 <!-- cannot point to them, they are invisible to the reader    -->
@@ -460,7 +468,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- Lists live in paragraphs, exercises, objectives, so       -->
 <!-- should be referenced as part of some enclosing element.   -->
 <!-- "mathbook" helps some tree-climbing routines halt -->
-<xsl:template match="mathbook|pretext|frontmatter|backmatter|sidebyside|sbsgroup|ol|ul|dl|statement" mode="serial-number" />
+<xsl:template match="mathbook|pretext|frontmatter|backmatter|sidebyside|sbsgroup|ol|ul|dl|statement|meeting/before|meeting/during|meeting/after" mode="serial-number" />
 
 <!-- An "introduction" or "conclusion" of a structured division (a   -->
 <!-- "division companion") occurs at most once per division, and so   -->
@@ -470,11 +478,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- (in blocks, tasks, exercise groups, ...) has no number at all.  -->
 <xsl:template match="introduction|conclusion" mode="serial-number"/>
 
-<xsl:template match="introduction[parent::article or parent::chapter or parent::appendix or parent::section or parent::subsection]|conclusion[parent::article or parent::chapter or parent::appendix or parent::section or parent::subsection]" mode="serial-number">
+<xsl:template match="introduction[parent::article or parent::chapter or parent::module or parent::syllabus or parent::appendix or parent::section or parent::subsection]|conclusion[parent::article or parent::chapter or parent::module or parent::syllabus or parent::appendix or parent::section or parent::subsection]" mode="serial-number">
     <xsl:apply-templates select="parent::*" mode="serial-number"/>
 </xsl:template>
 
-<xsl:template match="introduction[parent::article or parent::chapter or parent::appendix or parent::section or parent::subsection]|conclusion[parent::article or parent::chapter or parent::appendix or parent::section or parent::subsection]" mode="structure-number">
+<xsl:template match="introduction[parent::article or parent::chapter or parent::module or parent::syllabus or parent::appendix or parent::section or parent::subsection]|conclusion[parent::article or parent::chapter or parent::module or parent::syllabus or parent::appendix or parent::section or parent::subsection]" mode="structure-number">
     <xsl:apply-templates select="parent::*" mode="structure-number"/>
 </xsl:template>
 
@@ -564,6 +572,12 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- No numbers on pages of worksheets -->
 <xsl:template match="page" mode="serial-number"/>
 
+<!-- A "meeting" is counted through its "schedule", which is how a -->
+<!-- reader refers to one: the first meeting, the tenth meeting    -->
+<xsl:template match="meeting" mode="serial-number">
+    <xsl:number count="meeting"/>
+</xsl:template>
+
 <!-- Should not drop in here.  Ever. -->
 <xsl:template match="*" mode="serial-number">
     <xsl:text>[NUM]</xsl:text>
@@ -590,7 +604,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- Structure Numbers: Divisions -->
 <!-- NB: this is number of the *container* of the division,   -->
 <!-- a serial number for the division itself will be appended -->
-<xsl:template match="part|chapter|appendix|section|subsection|subsubsection|backmatter/solutions" mode="structure-number">
+<xsl:template match="part|chapter|module|syllabus|appendix|section|subsection|subsubsection|backmatter/solutions" mode="structure-number">
     <xsl:value-of select="@pi:struct"/>
 </xsl:template>
 
@@ -607,7 +621,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- the serial-numer and the structure-number, so that other -->
 <!-- devices (like local numbers) will behave correctly.      -->
 <!-- Serial numbers are computed elsewhere, but in tandem.    -->
-<xsl:template match="exercises|solutions[not(parent::backmatter)]|worksheet|handout|reading-questions|references[not(parent::backmatter)]|glossary[not(parent::backmatter)]" mode="structure-number">
+<xsl:template match="exercises|solutions[not(parent::backmatter)]|worksheet|handout|homework|quiz|exam|schedule|reading-questions|references[not(parent::backmatter)]|glossary[not(parent::backmatter)]" mode="structure-number">
     <xsl:variable name="is-numbered">
         <xsl:apply-templates select="." mode="is-specialized-own-number"/>
     </xsl:variable>
@@ -634,6 +648,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 </xsl:template>
 <!-- PROJECT-LIKE is now independent, under control of $numbering-projects -->
 <!-- But all ready to become elective -->
+<!-- Within a "worksheet", or within the coursework, of a "course" -->
+<!-- there is no structure number, so the serial number is all     -->
 <xsl:template match="&PROJECT-LIKE;"  mode="structure-number">
     <xsl:variable name="project-levels">
         <xsl:choose>
@@ -645,9 +661,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             </xsl:otherwise>
         </xsl:choose>
     </xsl:variable>
-    <xsl:call-template name="block-structure-number">
-        <xsl:with-param name="levels" select="$project-levels"/>
-    </xsl:call-template>
+    <xsl:if test="not(ancestor::course and ancestor::*[&WORKSHEET-FILTER;])">
+        <xsl:call-template name="block-structure-number">
+            <xsl:with-param name="levels" select="$project-levels"/>
+        </xsl:call-template>
+    </xsl:if>
 </xsl:template>
 <!-- FIGURE-LIKE get a structure number from default $numbering-blocks -->
 <!-- or from "docinfo" independent numbering configuration             -->
@@ -703,7 +721,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- adds an inline exercise in a division introduction or conclusion -->
 <!-- (its parent is not in the inline filter); divisional-container   -->
 <!-- exercises are handled by the next template instead.              -->
-<xsl:template match="exercise[boolean(&INLINE-EXERCISE-FILTER;)]|exercise[(parent::introduction or parent::conclusion) and not(ancestor::exercises or ancestor::worksheet or ancestor::reading-questions)]" mode="structure-number">
+<xsl:template match="exercise[boolean(&INLINE-EXERCISE-FILTER;)]|exercise[(parent::introduction or parent::conclusion) and not(ancestor::exercises or ancestor::*[&WORKSHEET-FILTER;] or ancestor::reading-questions)]" mode="structure-number">
     <xsl:variable name="exercise-levels">
         <xsl:choose>
             <xsl:when test="$b-number-exercise-distinct">
@@ -722,11 +740,15 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- Structure Numbers: Divisional and Worksheet Exercises -->
 <!-- Within a "exercises" or "worksheet", look up to enclosing division -->
 <!-- in order to decide where the structure number comes from           -->
-<xsl:template match="exercises//exercise|worksheet//exercise|reading-questions//exercise" mode="structure-number">
+<xsl:template match="exercises//exercise|worksheet//exercise|homework//exercise|quiz//exercise|exam//exercise|reading-questions//exercise" mode="structure-number">
     <!-- Need to look up through "exercisegroup", "subexercises", "sidebyside", etc -->
     <!-- Only one of these specialized divisions, just a single node in variable    -->
-    <xsl:variable name="container" select="ancestor::*[self::exercises or self::worksheet or self::reading-questions]"/>
-    <xsl:apply-templates select="$container" mode="number" />
+    <xsl:variable name="container" select="ancestor::*[self::exercises or &WORKSHEET-FILTER; or self::reading-questions]"/>
+    <!-- Within a "worksheet", or within the coursework, of a "course" -->
+    <!-- there is no structure number, so the serial number is all     -->
+    <xsl:if test="not(ancestor::course and $container[&WORKSHEET-FILTER;])">
+        <xsl:apply-templates select="$container" mode="number" />
+    </xsl:if>
 </xsl:template>
 
 <!-- Structure Numbers: Exercise Groups -->
@@ -815,6 +837,10 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- worksheet pages are unnumbered -->
 <xsl:template match="page" mode="structure-number"/>
 
+<!-- A "schedule" is unique and has no number, so a "meeting" -->
+<!-- is known by its serial number alone                      -->
+<xsl:template match="meeting" mode="structure-number"/>
+
 <!-- Should not drop in here.  Ever. -->
 <xsl:template match="*" mode="structure-number">
     <xsl:text>[STRUCT]</xsl:text>
@@ -892,7 +918,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- To respect the maximum level for numbering, we          -->
 <!-- return an empty serial number at an excessive level,    -->
 <!-- otherwise we call for a serial number relative to peers -->
-<xsl:template match="part|chapter|appendix|section|subsection|subsubsection|backmatter/solutions" mode="serial-number">
+<xsl:template match="part|chapter|module|syllabus|appendix|section|subsection|subsubsection|backmatter/solutions" mode="serial-number">
     <xsl:variable name="relative-level">
         <xsl:apply-templates select="." mode="new-level" />
     </xsl:variable>
@@ -912,7 +938,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 </xsl:template>
 
 <!-- Serial Numbers: Specialized Divisions -->
-<xsl:template match="exercises|solutions|worksheet|handout|reading-questions|references|glossary" mode="serial-number">
+<xsl:template match="exercises|solutions|worksheet|handout|homework|quiz|exam|schedule|reading-questions|references|glossary" mode="serial-number">
     <xsl:variable name="is-numbered">
         <xsl:apply-templates select="." mode="is-specialized-own-number"/>
     </xsl:variable>
