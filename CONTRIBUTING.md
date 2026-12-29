@@ -17,66 +17,59 @@ You should have received a copy of the GNU General Public License
 along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 *****************************************************************-->
 
-Contributing
-------------
-
-Thanks for your interest in contributing to [PreTeXt](https://pretextbook.org).
-
-Details on participation in the PreTeXt Community can be found at
-
-[Welcome to the PreTeXt Community](https://pretextbook.org/doc/guide/html/welcome.html)
-
-In particular, discussion almost always begins in the Google Groups,
-and once there is consensus about what needs to be done
-(bug-fix, new feature, etc.), then an issue is created.
-
-Please do not use issues for support questions and please
-initiate feature requests in one of the Google Groups.  Pull
-requests are welcome without discussion when something is clearly
-in error and the change is readily apparent.
-
-Thanks for adapting to the idosyncracies of our project!
-Some specific details follow.
-
-(2022-06-19)
-
-Reporting Errors
-----------------
-
-If you have output that you think might be incorrect or misbehaved, please follow this procedure:
-
-* Check that your input conforms to the schema [Author's Guide](https://pretextbook.org/doc/author-guide/html/schema.html)
-* Add a small example of your problem to the "minimal" example in the `examples/minimal` directory and test there
-* Search the [pretext-support](https://groups.google.com/forum/#!forum/pretext-support) and [pretext-dev](https://groups.google.com/forum/#!forum/pretext-dev) Google Groups, and the [GitHub issues](https://github.com/rbeezer/mathbook/issues), to see if the problem is known (if so, please add any new information there)
-* Post on one of the Google Groups, and include the source of your adjusted minimal example, along with a copy of the problematic output
-* If your problem involves HTML output, it is usually easier for us to understand if you host a live example and provide a URL in your post
-* If you have discovered a new problem, you can help when asked by filing an issue on GitHub (and it is OK to cut/paste from th Google Group discussion and/or link to a discussion there)
-
-Thanks for your help keeping all the volunteers on this project working efficiently.
-
-(2018-08-27)
-
-
 Contributing to PreTeXt
+=======================
+
+Thanks for your interest in making [PreTeXt](https://pretextbook.org) better.  Contributions from users are an important part of its development.  The advice here is meant to make a contribution easier for you, and easier for the maintainers.
+
+The PreTeXt Guide says more about much of this:
+
+* [Welcome to the PreTeXt Community](https://pretextbook.org/doc/guide/html/welcome.html) describes where to get help, how to report a problem, and ways to contribute, some of which do not involve any code.
+* [Git](https://pretextbook.org/doc/guide/html/git-developer.html) describes how to create a pull request, and how to write good commits.
+
+
+Begin with a Discussion
 -----------------------
 
-Thanks for your interest in making PreTeXt better.  Contributions from users are an important part of its development.  The following suggestions are meant to make the process of creating and accepting a contribution easier for you, and easier for the maintainers.
+New features, bugs, and any change that is not obvious begin with a discussion in the Google Groups.  Once there is consensus about what needs to be done, an issue is created.
 
-*  Use the [pretext-dev](https://groups.google.com/forum/#!forum/pretext-dev) Google Group to float your idea before starting.  You will get some good feedback that will make your contribution better and you may get some cautions that will save you some effort.
-*  Pull requests on GitHub are the easiest way to contribute and are really the only practical way for us to review, test, and incorporate your work.  If you are new to Git, there is lots of information on the Internet, and some of it is even helpful and accurate.  You can also read a guide we put together, [Git for Authors](https://pretextbook.org/gfa/html/). Despite the title, it has general principles and techniques that work equally well for software.
-*  **Always** begin a new branch for a contribution.  And keep topically distinct contributions on different branches.  Small and compact is better than large and diverse.
-*  Pull frequently from the main line of development for official PreTeXt (`master` at this writing) to update current progress.  Then **rebase** your topic branch onto the tip of this official branch as you work, as follows.
-```
-git switch master
-git pull origin master
-git switch topic
-git rebase master
-```
-*  In particular, **do not merge** `master` into your `topic` branch, that makes our job harder when we add your work into the official repository.
-*  Once you have your branch in good shape, be sure you update `master` one last time and rebase onto the tip of `master`.  Then make a pull request with that branch.
-*  While your work is being reviewed, do not add any new commits to your branch, and do not rebase it again, unless you are asked to add changes.  If you later need to build on your work, then say so in the discussion area and we can plot how to accomodate that.  But it would be better to not make a pull request until you are completely finished with a task.
-*  We are likely to combine your commits, and maybe even then distribute them into logical chunks.  We will edit your commit messages, deleting anything beyond a single line (so do not spend time on that).
-*  We will preserve your authorship, and mark the commit(s) with the pull request number so there is a record of where it came from and how (or we will merge and put the pull request number on the merge commit).
-*  Once we incorporate your work into the mainline of the official repository, then you can pull those changes and delete your topic branch.
+* [pretext-dev](https://groups.google.com/g/pretext-dev) is for discussions about development, so is likely the right group for a contribution.  You need to be a member of this group.  When you request a membership, include text that makes it clear what you want to address in PreTeXt.  Vague, generic requests will be ignored.
+* [pretext-support](https://groups.google.com/g/pretext-support) is for questions about using PreTeXt.  Please do not use issues for support questions.
 
-(2018-08-27)
+A pull request is welcome without a discussion when something is clearly in error and the change is readily apparent, such as the correction of a typo.
+
+
+Reporting an Error
+------------------
+
+If you have output that you think might be incorrect, please follow this procedure.  The Guide has more advice in [Feature Requests and Reporting Problems](https://pretextbook.org/doc/guide/html/github-issues.html).
+
+* Check that your source conforms to the schema, as described in [Validation](https://pretextbook.org/doc/guide/html/schema-validation.html).
+* Add a small example of your problem to the minimal example, `examples/minimal/source/main.ptx`, and test there.
+* Search [pretext-support](https://groups.google.com/g/pretext-support), [pretext-dev](https://groups.google.com/g/pretext-dev), and the [GitHub issues](https://github.com/PreTeXtBook/pretext/issues) to see if the problem is known.  If so, please add any new information there.
+* Post on one of the Google Groups, and include all of the source of your adjusted minimal example, along with a copy of the problematic output.
+* If your problem involves HTML output, host a live example and provide a URL in your post.  A live example is much easier for us to understand than a screenshot.
+* If you have discovered a new problem, you can help when asked by creating an issue on GitHub.  You may copy from the discussion in the Google Group, and please link to the discussion.
+
+
+Pull Requests
+-------------
+
+A pull request on GitHub is the easiest way to contribute, and is really the only practical way for us to review, test, and incorporate your work.  The Guide has step-by-step instructions in [Creating Pull Requests](https://pretextbook.org/doc/guide/html/git-create-pr.html), and advice in [Forming Logical Commits](https://pretextbook.org/doc/guide/html/git-formation.html).  If you are new to Git, then [Git for Authors](https://pretextbook.org/gfa/html/) has general principles and techniques that work equally well for software.  Conventions for the code, the examples, and the documentation are in [AGENTS.md](AGENTS.md), for people and AI agents alike.
+
+* **Always** begin a new branch for a contribution, and keep topically distinct contributions on different branches.  Small and compact is better than large and diverse.
+* Pull frequently from `master`, the main line of development, and then **rebase** your topic branch onto the tip of `master`.  Here `upstream` is the official repository, while `origin` is your fork.
+  ```
+  git switch master
+  git pull upstream master
+  git switch topic
+  git rebase master
+  ```
+* In particular, **do not merge** `master` into your topic branch.  That makes our job harder when we add your work to the official repository.
+* Once your branch is in good shape, update `master` one last time and rebase onto the tip of `master`.  Then make a pull request with your topic branch.  It is better to wait until you are completely finished with a task.
+* While your work is being reviewed, do not add any new commits to your branch, and do not rebase again, unless you are asked for changes.  If you need to build on your work, then say so in the discussion of the pull request, and we can plan how to accommodate that.
+* We may combine your commits, or distribute your changes into more logical commits.  We will edit your commit messages, deleting anything beyond a single line, so do not spend time on more than that.
+* We will preserve your authorship, and record the number of the pull request on your commits, or on the merge commit.
+* Once your work is part of the official repository, you can pull `master` and delete your topic branch.
+
+Thanks for your help, and for adapting to the idiosyncrasies of our project!
