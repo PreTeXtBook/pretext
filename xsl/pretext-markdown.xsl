@@ -686,6 +686,23 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </xsl:choose>
 </xsl:template>
 
+<!-- Some keys are characters with a meaning in Markdown -->
+<xsl:template match="kbd[@name]">
+    <xsl:variable name="key">
+        <xsl:apply-imports/>
+    </xsl:variable>
+    <xsl:call-template name="escape-markdown">
+        <xsl:with-param name="text" select="string($key)"/>
+    </xsl:call-template>
+</xsl:template>
+
+<!-- An underscore can open emphasis, or be a rule -->
+<!-- on a line alone, so each one is escaped       -->
+<xsl:template name="fillin-blank">
+    <xsl:param name="characters"/>
+    <xsl:value-of select="str:padding(2 * $characters, '\_')"/>
+</xsl:template>
+
 <!-- ##### -->
 <!-- Lists -->
 <!-- ##### -->

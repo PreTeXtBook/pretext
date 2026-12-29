@@ -638,6 +638,85 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </xsl:if>
 </xsl:template>
 
+<!-- ############################ -->
+<!-- Blanks, Keys, and Quantities -->
+<!-- ############################ -->
+
+<!-- A run of underscores, ten when an author does not say; -->
+<!-- within mathematics, -common has a LaTeX version        -->
+<xsl:template match="fillin[not(parent::m or parent::mrow)]">
+    <xsl:variable name="characters">
+        <xsl:choose>
+            <xsl:when test="@characters">
+                <xsl:value-of select="@characters"/>
+            </xsl:when>
+            <xsl:otherwise>
+                <xsl:text>10</xsl:text>
+            </xsl:otherwise>
+        </xsl:choose>
+    </xsl:variable>
+    <xsl:call-template name="fillin-blank">
+        <xsl:with-param name="characters" select="$characters"/>
+    </xsl:call-template>
+    <xsl:apply-templates select="." mode="fillin-array"/>
+</xsl:template>
+
+<xsl:template name="fillin-blank">
+    <xsl:param name="characters"/>
+    <xsl:value-of select="str:padding($characters, '_')"/>
+</xsl:template>
+
+<!-- A key given by @name prints as the symbol on the key -->
+<xsl:template match="kbd[@name]">
+    <xsl:variable name="kbdkey-name" select="@name"/>
+    <xsl:for-each select="$kbdkey-table">
+        <xsl:value-of select="key('kbdkey-key', $kbdkey-name)/@unicode"/>
+    </xsl:for-each>
+</xsl:template>
+
+<!-- A magnitude and/or units: "9.8 m/s^2" -->
+<xsl:key name="prefix-key" match="prefix" use="concat(../@name, @full)"/>
+<xsl:key name="base-key" match="base" use="concat(../@name, @full)"/>
+
+<xsl:template match="quantity">
+    <xsl:apply-templates select="mag"/>
+    <xsl:if test="mag and (unit or per)">
+        <xsl:text> </xsl:text>
+    </xsl:if>
+    <xsl:if test="per and not(unit)">
+        <xsl:text>1</xsl:text>
+    </xsl:if>
+    <xsl:apply-templates select="unit"/>
+    <xsl:if test="per">
+        <xsl:text>/</xsl:text>
+        <!-- a product as a denominator -->
+        <xsl:if test="count(per) &gt; 1">
+            <xsl:text>(</xsl:text>
+        </xsl:if>
+        <xsl:apply-templates select="per"/>
+        <xsl:if test="count(per) &gt; 1">
+            <xsl:text>)</xsl:text>
+        </xsl:if>
+    </xsl:if>
+</xsl:template>
+
+<xsl:template match="quantity/unit|quantity/per">
+    <xsl:variable name="the-prefix" select="concat('prefixes', @prefix)"/>
+    <xsl:variable name="the-base" select="concat('bases', @base)"/>
+    <xsl:if test="(self::unit and preceding-sibling::unit) or (self::per and preceding-sibling::per)">
+        <!-- MIDDLE DOT -->
+        <xsl:text>&#xb7;</xsl:text>
+    </xsl:if>
+    <xsl:for-each select="document('pretext-units.xsl')">
+        <xsl:value-of select="key('prefix-key', $the-prefix)/@short"/>
+        <xsl:value-of select="key('base-key', $the-base)/@short"/>
+    </xsl:for-each>
+    <xsl:if test="@exp">
+        <xsl:text>^</xsl:text>
+        <xsl:value-of select="@exp"/>
+    </xsl:if>
+</xsl:template>
+
 <!-- ############ -->
 <!-- Bibliography -->
 <!-- ############ -->
