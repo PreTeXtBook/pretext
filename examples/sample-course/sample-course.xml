@@ -1,0 +1,729 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<!--********************************************************************
+Copyright (C) 2026  Robert A. Beezer
+
+This file is part of PreTeXt.
+
+PreTeXt is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 2 or version 3 of the
+License (at your option).
+
+PreTeXt is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
+*********************************************************************-->
+
+<!-- A "course" holds everything an instructor prepares for the  -->
+<!-- students of one course: a syllabus, a schedule of meetings, -->
+<!-- and modules of notes, activities, and graded work.  It is   -->
+<!-- an experimental document type, so the elements particular   -->
+<!-- to it are found only in the development schema.             -->
+
+<pretext xml:lang="en-US">
+
+    <docinfo>
+        <document-id>pretext-sample-course</document-id>
+    </docinfo>
+
+    <course xml:id="sample-course" label="sample-course">
+        <title>Counting and Sequences</title>
+        <subtitle>A Sample Course</subtitle>
+
+        <!-- The front matter and the back matter of a course -->
+        <!-- are those of a book.                             -->
+        <frontmatter xml:id="frontmatter" label="frontmatter">
+            <bibinfo>
+                <author>
+                    <personname>Pat Instructor</personname>
+                    <department>Department of Mathematics</department>
+                    <institution>Sample University</institution>
+                </author>
+                <date>Fall Semester</date>
+            </bibinfo>
+
+            <titlepage>
+                <titlepage-items/>
+            </titlepage>
+        </frontmatter>
+
+        <!-- At most one "syllabus", and at most one "schedule", come  -->
+        <!-- before the first "module".  Neither is numbered, and each -->
+        <!-- has a default title.  A "syllabus" may be a sequence of   -->
+        <!-- paragraphs and blocks, or it may be divided by "section", -->
+        <!-- as it is here.  These divisions are not numbered either.  -->
+        <syllabus xml:id="syllabus" label="syllabus">
+            <idx>syllabus</idx>
+
+            <introduction>
+                <p>We learn to count the elements of a finite set without listing them, and we study sequences of numbers and the formulas that describe them.  The <xref ref="schedule"/> says what happens at each meeting of the class.</p>
+            </introduction>
+
+            <section xml:id="syllabus-information" label="syllabus-information">
+                <title>Course Information</title>
+
+                <p>
+                    <dl>
+                        <li>
+                            <title>Meetings</title>
+                            <p>Monday, Wednesday, and Friday mornings.</p>
+                        </li>
+
+                        <li>
+                            <title>Office Hours</title>
+                            <p>Tuesday and Thursday afternoons, and by appointment.</p>
+                        </li>
+
+                        <li>
+                            <title>Materials</title>
+                            <p>Everything needed is in the modules of this course.  Bring paper and a pencil to every meeting.</p>
+                        </li>
+                    </dl>
+                </p>
+            </section>
+
+            <section xml:id="syllabus-grading" label="syllabus-grading">
+                <title>Grading</title>
+                <idx>grading</idx>
+
+                <p>A grade for the course is a weighted average<fn>The lowest homework score is dropped before the average is computed.</fn> of scores in four categories, as given in <xref ref="table-grading-weights"/>.  The first homework is <xref ref="homework-counting"/>, the first quiz is <xref ref="quiz-counting"/>, and the two versions of the first exam are in <xref ref="exam-counting"/>.</p>
+
+                <table xml:id="table-grading-weights">
+                    <title>Weights of graded work</title>
+
+                    <tabular halign="left">
+                        <row header="yes" bottom="minor">
+                            <cell>Category</cell>
+                            <cell halign="right">Weight</cell>
+                        </row>
+                        <row>
+                            <cell>Homework</cell>
+                            <cell halign="right">20%</cell>
+                        </row>
+                        <row>
+                            <cell>Quizzes</cell>
+                            <cell halign="right">20%</cell>
+                        </row>
+                        <row>
+                            <cell>Exam 1</cell>
+                            <cell halign="right">25%</cell>
+                        </row>
+                        <row>
+                            <cell>Final Exam</cell>
+                            <cell halign="right">35%</cell>
+                        </row>
+                    </tabular>
+                </table>
+            </section>
+
+            <section xml:id="syllabus-policies" label="syllabus-policies">
+                <title>Policies</title>
+
+                <paragraphs>
+                    <title>Late Work</title>
+
+                    <p>Homework is accepted for two days after it is due, with a small penalty.  A quiz or an exam is made up only by arrangement before it is given.</p>
+                </paragraphs>
+
+                <paragraphs>
+                    <title>Collaboration</title>
+
+                    <p>Work together on worksheets and on homework, and write your own solutions.  A quiz or an exam is your work alone.</p>
+                </paragraphs>
+            </section>
+        </syllabus>
+
+        <!-- A "schedule" is a sequence of "meeting", one for each time -->
+        <!-- the class meets, in order.  A "meeting" is numbered by its -->
+        <!-- position, and a "title" is optional.  What students do is  -->
+        <!-- divided into "before", "during", and "after", each of them -->
+        <!-- optional.  A "meeting" can be the target of an "xref".     -->
+        <schedule xml:id="schedule" label="schedule">
+            <title>Schedule of Meetings</title>
+            <idx>schedule</idx>
+
+            <introduction>
+                <p>This is a plan, and it adjusts to the pace of the class.  Changes are announced at a meeting.</p>
+            </introduction>
+
+            <meeting>
+                <title>Welcome</title>
+
+                <before>
+                    <p>Read the <xref ref="syllabus"/>, especially <xref ref="syllabus-grading"/>.</p>
+                </before>
+
+                <during>
+                    <p>Introductions, and then the additive principle from <xref ref="counting-principles"/>.</p>
+                </during>
+
+                <after>
+                    <p>Finish reading <xref ref="counting-principles"/>.</p>
+                </after>
+            </meeting>
+
+            <meeting>
+                <title>The Multiplicative Principle</title>
+
+                <during>
+                    <p>We work in groups on <xref ref="worksheet-outfits"/>.</p>
+                </during>
+
+                <after>
+                    <p>Start <xref ref="homework-counting"/>.  Keep <xref ref="handout-counting-reference"/> nearby.</p>
+                </after>
+            </meeting>
+
+            <meeting xml:id="meeting-review">
+                <title>Review</title>
+
+                <before>
+                    <p>Complete <xref ref="homework-counting"/>, which is collected at the start of class.  Bring your question from <xref ref="activity-passwords"/> to trade with a classmate.</p>
+                </before>
+
+                <during>
+                    <p>We take <xref ref="quiz-counting"/> and then answer questions about the homework.</p>
+                </during>
+            </meeting>
+
+            <!-- A "meeting" without a "title" -->
+            <meeting>
+                <during>
+                    <p>The first exam.  Earlier versions are in <xref ref="exam-counting"/>, and <xref ref="meeting-review"/> is the time to ask about them.</p>
+                </during>
+            </meeting>
+
+            <meeting>
+                <title>Sequences</title>
+
+                <before>
+                    <p>Read <xref ref="module-sequences"/> and answer its reading questions.</p>
+                </before>
+
+                <during>
+                    <p>Arithmetic and geometric sequences, and their closed formulas.</p>
+                </during>
+
+                <after>
+                    <p>Use <xref ref="handout-review"/> to prepare for the final exam.</p>
+                </after>
+            </meeting>
+
+            <conclusion>
+                <p>The final exam is given during the examination period that follows the last meeting.</p>
+            </conclusion>
+        </schedule>
+
+        <!-- A "module" groups materials, by topic, by kind, or by -->
+        <!-- week.  It is numbered, and is divided as a "chapter"  -->
+        <!-- of a book is.  In addition, a "module" may contain    -->
+        <!-- "homework", "quiz", and "exam", which is coursework.  -->
+        <module xml:id="module-counting" label="module-counting">
+            <title>Counting</title>
+
+            <objectives>
+                <ul>
+                    <li>
+                        <p>Recognize when to add and when to multiply.</p>
+                    </li>
+
+                    <li>
+                        <p>Count strings, with and without repeated symbols.</p>
+                    </li>
+                </ul>
+            </objectives>
+
+            <introduction>
+                <p>To count is to find the number of elements of a finite set.  The sets we care about are too large to list, so we look for structure in how their elements are built.</p>
+            </introduction>
+
+            <section xml:id="counting-principles" label="counting-principles">
+                <title>Two Principles</title>
+                <idx>counting</idx>
+
+                <p>Almost every counting argument in this course combines two ideas.</p>
+
+                <theorem xml:id="theorem-additive-principle">
+                    <title>Additive Principle</title>
+                    <idx>additive principle</idx>
+
+                    <statement>
+                        <p>If <m>A</m> and <m>B</m> are finite sets with no element in common, then the number of ways to choose one element from <m>A</m> or from <m>B</m> is
+                            <md>
+                                <mrow xml:id="equation-additive" number="yes">\lvert A\cup B\rvert = \lvert A\rvert + \lvert B\rvert</mrow>
+                            </md>.</p>
+                    </statement>
+                </theorem>
+
+                <theorem xml:id="theorem-multiplicative-principle">
+                    <title>Multiplicative Principle</title>
+                    <idx>multiplicative principle</idx>
+
+                    <statement>
+                        <p>If <m>A</m> and <m>B</m> are finite sets, then the number of ways to choose one element from <m>A</m> and then one element from <m>B</m> is <m>\lvert A\rvert\cdot\lvert B\rvert</m>.</p>
+                    </statement>
+                </theorem>
+
+                <example xml:id="example-menu">
+                    <title>A Small Menu</title>
+
+                    <statement>
+                        <p>A lunch counter has <m>3</m> soups and <m>5</m> sandwiches.  How many lunches are a soup or a sandwich?  How many are a soup and a sandwich?</p>
+                    </statement>
+
+                    <solution>
+                        <p>No soup is a sandwich, so by <xref ref="theorem-additive-principle"/> there are <m>3 + 5 = 8</m> lunches of one item.  By <xref ref="theorem-multiplicative-principle"/> there are <m>3\cdot 5 = 15</m> lunches of two items.</p>
+                    </solution>
+                </example>
+
+                <p>The condition in <xref ref="theorem-additive-principle"/> matters: <xref ref="equation-additive"/> fails when the two sets overlap<fn>Then the common elements are counted twice.</fn>.</p>
+
+                <exercise xml:id="checkpoint-overlap">
+                    <statement>
+                        <p>Find two sets, each with three elements, whose union has only four elements.</p>
+                    </statement>
+
+                    <answer>
+                        <p><m>\{1, 2, 3\}</m> and <m>\{2, 3, 4\}</m>.</p>
+                    </answer>
+                </exercise>
+            </section>
+
+            <!-- Worksheets and handouts are as they are in a book -->
+            <worksheet xml:id="worksheet-outfits" label="worksheet-outfits">
+                <title>Counting Outfits</title>
+
+                <introduction>
+                    <p>Work with your group.  An <term>outfit</term> is one shirt and one pair of pants.</p>
+                </introduction>
+
+                <page>
+                    <exercise workspace="1.5in">
+                        <statement>
+                            <p>You pack <m>4</m> shirts and <m>3</m> pairs of pants.  List every outfit, and then explain how to count them without a list.</p>
+                        </statement>
+
+                        <answer>
+                            <p><m>12</m></p>
+                        </answer>
+                    </exercise>
+
+                    <exercise workspace="1.5in">
+                        <statement>
+                            <p>An outfit may also include one of <m>2</m> hats, or no hat at all.  How many outfits are there now?</p>
+                        </statement>
+
+                        <answer>
+                            <p><m>36</m></p>
+                        </answer>
+                    </exercise>
+                </page>
+
+                <page>
+                    <exercise workspace="2in">
+                        <statement>
+                            <p>How many more outfits does one more shirt add?  One more pair of pants?  Which should you pack?</p>
+                        </statement>
+                    </exercise>
+                </page>
+            </worksheet>
+
+            <handout xml:id="handout-counting-reference" label="handout-counting-reference">
+                <title>Counting Reference</title>
+
+                <p>Strings of length <m>k</m> from an alphabet of <m>n</m> symbols.</p>
+
+                <tabular halign="left">
+                    <row header="yes" bottom="minor">
+                        <cell>Symbols may repeat</cell>
+                        <cell>Number of strings</cell>
+                    </row>
+                    <row>
+                        <cell>Yes</cell>
+                        <cell><m>n^k</m></cell>
+                    </row>
+                    <row>
+                        <cell>No</cell>
+                        <cell><m>n(n-1)\cdots(n-k+1)</m></cell>
+                    </row>
+                </tabular>
+            </handout>
+
+            <!-- Coursework is a "homework", a "quiz", or an "exam".  Each has  -->
+            <!-- the content of a "worksheet", so there may be a "page", space  -->
+            <!-- to work, and adjusted margins.  An "exercise" is numbered from -->
+            <!-- one within each, and so is an "activity", on a count of its    -->
+            <!-- own, and neither takes on the number of the division.  The     -->
+            <!-- publication file decides which of the statement, hints,        -->
+            <!-- answers, and solutions are visible, with the same settings     -->
+            <!-- that apply to an "exercise" of a "worksheet".                  -->
+            <homework xml:id="homework-counting" label="homework-counting">
+                <title>Homework 1</title>
+                <idx>homework</idx>
+
+                <introduction>
+                    <p>Explain your reasoning.  A number alone is not a solution.</p>
+                </introduction>
+
+                <exercise>
+                    <statement>
+                        <p>A restaurant offers <m>8</m> appetizers and <m>14</m> entrées.  How many meals are one appetizer or one entrée?  How many are one of each?</p>
+                    </statement>
+
+                    <hint>
+                        <p>Decide whether the word joining the two choices is <q>or</q> or <q>and</q>.</p>
+                    </hint>
+
+                    <answer>
+                        <p><m>22</m> and <m>112</m></p>
+                    </answer>
+
+                    <solution>
+                        <p>No appetizer is an entrée, so there are <m>8 + 14 = 22</m> meals of one item.  A meal of one of each is a choice of an appetizer and then a choice of an entrée, so there are <m>8\cdot 14 = 112</m>.</p>
+                    </solution>
+                </exercise>
+
+                <exercise>
+                    <statement>
+                        <p>How many subsets does a set with five elements have?</p>
+                    </statement>
+
+                    <hint>
+                        <p>For each element, decide whether it belongs to the subset.</p>
+                    </hint>
+
+                    <answer>
+                        <p><m>32</m></p>
+                    </answer>
+
+                    <solution>
+                        <p>A subset is built by five decisions, each with two outcomes, so there are <m>2^5 = 32</m> subsets.</p>
+                    </solution>
+                </exercise>
+
+                <exercise>
+                    <introduction>
+                        <p>A license plate is three letters followed by three digits.</p>
+                    </introduction>
+
+                    <task>
+                        <statement>
+                            <p>How many license plates are there?</p>
+                        </statement>
+
+                        <answer>
+                            <p><m>17\,576\,000</m></p>
+                        </answer>
+
+                        <solution>
+                            <p>There are <m>26</m> choices for each letter and <m>10</m> for each digit, so there are <m>26^3\cdot 10^3 = 17\,576\,000</m> plates.</p>
+                        </solution>
+                    </task>
+
+                    <task>
+                        <statement>
+                            <p>How many have no repeated letter and no repeated digit?</p>
+                        </statement>
+
+                        <answer>
+                            <p><m>11\,232\,000</m></p>
+                        </answer>
+
+                        <solution>
+                            <p>Each choice removes one possibility for the next, so there are <m>26\cdot 25\cdot 24\cdot 10\cdot 9\cdot 8 = 11\,232\,000</m> plates.</p>
+                        </solution>
+                    </task>
+                </exercise>
+
+                <activity xml:id="activity-passwords" label="activity-passwords">
+                    <title>Your Own Question</title>
+
+                    <statement>
+                        <p>Write a counting question about passwords whose answer needs both principles, and then answer it.</p>
+                    </statement>
+                </activity>
+            </homework>
+
+            <quiz xml:id="quiz-counting" label="quiz-counting" margin="1in">
+                <title>Quiz 1</title>
+                <idx>quiz</idx>
+
+                <page>
+                    <exercise workspace="2in">
+                        <statement>
+                            <p>How many strings of four letters begin with a vowel?  Use the <m>26</m> letters of the English alphabet, <m>5</m> of which are vowels.</p>
+                        </statement>
+
+                        <solution>
+                            <p>There are <m>5</m> choices for the first letter and <m>26</m> for each of the others, so there are <m>5\cdot 26^3 = 87\,880</m> strings.</p>
+                        </solution>
+                    </exercise>
+
+                    <!-- Two short questions share the width of the page -->
+                    <sidebyside widths="47% 47%" valign="top">
+                        <exercise workspace="1in">
+                            <statement>
+                                <p>Compute <m>5\cdot 4\cdot 3</m>.</p>
+                            </statement>
+
+                            <answer>
+                                <p><m>60</m></p>
+                            </answer>
+                        </exercise>
+
+                        <exercise workspace="1in">
+                            <statement>
+                                <p>Compute <m>2^6</m>.</p>
+                            </statement>
+
+                            <answer>
+                                <p><m>64</m></p>
+                            </answer>
+                        </exercise>
+                    </sidebyside>
+                </page>
+            </quiz>
+
+            <!-- A "section" of a "module" may collect coursework, -->
+            <!-- such as the versions of one exam                  -->
+            <section xml:id="exam-counting" label="exam-counting">
+                <title>Exam 1</title>
+                <idx>exam</idx>
+
+                <introduction>
+                    <p>Two versions of the first exam, from earlier semesters.  Try one as practice, with a timer and without your notes.</p>
+                </introduction>
+
+                <exam xml:id="exam-counting-version-a" label="exam-counting-version-a">
+                    <title>Exam 1, Version A</title>
+
+                    <page>
+                        <exercise workspace="2.5in">
+                            <statement>
+                                <p>A pizza has one of <m>3</m> crusts, one of <m>2</m> sauces, and one of <m>5</m> toppings.  How many pizzas are possible?</p>
+                            </statement>
+
+                            <solution>
+                                <p>By the multiplicative principle, <m>3\cdot 2\cdot 5 = 30</m>.</p>
+                            </solution>
+                        </exercise>
+
+                        <exercise workspace="2.5in">
+                            <statement>
+                                <p>How many four-digit codes have no repeated digit?</p>
+                            </statement>
+
+                            <solution>
+                                <p><m>10\cdot 9\cdot 8\cdot 7 = 5040</m></p>
+                            </solution>
+                        </exercise>
+                    </page>
+
+                    <page>
+                        <exercise workspace="5in">
+                            <statement>
+                                <p>Explain why a set with <m>n</m> elements has <m>2^n</m> subsets.</p>
+                            </statement>
+
+                            <solution>
+                                <p>A subset is determined by deciding, for each of the <m>n</m> elements, whether it belongs.  These are <m>n</m> decisions with two outcomes each, so the multiplicative principle gives <m>2^n</m> subsets.</p>
+                            </solution>
+                        </exercise>
+                    </page>
+                </exam>
+
+                <exam xml:id="exam-counting-version-b" label="exam-counting-version-b">
+                    <title>Exam 1, Version B</title>
+
+                    <exercise workspace="2.5in">
+                        <statement>
+                            <p>A pizza has one of <m>4</m> crusts, one of <m>2</m> sauces, and one of <m>6</m> toppings.  How many pizzas are possible?</p>
+                        </statement>
+
+                        <solution>
+                            <p>By the multiplicative principle, <m>4\cdot 2\cdot 6 = 48</m>.</p>
+                        </solution>
+                    </exercise>
+
+                    <exercise workspace="2.5in">
+                        <statement>
+                            <p>How many three-digit codes have no repeated digit?</p>
+                        </statement>
+
+                        <solution>
+                            <p><m>10\cdot 9\cdot 8 = 720</m></p>
+                        </solution>
+                    </exercise>
+
+                    <exercise workspace="3in">
+                        <statement>
+                            <p>Explain why there are <m>2^n</m> strings of length <m>n</m> made of the symbols <m>0</m> and <m>1</m>.</p>
+                        </statement>
+
+                        <solution>
+                            <p>Each of the <m>n</m> positions holds one of two symbols, so the multiplicative principle gives <m>2^n</m> strings.</p>
+                        </solution>
+                    </exercise>
+                </exam>
+            </section>
+        </module>
+
+        <!-- A "module" need not be divided.  Then it is paragraphs -->
+        <!-- and blocks, and it may end with specialized divisions. -->
+        <module xml:id="module-sequences" label="module-sequences">
+            <title>Sequences</title>
+            <idx>sequence</idx>
+
+            <p>A <term>sequence</term> is an ordered list of numbers, <m>a_0, a_1, a_2, \dots</m>.  A <term>closed formula</term> for a sequence computes <m>a_n</m> from <m>n</m> alone.</p>
+
+            <definition xml:id="definition-arithmetic-geometric">
+                <title>Arithmetic and Geometric Sequences</title>
+
+                <statement>
+                    <p>A sequence is <term>arithmetic</term> if consecutive terms have a common difference <m>d</m>, and it is <term>geometric</term> if consecutive terms have a common ratio <m>r</m>.</p>
+                </statement>
+            </definition>
+
+            <p>The closed formulas for the two kinds of sequence in <xref ref="definition-arithmetic-geometric"/> are
+                <md>
+                    <mrow xml:id="equation-arithmetic" number="yes">a_n \amp = a_0 + dn</mrow>
+                    <mrow xml:id="equation-geometric" number="yes">a_n \amp = a_0 r^n</mrow>
+                </md>.</p>
+
+            <example xml:id="example-arithmetic">
+                <statement>
+                    <p>The sequence <m>2, 5, 8, 11, \dots</m> is arithmetic with <m>d = 3</m>, so by <xref ref="equation-arithmetic"/> its closed formula is <m>a_n = 2 + 3n</m>.</p>
+                </statement>
+            </example>
+
+            <reading-questions xml:id="reading-questions-sequences" label="reading-questions-sequences">
+                <exercise>
+                    <statement>
+                        <p>What is the common ratio of <m>3, 6, 12, 24, \dots</m>?</p>
+                    </statement>
+                </exercise>
+
+                <exercise>
+                    <statement>
+                        <p>What question do you have about closed formulas?</p>
+                    </statement>
+                </exercise>
+            </reading-questions>
+
+            <exercises xml:id="exercises-sequences" label="exercises-sequences">
+                <title>Practice</title>
+
+                <exercise>
+                    <statement>
+                        <p>Find a closed formula for <m>7, 11, 15, 19, \dots</m>.</p>
+                    </statement>
+
+                    <answer>
+                        <p><m>a_n = 7 + 4n</m></p>
+                    </answer>
+                </exercise>
+
+                <exercise>
+                    <statement>
+                        <p>Find a closed formula for <m>5, 10, 20, 40, \dots</m>.</p>
+                    </statement>
+
+                    <answer>
+                        <p><m>a_n = 5\cdot 2^n</m></p>
+                    </answer>
+                </exercise>
+            </exercises>
+        </module>
+
+        <!-- A "module" may be nothing but printouts and coursework -->
+        <module xml:id="module-final" label="module-final">
+            <title>Final Exam</title>
+
+            <handout xml:id="handout-review" label="handout-review">
+                <title>Review Sheet</title>
+
+                <p>The final exam covers both modules.  Be ready to
+                    <ul>
+                        <li>
+                            <p>apply the principles of <xref ref="counting-principles"/>,</p>
+                        </li>
+
+                        <li>
+                            <p>count strings as in <xref ref="handout-counting-reference"/>, and</p>
+                        </li>
+
+                        <li>
+                            <p>find the closed formulas of <xref ref="module-sequences"/>.</p>
+                        </li>
+                    </ul>
+                </p>
+            </handout>
+
+            <exam xml:id="exam-final" label="exam-final">
+                <title>Practice Final Exam</title>
+
+                <exercise workspace="2in">
+                    <statement>
+                        <p>How many strings of five letters have no repeated letter?</p>
+                    </statement>
+
+                    <solution>
+                        <p><m>26\cdot 25\cdot 24\cdot 23\cdot 22 = 7\,893\,600</m></p>
+                    </solution>
+                </exercise>
+
+                <exercise workspace="2in">
+                    <statement>
+                        <p>A geometric sequence begins <m>4, 12, 36</m>.  Find a closed formula, and then find <m>a_5</m>.</p>
+                    </statement>
+
+                    <solution>
+                        <p>The common ratio is <m>3</m>, so <m>a_n = 4\cdot 3^n</m> and <m>a_5 = 4\cdot 243 = 972</m>.</p>
+                    </solution>
+                </exercise>
+            </exam>
+        </module>
+
+        <backmatter xml:id="backmatter" label="backmatter">
+            <appendix xml:id="appendix-notation" label="appendix-notation">
+                <title>Notation</title>
+
+                <p>The symbols of <xref ref="module-counting"/>.</p>
+
+                <table xml:id="table-notation">
+                    <title>Notation for sets</title>
+
+                    <tabular halign="left">
+                        <row header="yes" bottom="minor">
+                            <cell>Symbol</cell>
+                            <cell>Meaning</cell>
+                        </row>
+                        <row>
+                            <cell><m>\lvert A\rvert</m></cell>
+                            <cell>the number of elements of <m>A</m></cell>
+                        </row>
+                        <row>
+                            <cell><m>A\cup B</m></cell>
+                            <cell>the elements of <m>A</m> together with those of <m>B</m></cell>
+                        </row>
+                    </tabular>
+                </table>
+            </appendix>
+
+            <!-- Hints for one "homework", selected with "@scope" -->
+            <solutions xml:id="homework-counting-hints" label="homework-counting-hints" scope="homework-counting" worksheet="hint">
+                <title>Hints for Homework 1</title>
+            </solutions>
+
+            <index xml:id="index-of-terms" label="index-of-terms">
+                <title>Index</title>
+                <index-list/>
+            </index>
+        </backmatter>
+    </course>
+</pretext>
