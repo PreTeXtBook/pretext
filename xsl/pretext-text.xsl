@@ -909,6 +909,10 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- one is a landing spot, glued to its title or first content   -->
 <!-- so the anchor never sits alone on a line                     -->
 <xsl:template match="introduction|conclusion|statement|paragraphs|subexercises|exercisegroup">
+    <!-- set off from the preceding content, notably the last "task" -->
+    <xsl:if test="self::conclusion or (self::statement and preceding-sibling::introduction)">
+        <xsl:text>&#xa;</xsl:text>
+    </xsl:if>
     <xsl:choose>
         <xsl:when test="title">
             <xsl:text>&#xa;</xsl:text>
@@ -1265,15 +1269,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <xsl:text>&#xa;</xsl:text>
     </xsl:if>
     <xsl:apply-templates select="." mode="block-heading"/>
-    <xsl:choose>
-        <xsl:when test="statement">
-            <xsl:apply-templates select="statement"/>
-            <xsl:apply-templates select="&SOLUTION-LIKE;"/>
-        </xsl:when>
-        <xsl:otherwise>
-            <xsl:apply-templates select="*[self::hint|self::answer|self::solution]"/>
-        </xsl:otherwise>
-    </xsl:choose>
+    <!-- structured by "statement" or "task", or not at all -->
+    <xsl:apply-templates select="*"/>
 </xsl:template>
 
 <xsl:template match="exercise">
@@ -1291,16 +1288,18 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <xsl:apply-templates select="." mode="title-full"/>
         <xsl:text>)</xsl:text>
     </xsl:if>
-    <xsl:text> </xsl:text>
+    <!-- A leading "task" is an item of a list and begins on its -->
+    <!-- own line, anything else runs in to the serial number    -->
     <xsl:choose>
-        <xsl:when test="statement">
-            <xsl:apply-templates select="statement"/>
-            <xsl:apply-templates select="&SOLUTION-LIKE;"/>
+        <xsl:when test="task and not(introduction)">
+            <xsl:text>&#xa;&#xa;</xsl:text>
         </xsl:when>
         <xsl:otherwise>
-            <xsl:apply-templates select="*[self::hint|self::answer|self::solution]"/>
+            <xsl:text> </xsl:text>
         </xsl:otherwise>
     </xsl:choose>
+    <!-- structured by "statement" or "task", or not at all -->
+    <xsl:apply-templates select="*"/>
 </xsl:template>
 
 <xsl:template match="&SOLUTION-LIKE;">
