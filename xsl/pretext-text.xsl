@@ -1098,13 +1098,14 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <!-- space with a blank line if not -->
     <!-- first in a structured element  -->
     <!-- barring metadata-ish           -->
-    <xsl:if test="preceding-sibling::*[not(self::title)]">
+    <xsl:variable name="b-leading" select="not(preceding-sibling::*[not(self::title or self::idx)])"/>
+    <xsl:if test="not($b-leading)">
         <xsl:text>&#xa;</xsl:text>
     </xsl:if>
     <!-- within a list item or task, a paragraph indents to the -->
     <!-- item's content, except the one leading a list item,    -->
     <!-- which runs in right after the marker                   -->
-    <xsl:if test="(ancestor::li or ancestor::task) and not(parent::li and not(preceding-sibling::*[not(self::title)]))">
+    <xsl:if test="(ancestor::li or ancestor::task) and not(parent::li and $b-leading)">
         <xsl:apply-templates select="." mode="item-indent"/>
     </xsl:if>
     <!-- mixed-content -->
