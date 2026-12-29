@@ -142,6 +142,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <xsl:variable name="version-article-printouts"   select="boolean($version-root/article/worksheet|$version-root/article/handout)"/>
 <xsl:variable name="version-article-subsections" select="boolean($version-root/article/section/subsection)"/>
 <xsl:variable name="version-slideshow-sections"  select="boolean($version-root/slideshow/section)"/>
+<!-- A "course" always has a "module", as a "book" has a "chapter", -->
+<!-- and a "module" is divided by a "section" or by a printout, the -->
+<!-- two being peers at the same level.                             -->
+<xsl:variable name="version-course-sections"     select="boolean($version-root/course/module/section|$version-root/course/syllabus/section)"/>
+<xsl:variable name="version-course-printouts"    select="boolean($version-root/course/module/worksheet|$version-root/course/module/handout|$version-root/course/module/homework|$version-root/course/module/quiz|$version-root/course/module/exam)"/>
 
 <!-- A book must have a chapter              -->
 <!-- An article need not have a section      -->
@@ -156,6 +161,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <xsl:when test="$version-has-parts and $version-book-chapters">2</xsl:when>
         <xsl:when test="$version-book-sections">2</xsl:when>
         <xsl:when test="$version-book-chapters">1</xsl:when>
+        <xsl:when test="$version-course-sections or $version-course-printouts">2</xsl:when>
+        <xsl:when test="$version-doc-type = 'course'">1</xsl:when>
         <xsl:when test="$version-article-subsections">2</xsl:when>
         <xsl:when test="$version-article-sections or $version-article-printouts">1</xsl:when>
         <xsl:when test="$version-doc-type = 'article'">0</xsl:when>
@@ -1586,6 +1593,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- below would go up by 1                        -->
 <!--   article/section:   s.ss.sss => 3            -->
 <!--   book:              c.s.ss.sss => 4          -->
+<!--   course:            m.s.ss.sss => 4          -->
 <!--   book/part:         p.c.s.ss.sss => 5        -->
 <!--   slideshow/section: s.n => 1                 -->
 <xsl:variable name="numbering-maxlevel-entered">
@@ -1602,6 +1610,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <xsl:choose>
             <xsl:when test="$version-has-parts">5</xsl:when>
             <xsl:when test="$version-doc-type = 'book'">4</xsl:when>
+            <xsl:when test="$version-doc-type = 'course'">4</xsl:when>
             <xsl:when test="$version-article-sections or $version-article-printouts">3</xsl:when>
             <xsl:when test="$version-doc-type = 'article'">0</xsl:when>
             <xsl:when test="$version-doc-type = 'letter'">0</xsl:when>
@@ -1678,6 +1687,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <xsl:choose>
             <xsl:when test="$version-has-parts">3</xsl:when>
             <xsl:when test="$version-doc-type = 'book'">2</xsl:when>
+            <xsl:when test="$version-doc-type = 'course'">2</xsl:when>
             <xsl:when test="$version-article-sections or $version-article-printouts">1</xsl:when>
             <xsl:when test="$version-doc-type = 'article'">0</xsl:when>
             <xsl:when test="$version-doc-type = 'slideshow'">0</xsl:when>
@@ -2922,6 +2932,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:choose>
         <xsl:when test="$version-has-parts">3</xsl:when>
         <xsl:when test="$version-doc-type = 'book'">2</xsl:when>
+        <xsl:when test="$version-doc-type = 'course'">2</xsl:when>
         <xsl:when test="$version-article-sections or $version-article-printouts">1</xsl:when>
         <xsl:when test="$version-doc-type = 'article'">0</xsl:when>
         <xsl:when test="$version-doc-type = 'slideshow'">0</xsl:when>
