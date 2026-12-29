@@ -175,10 +175,30 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </xsl:call-template>
 </xsl:template>
 
+<!-- The code, with the visible parts before and after.  Each part -->
+<!-- begins and ends on lines of its own in the source, so removing -->
+<!-- a newline where two parts meet avoids a blank line             -->
 <xsl:template match="program">
     <xsl:call-template name="verbatim-block">
         <xsl:with-param name="content">
-            <xsl:value-of select="code"/>
+            <xsl:if test="preamble[not(@visible = 'no')]">
+                <xsl:call-template name="substring-before-last">
+                    <xsl:with-param name="input" select="preamble"/>
+                    <xsl:with-param name="substr" select="'&#xa;'"/>
+                </xsl:call-template>
+            </xsl:if>
+            <xsl:choose>
+                <xsl:when test="postamble[not(@visible = 'no')]">
+                    <xsl:call-template name="substring-before-last">
+                        <xsl:with-param name="input" select="code"/>
+                        <xsl:with-param name="substr" select="'&#xa;'"/>
+                    </xsl:call-template>
+                    <xsl:value-of select="postamble"/>
+                </xsl:when>
+                <xsl:otherwise>
+                    <xsl:value-of select="code"/>
+                </xsl:otherwise>
+            </xsl:choose>
         </xsl:with-param>
     </xsl:call-template>
 </xsl:template>
