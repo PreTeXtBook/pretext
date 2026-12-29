@@ -83,7 +83,6 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <xsl:variable name="b-has-webwork-var"  select="boolean($document-root//statement//ul[@pi:ww-form])" />
 <xsl:variable name="b-has-program"      select="boolean($document-root//program|$document-root//pf)" />
 <xsl:variable name="b-has-console"      select="boolean($document-root//console)" />
-<xsl:variable name="b-has-sidebyside"   select="boolean($document-root//sidebyside)" />
 <xsl:variable name="b-has-sage"         select="boolean($document-root//sage)" />
 <xsl:variable name="b-has-sfrac"        select="boolean($document-root//m[contains(text(),'sfrac')] or $document-root//mrow[contains(text(),'sfrac')])" />
 <!-- These are *significant*, *intentional* source elements requiring a monospace font   -->
@@ -387,11 +386,6 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:text>%% See:  https://tug.org/TUGboat/tb36-3/tb114ltnews22.pdf&#xa;</xsl:text>
     <xsl:text>%% and read "Fewer fragile commands" in distribution's  latexchanges.pdf&#xa;</xsl:text>
     <xsl:text>\IfFileExists{latexrelease.sty}{}{\usepackage{fixltx2e}}&#xa;</xsl:text>
-    <!-- could condition on "subfigure-reps" -->
-    <xsl:if test="$b-has-sidebyside">
-        <xsl:text>%% shorter subnumbers in some side-by-side require manipulations&#xa;</xsl:text>
-        <xsl:text>\usepackage{xstring}&#xa;</xsl:text>
-    </xsl:if>
     <xsl:if test="$document-root//fn|$document-root//part">
         <xsl:text>%% Footnote counters and part/chapter counters are manipulated&#xa;</xsl:text>
         <xsl:text>%% April 2018:  chngcntr  commands now integrated into the kernel,&#xa;</xsl:text>
@@ -1959,6 +1953,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <xsl:text>%%&#xa;</xsl:text>
         <xsl:text>%% tcolorbox, with styles, for (SUB)FIGURE-LIKE&#xa;</xsl:text>
         <xsl:text>%%&#xa;</xsl:text>
+        <xsl:text>%% "xstring" reduces a full number, 25.3(b), to a subnumber, (b)&#xa;</xsl:text>
+        <xsl:text>\usepackage{xstring}&#xa;</xsl:text>
     </xsl:if>
     <xsl:for-each select="$subnumber-reps">
         <xsl:apply-templates select="." mode="environment"/>
