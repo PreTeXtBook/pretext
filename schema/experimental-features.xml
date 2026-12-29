@@ -161,6 +161,18 @@ only help, never mislead.
         bibliographic front matter is still being designed.</p>
     </feature>
 
+    <feature elements="course syllabus schedule meeting before during
+                       after module homework quiz exam">
+        <p>A "course" is a type of document for what an instructor
+        prepares for one course: a "syllabus", a "schedule" with a
+        "meeting" for each time the class meets, and a "module" for
+        each group of notes, printouts, and coursework (a "homework",
+        a "quiz", an "exam").  The conversions to HTML, to EPUB, and
+        to LaTeX support it, and no other conversion does.  The names of these
+        elements, where each may appear, and how each is numbered are
+        all still settling.</p>
+    </feature>
+
     <feature elements="argument justification reasoning explanation">
         <p>This element is an alternate flavor of "proof", intended to
         signal a different level of rigor.  The eventual list of
