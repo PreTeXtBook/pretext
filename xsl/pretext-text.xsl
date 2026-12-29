@@ -1406,6 +1406,27 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:apply-templates select="*"/>
 </xsl:template>
 
+<!-- ######## -->
+<!-- Glossary -->
+<!-- ######## -->
+
+<!-- The term, run in to its definition -->
+<xsl:template match="gi">
+    <!-- space with a blank line if not -->
+    <!-- first in a structured element  -->
+    <!-- barring metadata-ish           -->
+    <xsl:if test="preceding-sibling::*[not(self::title)]">
+        <xsl:text>&#xa;</xsl:text>
+    </xsl:if>
+    <xsl:apply-templates select="." mode="fragment-anchor"/>
+    <xsl:call-template name="run-in-heading">
+        <xsl:with-param name="heading">
+            <xsl:apply-templates select="." mode="title-full"/>
+        </xsl:with-param>
+    </xsl:call-template>
+    <xsl:apply-templates select="*"/>
+</xsl:template>
+
 <!-- ############### -->
 <!-- Captioned Items -->
 <!-- ############### -->
