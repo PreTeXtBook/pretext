@@ -861,7 +861,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 </xsl:template>
 
 <!-- each locator links to its enclosure's address -->
-<xsl:template match="index-list" mode="index-locator">
+<xsl:template match="index-list|notation" mode="index-locator">
     <xsl:param name="enclosure"/>
     <xsl:param name="the-number"/>
     <xsl:text>[</xsl:text>

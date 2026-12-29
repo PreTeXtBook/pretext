@@ -499,11 +499,12 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:copy-of select="$content"/>
 </xsl:template>
 
-<!-- One locator: climb from the "idx" to the nearest enclosure   -->
+<!-- One locator: climb from the "idx" (or, for a notation list,  -->
+<!-- from the "notation") to the nearest enclosure                -->
 <!-- that is structural or a block AND has a number (the HTML     -->
 <!-- conversion's approach; there are no page numbers to cite),   -->
 <!-- then present it through the "index-locator" flavor template  -->
-<xsl:template match="index-list" mode="index-enclosure">
+<xsl:template match="index-list|notation" mode="index-enclosure">
     <xsl:param name="enclosure"/>
     <xsl:variable name="structural">
         <xsl:apply-templates select="$enclosure" mode="is-structural"/>
@@ -528,7 +529,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <xsl:with-param name="the-number" select="$the-number"/>
             </xsl:apply-templates>
         </xsl:when>
-        <!-- climb; the "index-list" context rides along -->
+        <!-- climb; the context rides along -->
         <xsl:otherwise>
             <xsl:apply-templates select="." mode="index-enclosure">
                 <xsl:with-param name="enclosure" select="$enclosure/parent::*"/>
@@ -539,12 +540,42 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
 <!-- "Theorem 2.1", "Section 3": the type announces what the -->
 <!-- number leads to; the markdown flavor adds the link      -->
-<xsl:template match="index-list" mode="index-locator">
+<xsl:template match="index-list|notation" mode="index-locator">
     <xsl:param name="enclosure"/>
     <xsl:param name="the-number"/>
     <xsl:apply-templates select="$enclosure" mode="type-name"/>
     <xsl:text> </xsl:text>
     <xsl:value-of select="$the-number"/>
+</xsl:template>
+
+<!-- ############# -->
+<!-- Notation List -->
+<!-- ############# -->
+
+<!-- The template in -common walks every "notation" of the -->
+<!-- document.  Here, one line for each: a sample usage,   -->
+<!-- the description, and a locator as in the index        -->
+<xsl:template name="present-notation-list">
+    <xsl:param name="content"/>
+    <!-- space with a blank line if not -->
+    <!-- first in a structured element  -->
+    <!-- barring metadata-ish           -->
+    <xsl:if test="preceding-sibling::*[not(self::title)]">
+        <xsl:text>&#xa;</xsl:text>
+    </xsl:if>
+    <xsl:copy-of select="$content"/>
+</xsl:template>
+
+<xsl:template match="notation" mode="present-notation-item">
+    <xsl:text>- </xsl:text>
+    <xsl:apply-templates select="usage/m[1]"/>
+    <xsl:text>: </xsl:text>
+    <xsl:apply-templates select="description/node()"/>
+    <xsl:text> (</xsl:text>
+    <xsl:apply-templates select="." mode="index-enclosure">
+        <xsl:with-param name="enclosure" select="parent::*"/>
+    </xsl:apply-templates>
+    <xsl:text>)&#xa;</xsl:text>
 </xsl:template>
 
 <!-- ####### -->
