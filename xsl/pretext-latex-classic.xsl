@@ -197,11 +197,6 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:text>\AtBeginDocument{\setlength{\ptxnormalparskip}{\parskip}}&#xa;</xsl:text>
     <xsl:text>\newcommand{\ptxsetparstyle}{\setlength{\parindent}{\ptxnormalparindent}\setlength{\parskip}{\ptxnormalparskip}}</xsl:text>
 
-    <!-- could condition on "subfigure-reps" -->
-    <xsl:if test="$b-has-sidebyside">
-        <xsl:text>%% shorter subnumbers in some side-by-side require manipulations&#xa;</xsl:text>
-        <xsl:text>\usepackage{xstring}&#xa;</xsl:text>
-    </xsl:if>
     <!--<xsl:if test="$document-root//fn|$document-root//part">
         <xsl:text>%% Footnote counters and part/chapter counters are manipulated&#xa;</xsl:text>
         <xsl:text>%% April 2018:  chngcntr  commands now integrated into the kernel,&#xa;</xsl:text>
@@ -956,6 +951,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <xsl:text>%%&#xa;</xsl:text>
         <xsl:text>%% tcolorbox, with styles, for (SUB)FIGURE-LIKE&#xa;</xsl:text>
         <xsl:text>%%&#xa;</xsl:text>
+        <xsl:text>%% "xstring" reduces a full number, 25.3(b), to a subnumber, (b)&#xa;</xsl:text>
+        <xsl:text>\usepackage{xstring}&#xa;</xsl:text>
     </xsl:if>
     <xsl:for-each select="$subnumber-reps">
         <xsl:apply-templates select="." mode="environment"/>
