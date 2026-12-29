@@ -2419,6 +2419,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- xref: xref-number and xref-link defined above -->
 <!-- tex, latex, xetex, xelatex, prefigure: pure text in common -->
 <!-- today, timeofday: pure text in common -->
+<!-- pi:localize: manufactured during assembly, a localized word in common -->
 <!-- ad, am, bc, ca, eg, etal, etc, ie, nb, pm, ps, vs, viz: Latin abbreviations, defined as text in common -->
 <!-- title, subtitle, shorttitle, plaintitle, creator, origins: killed in common as metadata -->
 <!-- caption: killed in common as metadata -->
@@ -2515,6 +2516,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         self::xref or
         self::tex or self::latex or self::xetex or self::xelatex or self::prefigure[not(node())] or
         self::today or self::timeofday or
+        self::pi:localize or
         self::ad or self::am or self::bc or self::ca or self::eg or self::etal or self::etc or self::ie or self::nb or self::pm or self::ps or self::vs or self::viz or
         self::title or self::subtitle or self::shorttitle or self::plaintitle or self::creator or self::origins or
         self::caption or
