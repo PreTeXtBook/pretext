@@ -557,7 +557,7 @@ def individual_asymptote_conversion(asydiagram, outform, method, asy_cli, asyver
         with open(asydiagram, encoding="utf-8") as f:
             # protect against Unicode (in comments?)
             data = f.read().encode("utf-8")
-            response = requests.post(url=alberta, data=data)
+            response = requests.post(url=alberta, data=data, timeout=60)
             open(asyout, "wb").write(response.content)
     # copy resulting image file, or warn/advise about failure
     if os.path.exists(asyout):
