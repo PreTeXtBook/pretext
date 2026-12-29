@@ -6476,6 +6476,98 @@
 
     </section>
 
+    <section xml:id="topic-course" label="topic-course">
+        <title>Courses</title>
+        <idx>course</idx>
+
+        <introduction>
+            <p>This expands on <xref ref="overview-course"/>.  A <tag>course</tag> is a document type of its own: the element replaces <tag>article</tag> or <tag>book</tag> at the top of your source, as a child of <tag>pretext</tag>.  It holds everything an instructor prepares for the students of one course, so the syllabus, the schedule, the notes, and the graded work are one document with one set of cross-references.  The elements described here are experimental (<xref ref="schema-experimental"/>), and the conversions to <init>HTML</init>, to <init>EPUB</init>, and to <latex/> are the ones that support them.  The sample course, in <c>examples/sample-course</c>, is a complete example.</p>
+
+            <p>A <tag>course</tag> has a <tag>title</tag>, and perhaps a <tag>subtitle</tag>.  A <tag>frontmatter</tag> and a <tag>backmatter</tag> are optional, and are those of a <tag>book</tag> (<xref ref="topic-front-matter"/>, <xref ref="topic-back-matter"/>).  Between them come at most one <tag>syllabus</tag> and at most one <tag>schedule</tag>, in either order, and then one or more <tag>module</tag>.</p>
+
+            <pre>
+            &lt;course xml:id="discrete-mathematics" label="discrete-mathematics"&gt;
+                &lt;title&gt;Discrete Mathematics&lt;/title&gt;
+                &lt;syllabus xml:id="syllabus" label="syllabus"&gt;
+                    &lt;p&gt;Grades are based on homework, quizzes, and exams.&lt;/p&gt;
+                &lt;/syllabus&gt;
+                &lt;schedule xml:id="schedule" label="schedule"&gt;
+                    &lt;meeting&gt;
+                        &lt;title&gt;Welcome&lt;/title&gt;
+                        &lt;before&gt;
+                            &lt;p&gt;Read the &lt;xref ref="syllabus"/&gt;.&lt;/p&gt;
+                        &lt;/before&gt;
+                        &lt;during&gt;
+                            &lt;p&gt;We begin &lt;xref ref="counting-principles"/&gt;.&lt;/p&gt;
+                        &lt;/during&gt;
+                        &lt;after&gt;
+                            &lt;p&gt;Start &lt;xref ref="homework-counting"/&gt;.&lt;/p&gt;
+                        &lt;/after&gt;
+                    &lt;/meeting&gt;
+                &lt;/schedule&gt;
+                &lt;module xml:id="counting" label="counting"&gt;
+                    &lt;title&gt;Counting&lt;/title&gt;
+                    &lt;section xml:id="counting-principles" label="counting-principles"&gt;
+                        &lt;title&gt;Two Principles&lt;/title&gt;
+                        &lt;p&gt;The notes for the first week.&lt;/p&gt;
+                    &lt;/section&gt;
+                    &lt;homework xml:id="homework-counting" label="homework-counting"&gt;
+                        &lt;title&gt;Homework 1&lt;/title&gt;
+                        &lt;exercise&gt;
+                            &lt;statement&gt;&lt;p&gt;How many subsets does a set with five elements have?&lt;/p&gt;&lt;/statement&gt;
+                            &lt;solution&gt;&lt;p&gt;There are &lt;m&gt;2^5 = 32&lt;/m&gt;.&lt;/p&gt;&lt;/solution&gt;
+                        &lt;/exercise&gt;
+                    &lt;/homework&gt;
+                &lt;/module&gt;
+            &lt;/course&gt;
+            </pre>
+        </introduction>
+
+        <subsection xml:id="topic-course-syllabus" label="topic-course-syllabus">
+            <title>Syllabus</title>
+            <idx>syllabus</idx>
+
+            <p>A <tag>syllabus</tag> has a default title, which a <tag>title</tag> of your own replaces.  It is filled with paragraphs and blocks, or it is divided by <tag>section</tag>, just as a <tag>chapter</tag> may be (<xref ref="topic-divisions"/>).</p>
+
+            <p>A <tag>syllabus</tag> is never numbered, and neither is a division within it.  So a cross-reference to the <tag>syllabus</tag>, or to one of its divisions, is made with the title of its target, as if the <tag>xref</tag> had a <attr>text</attr> attribute with the value <c>title</c>.  Another value of <attr>text</attr> is honored when you supply one.  A block that is numbered elsewhere, such as a <tag>table</tag> of the weights of graded work, is numbered here too, but with a serial number only, as in <q>Table 1</q>.  These numbers continue through the <tag>syllabus</tag> and the <tag>schedule</tag> together.</p>
+        </subsection>
+
+        <subsection xml:id="topic-course-schedule" label="topic-course-schedule">
+            <title>Schedule</title>
+            <idx>schedule</idx>
+            <idx>meeting</idx>
+
+            <p>A <tag>schedule</tag> also has a default title, and is never numbered, so a cross-reference to it is made with its title, as one to the <tag>syllabus</tag> is.  After an optional <tag>introduction</tag>, it is a sequence of <tag>meeting</tag>, one for each time the class meets, in order, and it may end with a <tag>conclusion</tag>.</p>
+
+            <p>A <tag>meeting</tag> is numbered by its place in the sequence, so the third one is <q>Meeting 3</q>, and it may have a <tag>title</tag>, such as the topic of the day.  What a student does is divided into <tag>before</tag>, <tag>during</tag>, and <tag>after</tag>, in that order.  Each is optional, and each is headed by its name, such as <q>Before</q>.  The content of each is paragraphs, along with content that is never numbered, such as a <tag>tabular</tag> or an <tag>image</tag>.  A <tag>meeting</tag> may be the target of a cross-reference, so the <tag>syllabus</tag> can say at which meeting an exam is given.</p>
+        </subsection>
+
+        <subsection xml:id="topic-course-module" label="topic-course-module">
+            <title>Modules</title>
+            <idx>module</idx>
+
+            <p>A <tag>module</tag> groups the materials of a course, by topic, by kind, or by week, as you prefer.  It is to a <tag>course</tag> what a <tag>chapter</tag> is to a <tag>book</tag>.  It is numbered, as in <q>Module 3</q>, it requires a <tag>title</tag>, and it is unstructured or it is divided, by the same rules (<xref ref="topic-divisions"/>).  So a <tag>module</tag> may hold a <tag>section</tag> of notes, a <tag>worksheet</tag>, a <tag>handout</tag>, and the other specialized divisions (<xref ref="topic-specialized-divisions"/>).  For the settings of a publication file that are given as a level (<xref ref="publisher-levels"/>), a <tag>module</tag> is at level 1, as a <tag>chapter</tag> is in a book without parts.</p>
+
+            <p>A <tag>module</tag> that is divided may also hold coursework, described next.  Each piece of coursework is a division of the <tag>module</tag>, or several pieces are gathered in a <tag>section</tag> of the <tag>module</tag>, which then holds nothing else but printouts.  This is a good way to organize the versions of one exam.</p>
+        </subsection>
+
+        <subsection xml:id="topic-course-coursework" label="topic-course-coursework">
+            <title>Coursework</title>
+            <idx>coursework</idx>
+            <idx>homework</idx>
+            <idx>quiz</idx>
+            <idx>exam</idx>
+
+            <p>Coursework is a <tag>homework</tag>, a <tag>quiz</tag>, or an <tag>exam</tag>.  Each is authored as a <tag>worksheet</tag> is (<xref ref="topic-worksheet"/>): there may be a <tag>page</tag>, an <tag>exercise</tag> may request <attr>workspace</attr> and may be placed in a <tag>sidebyside</tag>, and the margins of the printed page may be adjusted.  A <tag>title</tag> is optional, since each has a default title.  They are distinct elements so that each kind has its own name.</p>
+
+            <p>Each <tag>exercise</tag> is numbered from 1 within its <tag>homework</tag>, <tag>quiz</tag>, or <tag>exam</tag>, and so is each project-like block (<tag>activity</tag>, <tag>project</tag>, and so on), counted separately from the exercises.  Neither takes on the number of the division, so the third <tag>activity</tag> of a <tag>homework</tag> is <q>Activity 3</q>, there and in a cross-reference.  The same holds within a <tag>worksheet</tag> of a <tag>course</tag>, but not within a <tag>handout</tag>.  Any other numbered block, such as a <tag>figure</tag>, is numbered as it would be in a division of a <tag>book</tag>.</p>
+
+            <p>In the <init>HTML</init> conversion each piece of coursework has the print button of a <tag>worksheet</tag>, and the conversion to <latex/> lays each one out on pages of its own, as it does a <tag>worksheet</tag>.</p>
+
+            <p>An <tag>exercise</tag> of coursework is a worksheet exercise wherever the kinds of exercise are distinguished.  The publication file settings for the visibility of the <tag>statement</tag>, <tag>hint</tag>, <tag>answer</tag>, and <tag>solution</tag> of a worksheet exercise (<xref ref="common-exercise-visibility"/>) apply to it.  So one publication file produces a quiz for students, and a second one, with answers and solutions visible, produces the key for an instructor.  Similarly, the <attr>worksheet</attr> attribute of a <tag>solutions</tag> division (<xref ref="topic-solutions-division"/>) selects the components of these exercises, and its <attr>scope</attr> attribute may be the <attr>xml:id</attr> of a single <tag>homework</tag>.</p>
+        </subsection>
+    </section>
+
     <section xml:id="topic-literate-programming">
         <title>Literate Programming</title>
         <idx>literate programming</idx>

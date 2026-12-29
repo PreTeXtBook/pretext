@@ -661,6 +661,15 @@
       </p>
     </section>
 
+    <section xml:id="overview-course" label="overview-course">
+        <title>Courses</title>
+        <idx>course</idx>
+
+        <p>A <tag>course</tag> is a type of document, as an <tag>article</tag> or a <tag>book</tag> is, for everything an instructor prepares for the students of one course.  It opens with a <tag>syllabus</tag> and a <tag>schedule</tag> of the meetings of the class, and the rest is a sequence of <tag>module</tag>.  A <tag>module</tag> is divided as a <tag>chapter</tag> of a book is, so it holds notes, worksheets, and handouts, and it may also hold coursework: a <tag>homework</tag>, a <tag>quiz</tag>, or an <tag>exam</tag>.  Since all of this is one document, the schedule can refer to the notes and the homework with a cross-reference, and one change to the publication file produces the version for an instructor, with solutions.</p>
+
+        <p>Support for a <tag>course</tag> is experimental, so its elements and attributes are subject to change.  The conversions to <init>HTML</init>, to <init>EPUB</init>, and to <latex/> support it.  Details on authoring are in <xref ref="topic-course"/>.</p>
+    </section>
+
     <section xml:id="overview-literate-programming">
         <title>Literate Programming</title>
         <idx>literate programming</idx>

@@ -22,7 +22,7 @@
             <title>Supported Document Types</title>
             <idx><h>epub</h><h>document types</h></idx>
 
-            <p>An <init>EPUB</init> file is produced from a <tag>book</tag>, with or without <tag>part</tag>, or from an <tag>article</tag>.  No other document type is supported: a <tag>slideshow</tag>, <tag>letter</tag>, or <tag>memo</tag> halts the conversion with an error rather than producing a partial result.</p>
+            <p>An <init>EPUB</init> file is produced from a <tag>book</tag>, with or without <tag>part</tag>, from an <tag>article</tag>, or from a <tag>course</tag>.  No other document type is supported: a <tag>slideshow</tag>, <tag>letter</tag>, or <tag>memo</tag> halts the conversion with an error rather than producing a partial result.</p>
         </subsection>
 
         <subsection xml:id="epub-ignored-options">
