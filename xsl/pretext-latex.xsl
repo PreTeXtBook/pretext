@@ -141,7 +141,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- A book, LaTeX structure -->
 <!-- The ordering of the frontmatter is from             -->
 <!-- "Bookmaking", 3rd Edition, Marshall Lee, Chapter 27 -->
-<xsl:template match="book">
+<!-- A course is a book to LaTeX, a "module" its chapter -->
+<xsl:template match="book|course">
     <xsl:call-template name="converter-blurb-latex" />
     <xsl:call-template name="snapshot-package-info"/>
     <xsl:text>\documentclass[</xsl:text>
@@ -306,7 +307,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <!-- Maybe this is a problem for an "article" as well?  Hints:  -->
     <!-- https://tex.stackexchange.com/questions/319581/   issue-   -->
     <!-- with-titlesec-section-styles-and-appendix-in-article-class -->
-    <xsl:if test="$b-is-book">
+    <xsl:if test="$b-is-book or $b-is-course">
         <xsl:text>%% Fixes a bug with transition from chapters to appendices in a "book"&#xa;</xsl:text>
         <xsl:text>%% See generating XSL code for more details about necessity&#xa;</xsl:text>
         <xsl:text>\newtitlemark{\chaptertitlename}&#xa;</xsl:text>
@@ -338,40 +339,49 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         ($document-root//preface)[1]|
         ($document-root//part)[1]|
         ($document-root//chapter)[1]|
+        ($document-root//module)[1]|
+        ($document-root//syllabus)[1]|
+        ($document-root//schedule)[1]|
         ($document-root//section)[1]|
         ($document-root//subsection)[1]|
         ($document-root//subsubsection)[1]|
         ($document-root//subsubsection)[1]|
-        ($root/book/backmatter/appendix|$root/article/backmatter/appendix)[1]|
+        ($root/book/backmatter/appendix|$root/course/backmatter/appendix|$root/article/backmatter/appendix)[1]|
         ($document-root//index)[1]|
-        ($document-root//chapter/exercises|$root/book/backmatter/appendix/exercises|$root/article/exercises)[1]|
+        ($document-root//chapter/exercises|$document-root//module/exercises|$root/book/backmatter/appendix/exercises|$root/course/backmatter/appendix/exercises|$root/article/exercises)[1]|
         ($document-root//section/exercises|$root/article/backmatter/appendix/exercises)[1]|
         ($document-root//subsection/exercises)[1]|
         ($document-root//subsubsection/exercises)[1]|
-        ($root/book/backmatter/solutions)[1]|
-        ($document-root//chapter/solutions|$root/article/solutions|$root/article/backmatter/solutions)[1]|
+        ($root/book/backmatter/solutions|$root/course/backmatter/solutions)[1]|
+        ($document-root//chapter/solutions|$document-root//module/solutions|$root/article/solutions|$root/article/backmatter/solutions)[1]|
         ($document-root//section/solutions)[1]|
         ($document-root//subsection/solutions)[1]|
         ($document-root//subsubsection/solutions)[1]|
-        ($document-root//chapter/worksheet|$root/article/worksheet)[1]|
+        ($document-root//chapter/worksheet|$document-root//module/worksheet|$root/article/worksheet)[1]|
         ($document-root//section/worksheet)[1]|
         ($document-root//subsection/worksheet)[1]|
         ($document-root//subsubsection/worksheet)[1]|
-        ($document-root//chapter/handout|$root/article/handout)[1]|
+        ($document-root//chapter/handout|$document-root//module/handout|$root/article/handout)[1]|
         ($document-root//section/handout)[1]|
         ($document-root//subsection/handout)[1]|
         ($document-root//subsubsection/handout)[1]|
-        ($document-root//chapter/reading-questions|$root/article/reading-questions)[1]|
+        ($document-root//module/homework)[1]|
+        ($document-root//section/homework)[1]|
+        ($document-root//module/quiz)[1]|
+        ($document-root//section/quiz)[1]|
+        ($document-root//module/exam)[1]|
+        ($document-root//section/exam)[1]|
+        ($document-root//chapter/reading-questions|$document-root//module/reading-questions|$root/article/reading-questions)[1]|
         ($document-root//section/reading-questions)[1]|
         ($document-root//subsection/reading-questions)[1]|
         ($document-root//subsubsection/reading-questions)[1]|
-        ($root/book/backmatter/glossary)[1]|
-        ($document-root//chapter/glossary|$root/article/backmatter/glossary|$root/book/backmatter/appendix/glossary)[1]|
+        ($root/book/backmatter/glossary|$root/course/backmatter/glossary)[1]|
+        ($document-root//chapter/glossary|$document-root//module/glossary|$root/article/backmatter/glossary|$root/book/backmatter/appendix/glossary|$root/course/backmatter/appendix/glossary)[1]|
         ($document-root//section/glossary|$root/article/backmatter/appendix/glossary)[1]|
         ($document-root//subsection/glossary)[1]|
         ($document-root//subsubsection/glossary)[1]|
-        ($root/book/backmatter/references)[1]|
-        ($document-root//chapter/references|$root/article/references|$root/article/backmatter/references|$root/book/backmatter/appendix/references)[1]|
+        ($root/book/backmatter/references|$root/course/backmatter/references)[1]|
+        ($document-root//chapter/references|$document-root//module/references|$root/article/references|$root/article/backmatter/references|$root/book/backmatter/appendix/references|$root/course/backmatter/appendix/references)[1]|
         ($document-root//section/references|$root/article/backmatter/appendix/references)[1]|
         ($document-root//subsection/references)[1]|
         ($document-root//subsubsection/references)[1]"/>
@@ -411,7 +421,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:if test="$document-root//fn">
         <xsl:text>%% Footnote Numbering&#xa;</xsl:text>
         <xsl:text>%% Specified by numbering.footnotes.level&#xa;</xsl:text>
-        <xsl:if test="$b-is-book">
+        <xsl:if test="$b-is-book or $b-is-course">
             <xsl:text>%% Undo counter reset by chapter for a book&#xa;</xsl:text>
             <xsl:text>\counterwithout{footnote}{chapter}&#xa;</xsl:text>
         </xsl:if>
@@ -720,7 +730,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- N.B. Investigate the "textcase" package for a more capable        -->
 <!-- "\MakeTextUppercase" (or similar)                                 -->
 <!-- TODO: redefine article, memo, letter correctly                    -->
-<xsl:template match="book" mode="titleps-style">
+<xsl:template match="book|course" mode="titleps-style">
     <xsl:text>%% Plain pages should have the same font for page numbers&#xa;</xsl:text>
     <xsl:text>\renewpagestyle{plain}{%&#xa;</xsl:text>
     <xsl:text>\setfoot{}{\pagefont\thepage}{}%&#xa;</xsl:text>
@@ -764,7 +774,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
 <!-- "half-title" is leading page with -->
 <!-- title only, at about 1:2 split    -->
-<xsl:template match="book" mode="half-title-ad-card" >
+<xsl:template match="book|course" mode="half-title-ad-card" >
     <xsl:text>%% begin: half-title&#xa;</xsl:text>
     <xsl:text>\thispagestyle{empty}&#xa;</xsl:text>
     <xsl:text>{\titlepagefont\centering&#xa;</xsl:text>
@@ -819,7 +829,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- a \clearpage at the bottom, that happens automatically.      -->
 <!-- The macro \titlepagefont can be used (scoped to the page)    -->
 <!-- for harmony with the actual title page, which appears next.  -->
-<xsl:template match="book" mode="ad-card"/>
+<xsl:template match="book|course" mode="ad-card"/>
 
 <!-- LaTeX's title page is not very robust, so we totally redo it         -->
 <!-- Template produces a single page, followed by a \clearpage            -->
@@ -828,7 +838,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- For "\centering" to work properly, obey the following scheme:              -->
 <!-- Each group, but first, should begin with [<length>]&#xa; as vertical break -->
 <!-- Each group, should end with only \\ as prelude to vertical break           -->
-<xsl:template match="book" mode="title-page">
+<xsl:template match="book|course" mode="title-page">
     <xsl:text>%% begin: title page&#xa;</xsl:text>
     <xsl:text>%% Inspired by Peter Wilson's "titleDB" in "titlepages" CTAN package&#xa;</xsl:text>
     <xsl:text>\thispagestyle{empty}&#xa;</xsl:text>
@@ -945,7 +955,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- with the ad-card).  So a LaTeX label is OK -->
 <!-- as well.  A final "\null" is just          -->
 <!-- protection for a non-mature project.       -->
-<xsl:template match="book" mode="copyright-page" >
+<xsl:template match="book|course" mode="copyright-page" >
     <!-- TODO: split out sections like "website" -->
     <!-- ISBN, Cover Design, Publisher -->
     <xsl:text>%% begin: copyright-page&#xa;</xsl:text>
@@ -1124,7 +1134,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- So we kill this part of the front matter as        -->
 <!-- a section of its own.  (In HTML the material       -->
 <!-- is its own titled division).                       -->
-<xsl:template match="book/frontmatter">
+<xsl:template match="book/frontmatter|course/frontmatter">
     <!-- DTD: does the next line presume <frontmatter> is required? -->
     <xsl:text>\frontmatter&#xa;</xsl:text>
     <xsl:apply-templates select="*[not(self::colophon or self::biography)]" />
@@ -1151,7 +1161,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- A huge decoration, spanning many pages             -->
 <!-- Not structural, titlepage element is just a signal -->
 <!-- Includes items from the colophon                   -->
-<xsl:template match="book/frontmatter/titlepage">
+<xsl:template match="book/frontmatter/titlepage|course/frontmatter/titlepage">
     <!-- first page, half-title only; obverse -->
     <!-- of half-title is possible adcard     -->
     <xsl:apply-templates select="../.." mode="half-title-ad-card" />
@@ -1166,7 +1176,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </xsl:if>
 </xsl:template>
 
-<xsl:template match="book" mode="author-biography-subdivision">
+<xsl:template match="book|course" mode="author-biography-subdivision">
     <xsl:variable name="number-authors" select="count(frontmatter/biography)" />
     <xsl:variable name="title-string">
         <xsl:choose>
@@ -1508,7 +1518,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         </xsl:if>
         <!-- Division Solution -->
         <!-- Explicitly breakable, run-in title -->
-        <xsl:if test="$document-root//exercises//exercise[not(ancestor::exercisegroup)]|$document-root//worksheet//exercise[not(ancestor::exercisegroup)]|$document-root//reading-questions//exercise[not(ancestor::exercisegroup)]">
+        <xsl:if test="$document-root//exercises//exercise[not(ancestor::exercisegroup)]|$document-root//*[&WORKSHEET-FILTER;]//exercise[not(ancestor::exercisegroup)]|$document-root//reading-questions//exercise[not(ancestor::exercisegroup)]">
             <xsl:text>%% Solutions to division exercises, not in exercise group&#xa;</xsl:text>
             <xsl:text>%% Parameter #1 is type-name and is ignored&#xa;</xsl:text>
             <xsl:text>\tcbset{ divisionsolutionstyle/.style={bwminimalstyle, runintitlestyle, exercisespacingstyle, after title={\space}, breakable, before upper app={\ptxsetparstyle} } }&#xa;</xsl:text>
@@ -1558,7 +1568,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         </xsl:for-each>
     </xsl:if>
     <!-- Generic exercise lead-in -->
-    <xsl:if test="$document-root//exercises//exercise|$document-root//worksheet//exercise|$document-root//reading-questions//exercise">
+    <xsl:if test="$document-root//exercises//exercise|$document-root//*[&WORKSHEET-FILTER;]//exercise|$document-root//reading-questions//exercise">
         <xsl:text>%% Divisional exercises (and worksheet) as LaTeX environments&#xa;</xsl:text>
         <xsl:text>%% Third argument is option for extra workspace in worksheets&#xa;</xsl:text>
         <xsl:text>%% Hanging indent occupies a 5ex width slot prior to left margin&#xa;</xsl:text>
@@ -1566,7 +1576,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </xsl:if>
     <!-- Division Exercise -->
     <!-- Numbered, styled with a hanging indent -->
-    <xsl:if test="$document-root//exercises//exercise[not(ancestor::exercisegroup)]|$document-root//worksheet//exercise[not(ancestor::exercisegroup)]|$document-root//reading-questions//exercise[not(ancestor::exercisegroup)]">
+    <xsl:if test="$document-root//exercises//exercise[not(ancestor::exercisegroup)]|$document-root//*[&WORKSHEET-FILTER;]//exercise[not(ancestor::exercisegroup)]|$document-root//reading-questions//exercise[not(ancestor::exercisegroup)]">
         <xsl:text>%% Division exercises, not in exercise group&#xa;</xsl:text>
         <!-- Outdenting the problem number requires an "\hspace*" to avoid an edge case -->
         <!-- https://tex.stackexchange.com/questions/722329/unwanted-space-in-tcbraster -->
@@ -1914,7 +1924,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <xsl:when test="&INLINE-EXERCISE-FILTER;">
             <xsl:text>inlinesolution</xsl:text>
         </xsl:when>
-        <xsl:when test="ancestor::exercises or ancestor::worksheet or ancestor::reading-questions">
+        <xsl:when test="ancestor::exercises or ancestor::*[&WORKSHEET-FILTER;] or ancestor::reading-questions">
             <xsl:text>divisionsolution</xsl:text>
             <!-- "exercisegroup" and "exercisegroup/@cols" become  -->
             <!-- progressively more complicated to organize -->
@@ -1938,7 +1948,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- Switches for solutions are generated          -->
 <!-- elsewhere and always supplied in call         -->
 <!-- NB: switches originate in solutions generator -->
-<xsl:template match="exercise[boolean(&INLINE-EXERCISE-FILTER;)]|&PROJECT-LIKE;|exercises//exercise|worksheet//exercise|reading-questions//exercise" mode="solutions">
+<xsl:template match="exercise[boolean(&INLINE-EXERCISE-FILTER;)]|&PROJECT-LIKE;|exercises//exercise|worksheet//exercise|homework//exercise|quiz//exercise|exam//exercise|reading-questions//exercise" mode="solutions">
     <xsl:param name="purpose"/>
     <xsl:param name="admit"/>
     <xsl:param name="b-component-heading"/>
@@ -1985,8 +1995,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     <xsl:with-param name="string-id" select="'exercise-divisional'"/>
                 </xsl:apply-templates>
             </xsl:when>
-            <!-- worksheet exercise -->
-            <xsl:when test="self::exercise and ancestor::worksheet">
+            <!-- worksheet exercise, or one of coursework -->
+            <xsl:when test="self::exercise and ancestor::*[&WORKSHEET-FILTER;]">
                 <xsl:apply-templates select="." mode="type-name">
                     <xsl:with-param name="string-id" select="'exercise-worksheet'"/>
                 </xsl:apply-templates>

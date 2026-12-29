@@ -135,6 +135,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         </xsl:when>
         <xsl:when test="$root/book/article">3</xsl:when>
         <xsl:when test="$root/book">2</xsl:when>
+        <xsl:when test="$root/course">2</xsl:when>
         <xsl:when test="$root/article">0</xsl:when>
         <!-- a "slideshow" needs a value here for "latex-image" extraction -->
         <xsl:when test="$root/slideshow">0</xsl:when>
@@ -206,9 +207,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 </xsl:template>
 
 <!-- We will have just one of the following -->
-<!-- four types, and totally ignore docinfo -->
+<!-- five types, and totally ignore docinfo -->
 <xsl:template match="/mathbook|/pretext">
-    <xsl:apply-templates select="article|book|letter|memo"/>
+    <xsl:apply-templates select="article|book|course|letter|memo"/>
 </xsl:template>
 
 <!-- We write "snapshot" information into <job>.dep, primarily for     -->
@@ -1627,6 +1628,15 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         </xsl:if>
         <xsl:text>]{projectdistinct}{}&#xa;</xsl:text>
     </xsl:if>
+    <!-- Within a "worksheet", or within the coursework, of a "course" -->
+    <!-- a PROJECT-LIKE is counted from the start of that division and -->
+    <!-- has a serial number only, so there is a counter just for this -->
+    <xsl:if test="$b-is-course and $document-root//*[&WORKSHEET-FILTER;]//*[&PROJECT-FILTER;]">
+        <xsl:text>%%&#xa;</xsl:text>
+        <xsl:text>%% A PROJECT-LIKE in a worksheet, or in coursework, has a serial number only&#xa;</xsl:text>
+        <xsl:text>%% So, a faux tcolorbox whose only purpose is to provide this numbering&#xa;</xsl:text>
+        <xsl:text>\newtcolorbox[auto counter]{projectworksheet}{}&#xa;</xsl:text>
+    </xsl:if>
     <xsl:if test="$b-number-exercise-distinct">
         <xsl:text>%%&#xa;</xsl:text>
         <xsl:text>%% This document is set to number inline exercises on a separate numbering scheme&#xa;</xsl:text>
@@ -1878,6 +1888,20 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:for-each select="$project-reps">
         <xsl:apply-templates select="." mode="environment"/>
     </xsl:for-each>
+    <!-- Within a "worksheet", or within the coursework, of a "course" -->
+    <!-- a PROJECT-LIKE has a second environment, on its own counter   -->
+    <xsl:if test="$b-is-course">
+        <xsl:variable name="worksheet-project-reps" select="
+            ($document-root//*[&WORKSHEET-FILTER;]//project)[1]|
+            ($document-root//*[&WORKSHEET-FILTER;]//activity)[1]|
+            ($document-root//*[&WORKSHEET-FILTER;]//exploration)[1]|
+            ($document-root//*[&WORKSHEET-FILTER;]//investigation)[1]"/>
+        <xsl:for-each select="$worksheet-project-reps">
+            <xsl:apply-templates select="." mode="environment">
+                <xsl:with-param name="b-worksheet-project" select="true()"/>
+            </xsl:apply-templates>
+        </xsl:for-each>
+    </xsl:if>
     <!-- GOAL-LIKE -->
     <xsl:variable name="goal-reps" select="
         ($document-root//objectives)[1]|
@@ -1961,8 +1985,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </xsl:for-each>
     <!-- INTRODUCTION, CONCLUSION (divisional) -->
     <xsl:variable name="introduction-reps" select="
-        ($root/article/introduction|$document-root//chapter/introduction|$document-root//section/introduction|$document-root//subsection/introduction|$document-root//appendix/introduction|$document-root//exercises/introduction|$document-root//solutions/introduction|$document-root//worksheet/introduction|$document-root//handout/introduction|$document-root//reading-questions/introduction)[1]|
-        ($root/article/conclusion|$document-root//chapter/conclusion|$document-root//section/conclusion|$document-root//subsection/conclusion|$document-root//appendix/conclusion|$document-root//exercises/conclusion|$document-root//solutions/conclusion|$document-root//worksheet/conclusion|$document-root//handout/conclusion|$document-root//reading-questions/conclusion)[1]"/>
+        ($root/article/introduction|$document-root//chapter/introduction|$document-root//module/introduction|$document-root//syllabus/introduction|$document-root//schedule/introduction|$document-root//section/introduction|$document-root//subsection/introduction|$document-root//appendix/introduction|$document-root//exercises/introduction|$document-root//solutions/introduction|$document-root//worksheet/introduction|$document-root//handout/introduction|$document-root//homework/introduction|$document-root//quiz/introduction|$document-root//exam/introduction|$document-root//reading-questions/introduction)[1]|
+        ($root/article/conclusion|$document-root//chapter/conclusion|$document-root//module/conclusion|$document-root//syllabus/conclusion|$document-root//schedule/conclusion|$document-root//section/conclusion|$document-root//subsection/conclusion|$document-root//appendix/conclusion|$document-root//exercises/conclusion|$document-root//solutions/conclusion|$document-root//worksheet/conclusion|$document-root//handout/conclusion|$document-root//homework/conclusion|$document-root//quiz/conclusion|$document-root//exam/conclusion|$document-root//reading-questions/conclusion)[1]"/>
     <xsl:if test="$introduction-reps">
         <xsl:text>%%&#xa;</xsl:text>
         <xsl:text>%% xparse environments for introductions and conclusions of divisions&#xa;</xsl:text>
@@ -1989,7 +2013,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         ($document-root//case)[1]|
         ($document-root//assemblage)[1]|
         ($document-root//backmatter/colophon)[1]|
-        ($document-root//paragraphs)[1]"/>
+        ($document-root//paragraphs)[1]|
+        ($document-root//meeting)[1]"/>
     <xsl:if test="$miscellaneous-reps">
         <xsl:text>%%&#xa;</xsl:text>
         <xsl:text>%% tcolorbox, with styles, for miscellaneous environments&#xa;</xsl:text>
@@ -2404,21 +2429,21 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
 <!-- Traditional -->
 <!-- Add suffix to avoid clashes (NB: \appendix, \index exists) -->
-<xsl:template match="part|chapter|appendix|section|subsection|subsubsection|index" mode="division-environment-name">
+<xsl:template match="part|chapter|module|appendix|section|subsection|subsubsection|index" mode="division-environment-name">
     <xsl:value-of select="local-name(.)"/>
     <xsl:text>ptx</xsl:text>
 </xsl:template>
 
 <!-- One-Off -->
 <!-- Free here to use the PTX name, without clashing with LaTeX -->
-<xsl:template match="acknowledgement|foreword|preface" mode="division-environment-name">
+<xsl:template match="acknowledgement|foreword|preface|syllabus|schedule" mode="division-environment-name">
     <xsl:value-of select="local-name(.)"/>
 </xsl:template>
 
 <!-- Pervasive -->
 <!-- Specialized divisions                         -->
 <!-- Product of PTX name with LaTeX level/division -->
-<xsl:template match="exercises|solutions|worksheet|handout|reading-questions|glossary|references|index" mode="division-environment-name">
+<xsl:template match="exercises|solutions|worksheet|handout|homework|quiz|exam|reading-questions|glossary|references|index" mode="division-environment-name">
     <xsl:value-of select="local-name(.)"/>
     <xsl:text>-</xsl:text>
     <xsl:apply-templates select="." mode="division-name"/>
@@ -2432,7 +2457,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- division should be numberless at birth.  This needs to be broken  -->
 <!-- out since when we *create* the environments in the preamble we    -->
 <!-- just make "regular" and "numberless" variants, always.            -->
-<xsl:template match="exercises|worksheet|handout|references|glossary|reading-questions|solutions" mode="division-environment-name-suffix">
+<xsl:template match="exercises|worksheet|handout|homework|quiz|exam|references|glossary|reading-questions|solutions" mode="division-environment-name-suffix">
     <xsl:variable name="is-numbered">
         <xsl:apply-templates select="." mode="is-specialized-own-number"/>
     </xsl:variable>
@@ -2446,7 +2471,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- specialized divisions improperly                       -->
 <xsl:template match="*" mode="division-environment-name-suffix"/>
 
-<xsl:template match="part|chapter|appendix|section|subsection|subsubsection|acknowledgement|foreword|preface|index|exercises|solutions|worksheet|handout|reading-questions|glossary|references" mode="environment">
+<xsl:template match="part|chapter|module|syllabus|schedule|appendix|section|subsection|subsubsection|acknowledgement|foreword|preface|index|exercises|solutions|worksheet|handout|homework|quiz|exam|reading-questions|glossary|references" mode="environment">
     <!-- for specialized divisions we always make a numbered -->
     <!-- and unnumbered version, with the latter happening   -->
     <!-- on a second trip through the template               -->
@@ -2463,6 +2488,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:text>" at the level of a LaTeX "</xsl:text>
     <xsl:value-of select="$div-name"/>
     <xsl:text>"&#xa;</xsl:text>
+    <!-- The counters of a "syllabus" or a "schedule" are -->
+    <!-- adjusted below, and their names have an "@"      -->
+    <xsl:if test="self::syllabus|self::schedule">
+        <xsl:text>\makeatletter&#xa;</xsl:text>
+    </xsl:if>
     <!-- Define implementation of a 5-argument environment          -->
     <!-- Template ensures consistency of definition and application -->
     <xsl:text>\NewDocumentEnvironment{</xsl:text>
@@ -2490,12 +2520,18 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <!-- OR                                               -->
         <!-- Never numbered, always build a starred form      -->
         <!-- and manually add short version to ToC            -->
-        <xsl:when test="$second-trip or boolean(self::acknowledgement|self::foreword|self::preface|self::index)">
+        <xsl:when test="$second-trip or boolean(self::acknowledgement|self::foreword|self::preface|self::syllabus|self::schedule|self::index)">
             <xsl:text>*</xsl:text>
             <xsl:text>{#2}%&#xa;</xsl:text>
             <xsl:text>\addcontentsline{toc}{</xsl:text>
             <xsl:value-of select="$div-name"/>
             <xsl:text>}{#4}&#xa;</xsl:text>
+            <!-- A starred division sets no running head.  A "syllabus" -->
+            <!-- or a "schedule" follows the table of contents, whose   -->
+            <!-- running head would persist, so each sets its own.      -->
+            <xsl:if test="self::syllabus|self::schedule">
+                <xsl:text>\chaptermark{#4}%&#xa;</xsl:text>
+            </xsl:if>
         </xsl:when>
         <!-- optional short title, and the real title  -->
         <!-- NB: the short title (#3) needs a group to -->
@@ -2506,10 +2542,50 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         </xsl:otherwise>
     </xsl:choose>
     <xsl:text>\label{#7}%&#xa;</xsl:text>
-    <!-- close the environment definition, no finish -->
-    <xsl:text>}{}%&#xa;</xsl:text>
+    <!-- A "syllabus" has no number, so its divisions have none -->
+    <!-- either, which lasts until the environment finishes     -->
+    <xsl:if test="self::syllabus">
+        <xsl:text>\setcounter{secnumdepth}{0}%&#xa;</xsl:text>
+    </xsl:if>
+    <!-- Neither a "syllabus" nor a "schedule" has a number, so an  -->
+    <!-- item within one is known by its serial number alone.  Each -->
+    <!-- counter that may exist loses the number of its division,   -->
+    <!-- which lasts until the environment finishes.                -->
+    <xsl:if test="self::syllabus|self::schedule">
+        <xsl:text>\renewcommand{\theequation}{\arabic{equation}}%&#xa;</xsl:text>
+        <xsl:text>\renewcommand{\thetcb@cnt@block}{\arabic{tcb@cnt@block}}%&#xa;</xsl:text>
+        <xsl:if test="$b-number-project-distinct">
+            <xsl:text>\renewcommand{\thetcb@cnt@projectdistinct}{\arabic{tcb@cnt@projectdistinct}}%&#xa;</xsl:text>
+        </xsl:if>
+        <xsl:if test="$b-number-exercise-distinct">
+            <xsl:text>\renewcommand{\thetcb@cnt@exercisedistinct}{\arabic{tcb@cnt@exercisedistinct}}%&#xa;</xsl:text>
+        </xsl:if>
+        <xsl:if test="$b-number-figure-distinct">
+            <xsl:text>\renewcommand{\thetcb@cnt@figuredistinct}{\arabic{tcb@cnt@figuredistinct}}%&#xa;</xsl:text>
+        </xsl:if>
+        <xsl:if test="$b-number-openproblem-distinct">
+            <xsl:text>\renewcommand{\thetcb@cnt@openproblemdistinct}{\arabic{tcb@cnt@openproblemdistinct}}%&#xa;</xsl:text>
+        </xsl:if>
+    </xsl:if>
+    <!-- Within a "worksheet", or within the coursework, of a "course" -->
+    <!-- each PROJECT-LIKE is counted from the start of the division   -->
+    <xsl:if test="$b-is-course and (&WORKSHEET-FILTER;) and $document-root//*[&WORKSHEET-FILTER;]//*[&PROJECT-FILTER;]">
+        <xsl:text>\setcounter{tcb@cnt@projectworksheet}{0}%&#xa;</xsl:text>
+    </xsl:if>
+    <!-- close the environment definition, with -->
+    <!-- a finish only to restore the numbering -->
+    <xsl:text>}{</xsl:text>
+    <xsl:if test="self::syllabus">
+        <xsl:text>\setcounter{secnumdepth}{</xsl:text>
+        <xsl:value-of select="$latex-numbering-maxlevel"/>
+        <xsl:text>}</xsl:text>
+    </xsl:if>
+    <xsl:text>}%&#xa;</xsl:text>
+    <xsl:if test="self::syllabus|self::schedule">
+        <xsl:text>\makeatother&#xa;</xsl:text>
+    </xsl:if>
     <!-- send specialized division back through a second time -->
-    <xsl:if test="not($second-trip) and boolean(self::exercises|self::solutions|self::worksheet|self::handout|self::reading-questions|self::glossary|self::references)">
+    <xsl:if test="not($second-trip) and boolean(self::exercises|self::solutions|self::worksheet|self::handout|self::homework|self::quiz|self::exam|self::reading-questions|self::glossary|self::references)">
         <xsl:apply-templates select="." mode="environment">
             <xsl:with-param name="second-trip" select="true()"/>
         </xsl:apply-templates>
@@ -2670,6 +2746,25 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:text>\hypertarget{#2}{}}{}&#xa;</xsl:text>
 </xsl:template>
 
+<!-- "meeting"                                               -->
+<!-- Body:  \begin{meeting}{type}{title}{label}              -->
+<!-- One session of a course.  A "schedule" is unique, so a  -->
+<!-- counter that is never reset numbers every "meeting".    -->
+<!-- Type, number, optional title, as for a numbered block.  -->
+<!-- Body:  \begin{meetingpart}{name}                        -->
+<!-- What students do before, during, or after a "meeting",  -->
+<!-- its name run-in to the first paragraph.                 -->
+<xsl:template match="meeting" mode="environment">
+    <xsl:text>%% meeting: one session of a course, numbered through the schedule&#xa;</xsl:text>
+    <xsl:text>\tcbset{ meetingstyle/.style={</xsl:text>
+    <xsl:apply-templates select="." mode="tcb-style"/>
+    <xsl:text>} }&#xa;</xsl:text>
+    <xsl:text>\newtcolorbox[auto counter]{meeting}[3]{title={{#1~\thetcbcounter\notblank{#2}{\space\space#2}{}}}, phantomlabel={#3}, breakable, after={\par}, meetingstyle, }&#xa;</xsl:text>
+    <xsl:text>%% meetingpart: what students do before, during, or after a meeting&#xa;</xsl:text>
+    <xsl:text>\NewDocumentEnvironment{meetingpart}{m}&#xa;</xsl:text>
+    <xsl:text>{\par\noindent\textbf{#1}\space}{\par}&#xa;</xsl:text>
+</xsl:template>
+
 <!-- ASIDE-LIKE: "aside", "historical", "biographical" -->
 <!-- Note: do not integrate into others, as treatment may necessarily vary -->
 <xsl:template match="&ASIDE-LIKE;" mode="environment">
@@ -2715,9 +2810,13 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- Type, number, optional title                      -->
 <!-- Title comes without new punctuation.              -->
 <xsl:template match="&THEOREM-LIKE;|&AXIOM-LIKE;|&DEFINITION-LIKE;|&REMARK-LIKE;|&COMPUTATION-LIKE;|&OPENPROBLEM-LIKE;|&EXAMPLE-LIKE;|&PROJECT-LIKE;|exercise[boolean(&INLINE-EXERCISE-FILTER;)]" mode="environment">
+    <!-- A PROJECT-LIKE has a second environment for use within a  -->
+    <!-- "worksheet", or within the coursework, of a "course", and -->
+    <!-- it differs from the first in its name and in its counter  -->
+    <xsl:param name="b-worksheet-project" select="false()"/>
     <!-- Names of various pieces normally use the      -->
     <!-- element name, but "exercise" does triple duty -->
-    <xsl:variable name="environment-name">
+    <xsl:variable name="style-name">
         <xsl:choose>
             <!-- TODO: filter is redundant, here and below, given match? -->
             <xsl:when test="self::exercise and boolean(&INLINE-EXERCISE-FILTER;)">
@@ -2728,9 +2827,18 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             </xsl:otherwise>
         </xsl:choose>
     </xsl:variable>
+    <xsl:variable name="environment-name">
+        <xsl:if test="$b-worksheet-project">
+            <xsl:text>worksheet</xsl:text>
+        </xsl:if>
+        <xsl:value-of select="$style-name"/>
+    </xsl:variable>
     <!-- projects, inline exercises, and open problems sometimes run on their own counters -->
     <xsl:variable name="counter">
         <xsl:choose>
+            <xsl:when test="$b-worksheet-project">
+                <xsl:text>projectworksheet</xsl:text>
+            </xsl:when>
             <xsl:when test="(&PROJECT-FILTER;) and $b-number-project-distinct">
                 <xsl:text>projectdistinct</xsl:text>
             </xsl:when>
@@ -2746,14 +2854,16 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         </xsl:choose>
     </xsl:variable>
     <xsl:text>%% </xsl:text>
-    <!-- per-environment style -->
     <xsl:value-of select="$environment-name"/>
     <xsl:text>: fairly simple numbered block/structure&#xa;</xsl:text>
-    <xsl:text>\tcbset{ </xsl:text>
-    <xsl:value-of select="$environment-name"/>
-    <xsl:text>style/.style={</xsl:text>
-    <xsl:apply-templates select="." mode="tcb-style"/>
-    <xsl:text>} }&#xa;</xsl:text>
+    <!-- per-environment style, which a second environment shares -->
+    <xsl:if test="not($b-worksheet-project)">
+        <xsl:text>\tcbset{ </xsl:text>
+        <xsl:value-of select="$style-name"/>
+        <xsl:text>style/.style={</xsl:text>
+        <xsl:apply-templates select="." mode="tcb-style"/>
+        <xsl:text>} }&#xa;</xsl:text>
+    </xsl:if>
     <!-- create and configure the environment/tcolorbox -->
     <xsl:text>\newtcolorbox</xsl:text>
     <!-- run on a common, default, faux counter -->
@@ -2807,7 +2917,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:if test="&THEOREM-FILTER; or &AXIOM-FILTER;">
         <xsl:text>fontupper=\itshape, </xsl:text>
     </xsl:if>
-    <xsl:value-of select="$environment-name"/>
+    <xsl:value-of select="$style-name"/>
     <xsl:text>style, }&#xa;</xsl:text>
     <!-- end: options -->
 </xsl:template>
@@ -3159,6 +3269,12 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:text>size=normal, colback=white, colbacktitle=white, coltitle=black, colframe=black, rounded corners, titlerule=0.0pt, center title, fonttitle=\blocktitlefont\bfseries, blockspacingstyle, </xsl:text>
 </xsl:template>
 
+<!-- "meeting"                                                         -->
+<!-- The title is a heading, on a line of its own, for the parts below -->
+<xsl:template match="meeting" mode="tcb-style">
+    <xsl:text>bwminimalstyle, blockspacingstyle, fonttitle=\blocktitlefont\bfseries, bottomtitle=0.5ex, before upper app={\ptxsetparstyle}, </xsl:text>
+</xsl:template>
+
 <!-- This is the gross default, across all objects and all styles -->
 <!-- It is convenient for development, testing, and convenience    -->
 <xsl:template match="*" mode="tcb-style" />
@@ -3491,7 +3607,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </xsl:if>
 </xsl:template>
 
-<xsl:template match="book/backmatter">
+<xsl:template match="book/backmatter|course/backmatter">
     <xsl:if test="appendix|solutions">
         <xsl:text>%&#xa;</xsl:text>
         <xsl:text>\appendix%&#xa;</xsl:text>
@@ -3546,9 +3662,10 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </xsl:if>
 </xsl:template>
 
-<!-- The back colophon of a book goes on its own recto page -->
-<!-- The "backcolophon" environment is a tcolorbox          -->
-<xsl:template match="book/backmatter/colophon">
+<!-- The back colophon of a book, or of a course, goes on its -->
+<!-- own recto page.  The "backcolophon" environment is a     -->
+<!-- tcolorbox.                                               -->
+<xsl:template match="book/backmatter/colophon|course/backmatter/colophon">
     <xsl:choose>
         <xsl:when test="$b-latex-two-sides">
             <xsl:text>\cleardoublepage&#xa;</xsl:text>
@@ -3992,7 +4109,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- ################ -->
 
 <!-- Divisions, "part" to "subsubsection", and specialized -->
-<xsl:template match="part|chapter|appendix|section|subsection|subsubsection|acknowledgement|foreword|preface|exercises|worksheet|handout|reading-questions|solutions|glossary|references">
+<xsl:template match="part|chapter|module|syllabus|schedule|appendix|section|subsection|subsubsection|acknowledgement|foreword|preface|exercises|worksheet|handout|homework|quiz|exam|reading-questions|solutions|glossary|references">
     <xsl:apply-templates select="." mode="console-typeout" />
     <xsl:apply-templates select="." mode="begin-language" />
     <xsl:apply-templates select="." mode="newpage"/>
@@ -4009,12 +4126,13 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                         <xsl:when test="parent::part">2</xsl:when>
                         <xsl:when test="parent::article">3</xsl:when>
                         <xsl:when test="parent::chapter">3</xsl:when>
+                        <xsl:when test="parent::module">3</xsl:when>
                         <xsl:when test="parent::section">4</xsl:when>
                         <xsl:when test="parent::subsection">5</xsl:when>
                         <xsl:when test="parent::subsubsection">6</xsl:when>
-                        <xsl:when test="parent::backmatter and $b-is-book">2</xsl:when>
+                        <xsl:when test="parent::backmatter and ($b-is-book or $b-is-course)">2</xsl:when>
                         <xsl:when test="parent::backmatter and $b-is-article">3</xsl:when>
-                        <xsl:when test="parent::appendix and $b-is-book">3</xsl:when>
+                        <xsl:when test="parent::appendix and ($b-is-book or $b-is-course)">3</xsl:when>
                         <xsl:when test="parent::appendix and $b-is-article">4</xsl:when>
                         <xsl:otherwise>6</xsl:otherwise>
                     </xsl:choose>
@@ -4049,8 +4167,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
 <!-- A typical division has 5 arguments (below).  For specialized       -->
 <!-- divisions we need to adjust the environment name for numbered      -->
-<!-- v. unnumbered instances.  Worksheets and handouts are exception    -->
-<!-- with a page layout change.                                         -->
+<!-- v. unnumbered instances.  Printouts are an exception, with a page  -->
+<!-- layout change.                                                     -->
 <!--                                                                    -->
 <!--    1. title                                                        -->
 <!--    2. subtitle                                                     -->
@@ -4063,14 +4181,21 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- LaTeX chapter for a "book" and a LaTeX "section" for an "article". -->
 <!-- Specialized Divisions: we do not implement "author", "subtitle",   -->
 <!-- or "epigraph" yet.  These may be added/supported later.            -->
-<xsl:template match="part|chapter|appendix|section|subsection|subsubsection|acknowledgement|foreword|preface|exercises|solutions|reading-questions|glossary|references|index|worksheet|handout" mode="latex-division-heading">
+<xsl:template match="part|chapter|module|syllabus|schedule|appendix|section|subsection|subsubsection|acknowledgement|foreword|preface|exercises|solutions|reading-questions|glossary|references|index|worksheet|handout|homework|quiz|exam" mode="latex-division-heading">
     <!-- NB: could be obsoleted, see single use -->
-    <xsl:variable name="b-is-specialized" select="boolean(self::exercises|self::solutions[not(parent::backmatter)]|self::reading-questions|self::glossary|self::references|self::worksheet|self::handout|self::index)"/>
+    <xsl:variable name="b-is-specialized" select="boolean(self::exercises|self::solutions[not(parent::backmatter)]|self::reading-questions|self::glossary|self::references|self::worksheet|self::handout|self::homework|self::quiz|self::exam|self::schedule|self::index)"/>
 
-    <!-- change geometry if worksheet or handout should be formatted -->
+    <!-- change geometry if a printout should be formatted -->
     <xsl:if test="(&PRINTOUT-FILTER;) and $b-latex-worksheet-formatted">
         <!-- \newgeometry includes a \clearpage -->
         <xsl:apply-templates select="." mode="new-geometry"/>
+    </xsl:if>
+    <!-- A "module" is a LaTeX chapter, whose running head is fixed -->
+    <!-- as the chapter begins, so its name is in place before that -->
+    <xsl:if test="self::module">
+        <xsl:text>\renewcommand*{\chaptername}{</xsl:text>
+        <xsl:apply-templates select="." mode="type-name"/>
+        <xsl:text>}&#xa;</xsl:text>
     </xsl:if>
     <xsl:text>\begin{</xsl:text>
     <xsl:apply-templates select="." mode="division-environment-name" />
@@ -4202,7 +4327,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 </xsl:template>
 
 <!-- Footings are straightforward -->
-<xsl:template match="part|chapter|appendix|section|subsection|subsubsection|acknowledgement|foreword|preface|exercises|solutions|reading-questions|glossary|references|index|worksheet|handout" mode="latex-division-footing">
+<xsl:template match="part|chapter|module|syllabus|schedule|appendix|section|subsection|subsubsection|acknowledgement|foreword|preface|exercises|solutions|reading-questions|glossary|references|index|worksheet|handout|homework|quiz|exam" mode="latex-division-footing">
     <!-- For references we close a list holding "biblio" -->
     <xsl:if test="self::references">
         <xsl:call-template name="close-reference-list"/>
@@ -4225,7 +4350,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- Title optional (and discouraged), in argument    -->
 <!-- typically just a few paragraphs                  -->
 <!-- NB: a glossary has a "headnote" (elsewhere) and does not have a "conclusion" -->
-<xsl:template match="article/introduction|chapter/introduction|section/introduction|subsection/introduction|appendix/introduction|exercises/introduction|solutions/introduction|worksheet/introduction|handout/introduction|reading-questions/introduction">
+<xsl:template match="article/introduction|chapter/introduction|module/introduction|syllabus/introduction|schedule/introduction|section/introduction|subsection/introduction|appendix/introduction|exercises/introduction|solutions/introduction|worksheet/introduction|handout/introduction|homework/introduction|quiz/introduction|exam/introduction|reading-questions/introduction">
     <xsl:text>\begin{introduction}</xsl:text>
     <xsl:text>{</xsl:text>
     <xsl:apply-templates select="." mode="title-full" />
@@ -4239,7 +4364,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:text>\end{introduction}%&#xa;</xsl:text>
 </xsl:template>
 
-<xsl:template match="article/conclusion|chapter/conclusion|section/conclusion|subsection/conclusion|appendix/conclusion|exercises/conclusion|solutions/conclusion|worksheet/conclusion|handout/conclusion|reading-questions/conclusion">
+<xsl:template match="article/conclusion|chapter/conclusion|module/conclusion|syllabus/conclusion|schedule/conclusion|section/conclusion|subsection/conclusion|appendix/conclusion|exercises/conclusion|solutions/conclusion|worksheet/conclusion|handout/conclusion|homework/conclusion|quiz/conclusion|exam/conclusion|reading-questions/conclusion">
     <xsl:text>\begin{conclusion}</xsl:text>
     <xsl:text>{</xsl:text>
     <xsl:apply-templates select="." mode="title-full" />
@@ -4264,11 +4389,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:apply-templates select="*"/>
 </xsl:template>
 
-<!-- Pages in a worksheet or handout-->
+<!-- Pages in a printout                       -->
 <!-- Produce a  \clearpage  indicating the end -->
 <!-- of a page, but not for the last page.     -->
 
-<xsl:template match="worksheet/page|handout/page">
+<xsl:template match="worksheet/page|handout/page|homework/page|quiz/page|exam/page">
     <xsl:apply-templates select="*"/>
     <xsl:if test="following-sibling::page and $b-latex-worksheet-formatted">
         <xsl:text>\clearpage&#xa;</xsl:text>
@@ -4338,7 +4463,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- 3.  the "unique-id", which suffices for                   -->
 <!--     the LaTeX label/ref mechanism                         -->
 <!-- N.B.: "objectives", "outcomes" need to use this           -->
-<xsl:template match="&THEOREM-LIKE;|&AXIOM-LIKE;|&DEFINITION-LIKE;|&REMARK-LIKE;|&COMPUTATION-LIKE;|&OPENPROBLEM-LIKE;|&EXAMPLE-LIKE;|&PROJECT-LIKE;|&ASIDE-LIKE;|exercise[boolean(&INLINE-EXERCISE-FILTER;)]|assemblage" mode="block-options">
+<xsl:template match="&THEOREM-LIKE;|&AXIOM-LIKE;|&DEFINITION-LIKE;|&REMARK-LIKE;|&COMPUTATION-LIKE;|&OPENPROBLEM-LIKE;|&EXAMPLE-LIKE;|&PROJECT-LIKE;|&ASIDE-LIKE;|exercise[boolean(&INLINE-EXERCISE-FILTER;)]|assemblage|meeting" mode="block-options">
     <xsl:text>{</xsl:text>
     <xsl:apply-templates select="." mode="type-name"/>
     <xsl:text>}</xsl:text>
@@ -4587,7 +4712,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         </xsl:when>
         <!-- "exercisegroup" and "exercisegroup/@cols" become -->
         <!-- progressively more complicated to organize       -->
-        <xsl:when test="ancestor::exercises or ancestor::worksheet or ancestor::reading-questions">
+        <xsl:when test="ancestor::exercises or ancestor::*[&WORKSHEET-FILTER;] or ancestor::reading-questions">
             <xsl:text>divisionexercise</xsl:text>
             <xsl:if test="ancestor::exercisegroup">
                 <xsl:text>eg</xsl:text>
@@ -4609,7 +4734,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- A division with "exercise" might be divided by a           -->
 <!-- "subexercises", "exercisegroup" or "sidebyside"            -->
 <!-- (worksheet), so we match with a //                         -->
-<xsl:template match="exercise[boolean(&INLINE-EXERCISE-FILTER;)]|&PROJECT-LIKE;|exercises//exercise|worksheet//exercise|reading-questions//exercise">
+<xsl:template match="exercise[boolean(&INLINE-EXERCISE-FILTER;)]|&PROJECT-LIKE;|exercises//exercise|worksheet//exercise|homework//exercise|quiz//exercise|exam//exercise|reading-questions//exercise">
     <xsl:apply-templates select="." mode="newpage"/>
     <!-- Five types of exercise... determine which we are in    -->
     <xsl:variable name="exercise-type">
@@ -4661,7 +4786,12 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </xsl:if>
     <!-- The exact environment depends on the placement of the -->
     <!-- "exercise" when located in an "exercises" division    -->
+    <!-- Within a "worksheet", or within the coursework, of a "course" -->
+    <!-- a PROJECT-LIKE uses its second environment, on its own counter -->
     <xsl:variable name="env-name">
+        <xsl:if test="$project and $b-is-course and ancestor::*[&WORKSHEET-FILTER;]">
+            <xsl:text>worksheet</xsl:text>
+        </xsl:if>
         <xsl:apply-templates select="." mode="environment-name"/>
     </xsl:variable>
     <xsl:call-template name="begin-saved-footnotes"/>
@@ -5300,6 +5430,36 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:call-template name="end-saved-footnotes"/>
 </xsl:template>
 
+<!-- Meeting                                           -->
+<!-- One session of a course, an entry of a "schedule" -->
+<!-- Style is controlled in the preamble               -->
+<xsl:template match="meeting">
+    <xsl:apply-templates select="." mode="newpage"/>
+    <xsl:call-template name="begin-saved-footnotes"/>
+    <!-- environment, title, label string, newline -->
+    <xsl:text>\begin{</xsl:text>
+    <xsl:value-of select="local-name(.)"/>
+    <xsl:text>}</xsl:text>
+    <xsl:apply-templates select="." mode="block-options"/>
+    <xsl:text>%&#xa;</xsl:text>
+    <xsl:apply-templates select="." mode="debug-numbering-check"/>
+    <!-- The parts, in the order of the schema -->
+    <xsl:apply-templates select="before|during|after"/>
+    <xsl:text>\end{</xsl:text>
+    <xsl:value-of select="local-name(.)"/>
+    <xsl:text>}&#xa;</xsl:text>
+    <xsl:call-template name="end-saved-footnotes"/>
+</xsl:template>
+
+<!-- A part of a "meeting" is headed by its name -->
+<xsl:template match="meeting/before|meeting/during|meeting/after">
+    <xsl:text>\begin{meetingpart}{</xsl:text>
+    <xsl:apply-templates select="." mode="type-name"/>
+    <xsl:text>}%&#xa;</xsl:text>
+    <xsl:apply-templates select="*"/>
+    <xsl:text>\end{meetingpart}%&#xa;</xsl:text>
+</xsl:template>
+
 <!-- A GOAL-LIKE element holds a list,         -->
 <!-- surrounded by introduction and conclusion -->
 <xsl:template match="&GOAL-LIKE;">
@@ -5821,7 +5981,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </xsl:if>
     <xsl:text>\begin{enumerate}</xsl:text>
     <!-- override LaTeX defaults as indicated -->
-    <xsl:if test="@marker or ($format-code = '0') or ancestor::exercises or ancestor::worksheet or ancestor::handout or ancestor::reading-questions or ancestor::references">
+    <xsl:if test="@marker or ($format-code = '0') or ancestor::exercises or ancestor::*[&PRINTOUT-FILTER;] or ancestor::reading-questions or ancestor::references">
         <xsl:text>[label={</xsl:text>
         <xsl:apply-templates select="." mode="latex-list-label" />
         <xsl:text>}</xsl:text>
@@ -8580,7 +8740,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
 <!-- Any target of a PreTeXt cross-reference, which is not naturally -->
 <!-- numbered by a LaTeX \label{} command, needs to go here.         -->
-<xsl:template match="exercises//exercise|worksheet//exercise|reading-questions//exercise|biblio|biblio/note|&PROOF-LIKE;|case|ol/li|dl/li|&SOLUTION-LIKE;|subexercises|exercisegroup|p|paragraphs|blockquote|contributor|colophon|book|article|introduction|conclusion" mode="xref-as-ref">
+<xsl:template match="exercises//exercise|worksheet//exercise|homework//exercise|quiz//exercise|exam//exercise|reading-questions//exercise|biblio|biblio/note|&PROOF-LIKE;|case|ol/li|dl/li|&SOLUTION-LIKE;|subexercises|exercisegroup|p|paragraphs|blockquote|contributor|colophon|book|article|course|introduction|conclusion" mode="xref-as-ref">
     <xsl:value-of select="false()" />
 </xsl:template>
 
@@ -8595,7 +8755,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- not be numbered correctly via LaTeX's label/ref system, -->
 <!-- so we will use the hypertarget/hyperlink system         -->
 <!-- NB: template returns strings "true" or "false"          -->
-<xsl:template  match="exercises|reading-questions|glossary|references|worksheet|handout|solutions" mode="xref-as-ref">
+<xsl:template  match="exercises|reading-questions|glossary|references|worksheet|handout|homework|quiz|exam|solutions" mode="xref-as-ref">
     <xsl:apply-templates select="." mode="is-specialized-own-number"/>
 </xsl:template>
 
@@ -8717,7 +8877,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
 <!-- These exceptions are unnumbered, and are just handled explicitly, -->
 <!-- along with a check, the template produces *nothing*               -->
-<xsl:template match="p|paragraphs|blockquote|contributor|colophon|book|article" mode="xref-number">
+<xsl:template match="p|paragraphs|blockquote|contributor|colophon|book|article|course" mode="xref-number">
     <xsl:param name="xref" select="/.." />
 
     <!-- number is necessary only for a checking mechanism -->
@@ -8741,7 +8901,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- Note: objectives are one-per-subdivision, and precede the              -->
 <!-- introduction, so the LaTeX \ref{} mechanism assigns the correct        -->
 <!-- number - that of the enclosing subdivision                             -->
-<xsl:template match="exercises//exercise|worksheet//exercise|reading-questions//exercise|biblio|biblio/note|&PROOF-LIKE;|case|ol/li|dl/li|&SOLUTION-LIKE;|&DISCUSSION-LIKE;|exercisegroup|fn" mode="xref-number">
+<xsl:template match="exercises//exercise|worksheet//exercise|homework//exercise|quiz//exercise|exam//exercise|reading-questions//exercise|biblio|biblio/note|&PROOF-LIKE;|case|ol/li|dl/li|&SOLUTION-LIKE;|&DISCUSSION-LIKE;|exercisegroup|fn" mode="xref-number">
     <xsl:param name="xref" select="/.." />
 
     <xsl:apply-templates select="." mode="xref-number-hardcoded">
@@ -8752,7 +8912,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- A division companion ("introduction"/"conclusion" of a     -->
 <!-- structured division) has its parent's number, which the   -->
 <!-- LaTeX label/ref system cannot produce, so it is hardcoded  -->
-<xsl:template match="introduction[parent::article or parent::chapter or parent::appendix or parent::section or parent::subsection]|conclusion[parent::article or parent::chapter or parent::appendix or parent::section or parent::subsection]" mode="xref-number">
+<xsl:template match="introduction[parent::article or parent::chapter or parent::module or parent::syllabus or parent::appendix or parent::section or parent::subsection]|conclusion[parent::article or parent::chapter or parent::module or parent::syllabus or parent::appendix or parent::section or parent::subsection]" mode="xref-number">
     <xsl:param name="xref" select="/.." />
 
     <xsl:apply-templates select="." mode="xref-number-hardcoded">
@@ -8766,7 +8926,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- This template just copies the gut of two above, perhaps -->
 <!-- there should be two utility templates that each get     -->
 <!-- called twice overall.                                   -->
-<xsl:template  match="exercises|reading-questions|glossary|references|worksheet|handout|solutions" mode="xref-number">
+<xsl:template  match="exercises|reading-questions|glossary|references|worksheet|handout|homework|quiz|exam|solutions" mode="xref-number">
     <xsl:param name="xref" select="/.." />
 
     <xsl:variable name="is-numbered">
