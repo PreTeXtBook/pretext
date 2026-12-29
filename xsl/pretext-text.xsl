@@ -547,10 +547,56 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:value-of select="$the-number"/>
 </xsl:template>
 
-<!-- Hooks for generated lists (list of figures, etc.): the  -->
-<!-- entries suffice, no surrounding apparatus               -->
-<xsl:template name="list-of-begin"/>
+<!-- ####### -->
+<!-- List-Of -->
+<!-- ####### -->
+
+<!-- A generated list ("list-of") names blocks, perhaps grouped by -->
+<!-- division.  The template in -common walks the document, and    -->
+<!-- presents each piece through the templates here.               -->
+
+<!-- space with a blank line if not -->
+<!-- first in a structured element  -->
+<!-- barring metadata-ish           -->
+<xsl:template name="list-of-begin">
+    <xsl:if test="preceding-sibling::*[not(self::title)]">
+        <xsl:text>&#xa;</xsl:text>
+    </xsl:if>
+</xsl:template>
+
 <xsl:template name="list-of-end"/>
+
+<!-- "Section 3 Circles": the heading of a division, but with no -->
+<!-- underline, as the division itself is elsewhere              -->
+<xsl:template match="*" mode="list-of-heading">
+    <xsl:text>&#xa;</xsl:text>
+    <xsl:apply-templates select="." mode="heading-text"/>
+    <xsl:text>&#xa;</xsl:text>
+</xsl:template>
+
+<!-- One line per item: type, number when there is one, -->
+<!-- title when there is one                            -->
+<xsl:template match="*" mode="list-of-element">
+    <xsl:text>- </xsl:text>
+    <xsl:apply-templates select="." mode="list-of-locator"/>
+    <xsl:if test="title">
+        <xsl:text> </xsl:text>
+        <xsl:apply-templates select="." mode="title-xref"/>
+    </xsl:if>
+    <xsl:text>&#xa;</xsl:text>
+</xsl:template>
+
+<!-- "Theorem 2.1"; the markdown flavor adds the link -->
+<xsl:template match="*" mode="list-of-locator">
+    <xsl:variable name="the-number">
+        <xsl:apply-templates select="." mode="number"/>
+    </xsl:variable>
+    <xsl:apply-templates select="." mode="type-name"/>
+    <xsl:if test="not($the-number = '')">
+        <xsl:text> </xsl:text>
+        <xsl:value-of select="$the-number"/>
+    </xsl:if>
+</xsl:template>
 
 <!-- ############ -->
 <!-- Bibliography -->

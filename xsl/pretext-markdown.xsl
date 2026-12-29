@@ -215,14 +215,29 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </xsl:for-each>
 </xsl:variable>
 
+<!-- The names of the elements some "list-of" lists, delimited for -->
+<!-- exact-match testing.  A name such as "exercise-inline" is a   -->
+<!-- pseudo-element, a type of "exercise".                         -->
+<xsl:variable name="listed-element-names">
+    <xsl:text>|</xsl:text>
+    <xsl:for-each select="$document-root//list-of">
+        <xsl:value-of select="translate(normalize-space(translate(@elements, ',', ' ')), ' ', '|')"/>
+        <xsl:text>|</xsl:text>
+    </xsl:for-each>
+</xsl:variable>
+
 <!-- An invisible landing spot, as raw inline HTML (legal          -->
 <!-- CommonMark), riding inside a heading line so it never forms   -->
 <!-- an HTML block.  Emitted only where a link may land: elements  -->
-<!-- some "xref" targets, and elements containing an "idx" (the    -->
-<!-- index's locators climb to them) — so a document with no       -->
-<!-- cross-references produces markdown with no anchors at all.    -->
+<!-- some "xref" targets, elements containing an "idx" (the        -->
+<!-- index's locators climb to them), and elements a "list-of" may -->
+<!-- list — so a document with none of these produces markdown     -->
+<!-- with no anchors at all.                                       -->
 <xsl:template match="*" mode="fragment-anchor">
-    <xsl:if test="(@xml:id and contains($xref-target-list, concat('|', @xml:id, '|'))) or .//idx">
+    <xsl:if test="(@xml:id and contains($xref-target-list, concat('|', @xml:id, '|')))
+                  or .//idx
+                  or contains($listed-element-names, concat('|', local-name(.), '|'))
+                  or (self::exercise and contains($listed-element-names, '|exercise-'))">
         <xsl:text>&lt;a id="</xsl:text>
         <xsl:apply-templates select="." mode="unique-id"/>
         <xsl:text>"&gt;&lt;/a&gt;</xsl:text>
@@ -850,6 +865,33 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:call-template name="markdown-url">
         <xsl:with-param name="origin" select="."/>
         <xsl:with-param name="target" select="$enclosure"/>
+    </xsl:call-template>
+    <xsl:text>)</xsl:text>
+</xsl:template>
+
+<!-- ####### -->
+<!-- List-Of -->
+<!-- ####### -->
+
+<!-- The heading of a division within a "list-of" is emboldened, but -->
+<!-- is not a heading of the document, and carries no anchor, since  -->
+<!-- the division itself is elsewhere                                -->
+<xsl:template match="*" mode="list-of-heading">
+    <xsl:text>&#xa;**</xsl:text>
+    <xsl:apply-templates select="." mode="heading-text"/>
+    <xsl:text>**&#xa;&#xa;</xsl:text>
+</xsl:template>
+
+<!-- Each item links to its address.  The "list-of" is not known   -->
+<!-- here, so the empty node-set as the origin means the address   -->
+<!-- always includes a filename when chunked, even within one file -->
+<xsl:template match="*" mode="list-of-locator">
+    <xsl:text>[</xsl:text>
+    <xsl:apply-imports/>
+    <xsl:text>](</xsl:text>
+    <xsl:call-template name="markdown-url">
+        <xsl:with-param name="origin" select="/.."/>
+        <xsl:with-param name="target" select="."/>
     </xsl:call-template>
     <xsl:text>)</xsl:text>
 </xsl:template>
