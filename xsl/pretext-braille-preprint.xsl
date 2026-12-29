@@ -1188,6 +1188,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <xsl:apply-templates select="." mode="title-full"/>
             </xsl:when>
         </xsl:choose>
+        <!-- an optional title runs in too, after the marker -->
+        <xsl:if test="title and not(parent::dl)">
+            <xsl:text> </xsl:text>
+            <xsl:apply-templates select="." mode="title-full"/>
+        </xsl:if>
     </runin>
     <xsl:choose>
         <!-- A structured list item carries paragraphs, or other   -->
