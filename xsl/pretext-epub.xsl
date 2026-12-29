@@ -214,9 +214,9 @@
 <!-- Note that "docinfo" is at the same level and not structural, so killed -->
 <xsl:template match="/">
     <!-- no hope for an "article" so fail immediately, with warning -->
-    <xsl:if test="not($b-is-book or $b-is-article)">
+    <xsl:if test="not($b-is-book or $b-is-article or $b-is-course)">
         <xsl:call-template name="banner-warning">
-            <xsl:with-param name="warning">PTX:FATAL: EPUB creation is only implemented for a "book" or an "article",&#xa;not a "<xsl:value-of select="local-name($document-root)"/>", and we cannot recover</xsl:with-param>
+            <xsl:with-param name="warning">PTX:FATAL: EPUB creation is only implemented for a "book", an "article", or a "course",&#xa;not a "<xsl:value-of select="local-name($document-root)"/>", and we cannot recover</xsl:with-param>
         </xsl:call-template>
         <xsl:message terminate="yes">PTX:FATAL:   Quitting...</xsl:message>
     </xsl:if>
@@ -312,16 +312,16 @@
     <xsl:apply-templates select="*" mode="summary-nav"/>
 </xsl:template>
 
-<!-- The book element gets mined in various ways,            -->
+<!-- A book, or a course, gets mined in various ways,        -->
 <!-- but the "usual" HTML treatment can/should be thrown out -->
 <!-- At fixed level 2, this is a summary page from an        -->
 <!-- intermediate node, so we kill it                        -->
-<xsl:template match="book" mode="intermediate" />
+<xsl:template match="book|course" mode="intermediate" />
 
 <!-- This seems a bit dangerous, but this content is fairly small -->
 <!-- and they are going into their own files.  So it seems the    -->
 <!-- right thing to do, while making minimal changes elsewhere.   -->
-<xsl:template match="chapter/conclusion|chapter/outcomes[preceding-sibling::section]" mode="containing-filename">
+<xsl:template match="chapter/conclusion|chapter/outcomes[preceding-sibling::section]|module/conclusion|module/outcomes[preceding-sibling::section]" mode="containing-filename">
     <xsl:apply-templates select="." mode="unique-id"/>
     <xsl:text>.xhtml</xsl:text>
 </xsl:template>
@@ -334,7 +334,7 @@
 <!-- division (conclusion, outcomes) will create s of their own, -->
 <!-- which will appear as a continuation/ending of the chapter.  -->
 <!-- NB: based on version in  pretext-html.xsl                   -->
-<xsl:template match="frontmatter|chapter|appendix" mode="intermediate">
+<xsl:template match="frontmatter|chapter|module|syllabus|appendix" mode="intermediate">
     <xsl:apply-templates select="." mode="file-wrap">
         <xsl:with-param name="content">
             <!-- location info for debugging efforts -->
@@ -765,12 +765,13 @@
         <xsl:when test="self::backmatter">
             <xsl:text>false</xsl:text>
         </xsl:when>
-        <!-- a "book" is the second exception: its summary page is  -->
-        <!-- also deliberately not produced (see the "book" version -->
-        <!-- of mode="intermediate"), the table of contents being   -->
-        <!-- the better organizer.  An "article" root DOES produce  -->
-        <!-- its summary page, and so is not excepted.              -->
-        <xsl:when test="self::book">
+        <!-- a "book" is the second exception, and a "course" with  -->
+        <!-- it: its summary page is also deliberately not produced -->
+        <!-- (see the "book" version of mode="intermediate"), the   -->
+        <!-- table of contents being the better organizer.  An      -->
+        <!-- "article" root DOES produce its summary page, and so   -->
+        <!-- is not excepted.                                       -->
+        <xsl:when test="self::book or self::course">
             <xsl:text>false</xsl:text>
         </xsl:when>
         <xsl:when test="$parent-chunk = 'true'">
@@ -1123,7 +1124,7 @@
                             </a>
                         </li>
                         <xsl:call-template name="landmark-entry">
-                            <xsl:with-param name="division" select="($document-root/part|$document-root/chapter|$document-root/section|$document-root[not(part|chapter|section)])[1]"/>
+                            <xsl:with-param name="division" select="($document-root/part|$document-root/chapter|$document-root/module|$document-root/section|$document-root[not(part|chapter|module|section)])[1]"/>
                             <xsl:with-param name="type" select="'bodymatter'"/>
                         </xsl:call-template>
                         <xsl:call-template name="landmark-entry">
