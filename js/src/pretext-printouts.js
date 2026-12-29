@@ -2800,7 +2800,10 @@ async function rewriteSolutions() {
     // only the marker stays inline.  Rewriting one here would instead drop its
     // number into the text as an <h5> heading and its contents as a bordered
     // box, in the middle of the sentence that referenced it.
-    var born_hidden_knowls = document.querySelectorAll('.printout details:not(.ptx-footnote)');
+    // Innermost first: rewriting a knowl copies its content, so a hint inside an
+    // exercise that is a knowl itself has to be rewritten before the exercise,
+    // or it is the copy left behind that gets rewritten.
+    const born_hidden_knowls = [...document.querySelectorAll('.printout details:not(.ptx-footnote)')].reverse();
     born_hidden_knowls.forEach(function(detail) {
         const summary = detail.querySelector('summary');
         const content = detail.innerHTML.replace(summary.outerHTML, '');
