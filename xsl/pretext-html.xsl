@@ -13272,6 +13272,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <option value="16">16 pt</option>
             <option value="18">18 pt</option>
             <option value="20">20 pt</option>
+            <option value="22">22 pt</option>
+            <option value="24">24 pt</option>
         </select>
     </div>
     <div class="print-option-row">
