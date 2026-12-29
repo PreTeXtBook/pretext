@@ -176,7 +176,7 @@ def webwork_to_xml(
             disableCookies='1',
             outputformat='raw'
         )
-        render_rpc_response = requests.get(url=webwork2_render_rpc, params=params_for_version_determination)
+        render_rpc_response = requests.get(url=webwork2_render_rpc, params=params_for_version_determination, timeout=60)
     except Exception as e:
         root_cause = str(e)
         msg = ("PTX:ERROR:   There was a problem contacting the WeBWorK server.\n")
@@ -203,7 +203,7 @@ def webwork_to_xml(
     # Now if that failed, try to infer the version from what is printed on the landing page.
     if webwork2_version == None:
         try:
-            landing_page = requests.get(webwork2_domain_webwork2)
+            landing_page = requests.get(webwork2_domain_webwork2, timeout=30)
         except Exception as e:
             root_cause = str(e)
             msg = (
@@ -359,7 +359,6 @@ def individual_webwork_conversion(problem_file, dest_dir, abort_early, renderer)
     """
     import urllib.parse  # urlparse()
     import copy  # deepcopy()
-    import tarfile  # open()
     import json  # dumps()
 
     # at least on Mac installations, requests module is not standard
@@ -476,7 +475,7 @@ def individual_webwork_conversion(problem_file, dest_dir, abort_early, renderer)
 
         # Ready, go out on the wire
         try:
-            response = webwork2_session.post(webwork2_render_rpc, data=server_params)
+            response = webwork2_session.post(webwork2_render_rpc, data=server_params, timeout=60)
             log.debug("Getting problem response from: " + response.url)
 
         except requests.exceptions.RequestException as e:
@@ -693,7 +692,7 @@ def individual_webwork_conversion(problem_file, dest_dir, abort_early, renderer)
             # download actual image files
             # http://stackoverflow.com/questions/13137817/how-to-download-image-using-requests
             try:
-                image_response = webwork2_session.get(image_url)
+                image_response = webwork2_session.get(image_url, timeout=30)
             except requests.exceptions.RequestException as e:
                 root_cause = str(e)
                 msg = "PTX:ERROR: there was a problem downloading an image file,\n URL: {}\n"
@@ -717,9 +716,7 @@ def individual_webwork_conversion(problem_file, dest_dir, abort_early, renderer)
                 )
         # unpack if it's a tgz
         if image_extension == ".tgz":
-            tgzfile = tarfile.open(destination_image_file)
-            tgzfile.extractall(os.path.join(ww_images_dir))
-            tgzfile.close()
+            common.untar(destination_image_file, ww_images_dir)
             # attempt to recover four file formats, with warnings
             for ext in ["tex", "pdf", "svg", "png"]:
                 unpacked_image_file = os.path.join(ww_images_dir, ptx_image_name + ".{}".format(ext))

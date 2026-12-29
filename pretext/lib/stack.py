@@ -137,11 +137,11 @@ def _stack_download_assets(assets, api_url, asset_prefix_abs, stack_file):
     for filename, urlname in assets.items():
         plot_php_url = api_url.replace('/render', '/plot.php')
         full_url = "{}/{}".format(plot_php_url, urlname)
-        response = requests.get(full_url)
+        response = requests.get(full_url, timeout=30)
         if response.status_code != 200:
             plots_url = api_url.replace('/render', '/plots')
             full_url = "{}/{}".format(plots_url, urlname)
-            response = requests.get(full_url)
+            response = requests.get(full_url, timeout=30)
         if response.status_code == 200:
             response.raw.decode_content = True
             asset_file = "{}-{}".format(asset_prefix_abs, filename)
@@ -324,7 +324,7 @@ def stack_extraction(xml_source, pub_file, stringparams, xmlid_root, dest_dir ):
             # JSON blob for STACK API server request
             # TODO: accomodate per-question seed somehow (interrogate XML?)
             request_data = {"questionDefinition": question_data, "seed": None}
-            question_json = requests.post(api_url, json=request_data)
+            question_json = requests.post(api_url, json=request_data, timeout=60)
             question_dict = json.loads(question_json.text)
             response = _stack_process_response(question_dict, asset_prefix_rel, stack_file, base_url)
             _stack_download_assets(question_dict.get("questionassets", {}), api_url, asset_prefix_abs, stack_file)

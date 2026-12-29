@@ -110,7 +110,7 @@ def _remove_if_exists(path: str) -> None:
 def _download(url: str, destination: str) -> None:
     log.info("Downloading {} ...".format(url))
     os.makedirs(os.path.dirname(destination), exist_ok=True)
-    with urllib.request.urlopen(url, context=_SSL_CONTEXT) as response, open(destination, "wb") as out_file:
+    with urllib.request.urlopen(url, context=_SSL_CONTEXT, timeout=30) as response, open(destination, "wb") as out_file:
         shutil.copyfileobj(response, out_file)
 
 
