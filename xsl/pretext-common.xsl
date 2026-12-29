@@ -2793,8 +2793,11 @@ Book (with parts), "section" at level 3
 <!-- these devices should not be in a title anyway          -->
 <!-- N.B. this would be a place to do some crude            -->
 <!-- substitutions, such as "\delta" -> "δ" (U+03B4)        -->
+<!-- When a conversion moves punctuation from the text      -->
+<!-- following into the mathematics, it is added here       -->
 <xsl:template match="m" mode="plain-title-edit">
     <xsl:value-of select="."/>
+    <xsl:apply-templates select="." mode="get-clause-punctuation-mark"/>
 </xsl:template>
 
 <!-- We do not wrap an "c" element as part of a plain title -->
