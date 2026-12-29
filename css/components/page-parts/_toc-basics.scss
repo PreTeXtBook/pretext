@@ -145,6 +145,8 @@ $nav-height: 36px !default;
 /* second level of numbering */
 /*  anything 1+ levels deeper than a chapter in a book */
 .book .ptx-toc .toc-chapter .toc-item-list .codenumber,
+/*  anything 1+ levels deeper than a module in a course */
+.course .ptx-toc .toc-module .toc-item-list .codenumber,
 /*  anything 1+ levels deeper than a section in an article */
 .article .ptx-toc .toc-section .toc-item-list .codenumber,
 /*  anything 1+ levels deeper than backmatter */
@@ -157,6 +159,8 @@ $nav-height: 36px !default;
 /* third level of numbering */
 /*  anything 2+ levels deeper than a chapter in a book */
 .book .ptx-toc .toc-chapter .toc-item-list .toc-item-list .codenumber,
+/*  anything 2+ levels deeper than a module in a course */
+.course .ptx-toc .toc-module .toc-item-list .toc-item-list .codenumber,
 /*  anything 2+ levels deeper than a section in an article */
 .article .ptx-toc .toc-section .toc-item-list .toc-item-list .codenumber,
 /*  anything 2+ levels deeper than backmatter */
@@ -179,6 +183,7 @@ and then clear indent if there is a codenumber */
 
 /* second level as defined by codenumber selectors */
 .book .ptx-toc .toc-chapter .toc-item-list .title,
+.course .ptx-toc :is(.toc-module, .toc-syllabus) .toc-item-list .title,
 .article .ptx-toc .toc-section .toc-item-list .title,
 .ptx-toc .toc-backmatter .toc-item-list .title {
   margin-left: var(--toc-indent-second);
@@ -186,6 +191,7 @@ and then clear indent if there is a codenumber */
 
 /* third level as defined by codenumber selectors */
 .book .ptx-toc .toc-chapter .toc-item-list .toc-item-list .title,
+.course .ptx-toc :is(.toc-module, .toc-syllabus) .toc-item-list .toc-item-list .title,
 .article .ptx-toc .toc-section .toc-item-list .toc-item-list .title,
 .ptx-toc .toc-backmatter .toc-item-list .toc-item-list .title {
   margin-left: var(--toc-indent-third);
@@ -201,6 +207,7 @@ and then clear indent if there is a codenumber */
 
 
 .ptx-toc .toc-chapter .toc-item-list .title,
+.ptx-toc :is(.toc-module, .toc-syllabus) .toc-item-list .title,
 .ptx-toc .toc-section .toc-item-list .title,
 /* 2 levels deep in back matter */
 .ptx-toc .toc-backmatter .toc-item-list .toc-item-list .title {
@@ -208,6 +215,7 @@ and then clear indent if there is a codenumber */
 }
 
 .ptx-toc .toc-chapter .toc-item-list .toc-item-list .title,
+.ptx-toc :is(.toc-module, .toc-syllabus) .toc-item-list .toc-item-list .title,
 .ptx-toc .toc-section .toc-item-list .toc-item-list .title,
 /* 3 levels deep in back matter */
 .ptx-toc .toc-backmatter .toc-item-list .toc-item-list .toc-item-list .title {
