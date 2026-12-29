@@ -190,33 +190,11 @@ window.addEventListener("load",function(event) {
 window.addEventListener("load",function(event) {
     document.onkeyup = function(event)
     {
-        var e = (!event) ? window.event : event;
-        switch(e.keyCode)
-        {
-            case 13:  //CR
-                 just_hit_escape = false;
-                 if (document.activeElement.classList.contains("workspace")) {
-                    process_workspace()
-                 }
-            case 27: //esc
-                var parent_sage_cell = document.activeElement.closest(".sagecell_editor");
-                if (parent_sage_cell && !just_hit_escape) {
-                    console.log("staying in the sage cell", parent_sage_cell, document.activeElement)
-                    just_hit_escape = true;
-                    setTimeout(function(){ just_hit_escape = false }, 1000);
-                } else
-                if(knowl_focus_stack.length > 0 ) {
-                   most_recently_opened = knowl_focus_stack.pop();
-                   knowl_focus_stack_uid.pop();
-                   most_recently_opened.focus();
-                   console.log("moved back one knowl");
-                } else {
-                   console.log("no open knowls being tracked");
-                   break;
-                }
-            break;
+        // the workspaces of a printout are editable
+        if (event.key === "Enter" && document.activeElement.classList.contains("workspace")) {
+            process_workspace();
         }
-};
+    };
 },
 false);
 
