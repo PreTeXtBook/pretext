@@ -1126,6 +1126,14 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:text>&#xa;&#xa;</xsl:text>
 </xsl:template>
 
+<!-- A heading on the same line as the content it introduces; -->
+<!-- the markdown flavor overrides to embolden it             -->
+<xsl:template name="run-in-heading">
+    <xsl:param name="heading"/>
+    <xsl:copy-of select="$heading"/>
+    <xsl:text> </xsl:text>
+</xsl:template>
+
 <!-- The heading line of a block: type, number when there is one,  -->
 <!-- title when there is one, for a mathematical block the         -->
 <!-- parenthesized attribution (creator and origins), and a period -->
@@ -1265,12 +1273,59 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:call-template name="block-heading-line">
         <xsl:with-param name="heading">
             <xsl:apply-templates select="." mode="type-name"/>
-            <xsl:text>.</xsl:text>
+            <xsl:choose>
+                <xsl:when test="title">
+                    <xsl:text> </xsl:text>
+                    <xsl:apply-templates select="." mode="title-full"/>
+                </xsl:when>
+                <xsl:otherwise>
+                    <xsl:text>.</xsl:text>
+                </xsl:otherwise>
+            </xsl:choose>
         </xsl:with-param>
     </xsl:call-template>
     <!-- structured -->
     <xsl:apply-templates select="*"/>
 </xsl:template>
+
+<!-- A "case" of a proof: the arrow of its direction and/or its    -->
+<!-- title, run in to the content.  With neither, a default title. -->
+<xsl:template match="case">
+    <xsl:if test="preceding-sibling::*[not(self::title)]">
+        <xsl:text>&#xa;</xsl:text>
+    </xsl:if>
+    <xsl:call-template name="run-in-heading">
+        <xsl:with-param name="heading">
+            <xsl:variable name="direction">
+                <xsl:apply-templates select="." mode="case-direction"/>
+            </xsl:variable>
+            <!-- an arrow arrives with a trailing non-breaking space, -->
+            <!-- which only belongs when a title follows              -->
+            <xsl:value-of select="normalize-space(translate($direction, '&#xa0;', ' '))"/>
+            <xsl:if test="@direction and title">
+                <xsl:text> </xsl:text>
+            </xsl:if>
+            <xsl:if test="title or not(@direction)">
+                <xsl:apply-templates select="." mode="title-full"/>
+            </xsl:if>
+        </xsl:with-param>
+    </xsl:call-template>
+    <xsl:apply-templates select="*"/>
+</xsl:template>
+
+<!-- The arrows, and the spacing, that -common expects -->
+<!-- for the direction of a "case"                     -->
+<xsl:template name="double-right-arrow-symbol">
+    <!-- RIGHTWARDS DOUBLE ARROW -->
+    <xsl:text>&#x21d2;</xsl:text>
+</xsl:template>
+
+<xsl:template name="double-left-arrow-symbol">
+    <!-- LEFTWARDS DOUBLE ARROW -->
+    <xsl:text>&#x21d0;</xsl:text>
+</xsl:template>
+
+<xsl:template name="case-cycle-delimiter-space"/>
 
 <!-- ######### -->
 <!-- Exercises -->
@@ -1336,7 +1391,15 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <xsl:text> </xsl:text>
                 <xsl:apply-templates select="." mode="serial-number" />
             </xsl:if>
-            <xsl:text>.</xsl:text>
+            <xsl:choose>
+                <xsl:when test="title">
+                    <xsl:text> </xsl:text>
+                    <xsl:apply-templates select="." mode="title-full"/>
+                </xsl:when>
+                <xsl:otherwise>
+                    <xsl:text>.</xsl:text>
+                </xsl:otherwise>
+            </xsl:choose>
         </xsl:with-param>
     </xsl:call-template>
     <xsl:apply-templates select="*"/>

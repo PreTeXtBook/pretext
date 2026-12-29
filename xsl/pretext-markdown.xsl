@@ -736,6 +736,13 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:text>**&#xa;&#xa;</xsl:text>
 </xsl:template>
 
+<xsl:template name="run-in-heading">
+    <xsl:param name="heading"/>
+    <xsl:text>**</xsl:text>
+    <xsl:copy-of select="$heading"/>
+    <xsl:text>** </xsl:text>
+</xsl:template>
+
 <!-- ############ -->
 <!-- Macro Support -->
 <!-- ############ -->
