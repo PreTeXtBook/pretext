@@ -731,6 +731,14 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:text>&#xa;&#xa;</xsl:text>
 </xsl:template>
 
+<!-- The authors of a division, when it has its own -->
+<xsl:template match="*" mode="author-byline">
+    <xsl:if test="author">
+        <xsl:apply-templates select="author" mode="name-list"/>
+        <xsl:text>&#xa;&#xa;</xsl:text>
+    </xsl:if>
+</xsl:template>
+
 <!-- Footnotes belonging to a division (and not to a deeper -->
 <!-- one) collect at its end                                -->
 <xsl:template match="*" mode="division-footnotes">
@@ -743,6 +751,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
 <xsl:template match="part|chapter|appendix|preface|acknowledgement|biography|foreword|dedication|colophon|section|subsection|subsubsection|exercises|reading-questions|worksheet|handout|glossary|references|solutions|index">
     <xsl:apply-templates select="." mode="heading-lines"/>
+    <xsl:apply-templates select="." mode="author-byline"/>
     <!-- metadata-ish, eg "title", should be killed by default -->
     <xsl:apply-templates select="*"/>
     <xsl:apply-templates select="." mode="division-footnotes"/>
@@ -852,6 +861,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:apply-templates select="." mode="file-wrap">
         <xsl:with-param name="content">
             <xsl:apply-templates select="." mode="heading-lines"/>
+            <xsl:apply-templates select="." mode="author-byline"/>
             <xsl:apply-templates select="introduction"/>
             <xsl:text>&#xa;</xsl:text>
             <xsl:for-each select="*[&STRUCTURAL-FILTER;]">
