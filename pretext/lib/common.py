@@ -1054,6 +1054,22 @@ def targz(output, source_dir):
         tar.add(source_dir, arcname=os.path.basename(source_dir))
 
 
+def untar(archive, dest_dir):
+    """Extracts all of a tar file, archive, zipped or not, into the directory dest_dir"""
+    import tarfile
+
+    with tarfile.open(archive) as tar:
+        # The "data" filter refuses any member of the archive that would
+        # land outside dest_dir.  Early releases of Python 3.10 and 3.11
+        # do not have filters, and this test for them is recommended by
+        # https://docs.python.org/3/library/tarfile.html
+        # in the section "Supporting older Python versions"
+        if hasattr(tarfile, "data_filter"):
+            tar.extractall(dest_dir, filter="data")
+        else:
+            tar.extractall(dest_dir)
+
+
 @contextlib.contextmanager
 def working_directory(path):
     """
