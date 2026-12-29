@@ -679,6 +679,18 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <xsl:text>" width="</xsl:text>
             <xsl:value-of select="$width"/>
             <xsl:text>"&gt;&lt;/p&gt;&#xa;</xsl:text>
+            <!-- With a short description as the alternative text, a    -->
+            <!-- longer one is revealed on request, as in HTML output.  -->
+            <!-- The blank lines have the content processed as Markdown -->
+            <xsl:if test="shortdescription and description">
+                <xsl:text>&#xa;&lt;details&gt;&lt;summary&gt;</xsl:text>
+                <xsl:apply-templates select="." mode="type-name">
+                    <xsl:with-param name="string-id" select="'description'"/>
+                </xsl:apply-templates>
+                <xsl:text>&lt;/summary&gt;&#xa;&#xa;</xsl:text>
+                <xsl:apply-templates select="description"/>
+                <xsl:text>&#xa;&lt;/details&gt;&#xa;</xsl:text>
+            </xsl:if>
         </xsl:when>
         <xsl:otherwise>
             <xsl:apply-imports/>

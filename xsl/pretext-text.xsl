@@ -263,17 +263,18 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- Media -->
 <!-- ##### -->
 
-<!-- An image is its author-provided description; failing that, a  -->
-<!-- note that an image was here                                   -->
+<!-- An image is its author-provided descriptions, first the short -->
+<!-- one; failing that, a note that an image was here              -->
 <xsl:template match="image">
     <xsl:text>&#xa;</xsl:text>
     <xsl:call-template name="producer-note">
         <xsl:with-param name="message">
             <xsl:choose>
-                <xsl:when test="shortdescription">
+                <xsl:when test="shortdescription or description">
                     <xsl:apply-templates select="shortdescription"/>
-                </xsl:when>
-                <xsl:when test="description">
+                    <xsl:if test="shortdescription and description">
+                        <xsl:text>&#xa;&#xa;</xsl:text>
+                    </xsl:if>
                     <xsl:apply-templates select="description"/>
                 </xsl:when>
                 <xsl:otherwise>
@@ -287,6 +288,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
 <xsl:template match="shortdescription|description">
     <xsl:apply-templates/>
+</xsl:template>
+
+<!-- structured, so no whitespace from between the children -->
+<xsl:template match="description[p or tabular]">
+    <xsl:apply-templates select="p|tabular"/>
 </xsl:template>
 
 <xsl:template match="video|audio|interactive|slate">
