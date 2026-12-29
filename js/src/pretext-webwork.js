@@ -454,6 +454,7 @@ async function handleWW(ww_id, action) {
     if (!action) {
         // Create the iframe.
         iframe = document.createElement('iframe');
+        iframe.title = ww_container.dataset.iframeTitle || 'WeBWorK';
         iframe.style.width = '1px';
         iframe.style.minWidth = '100%';
         iframe.classList.add('problem-iframe');
