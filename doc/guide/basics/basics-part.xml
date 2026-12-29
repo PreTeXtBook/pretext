@@ -840,7 +840,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
           <idx sortby="subexercises"><tag>subexercises</tag></idx>
           <idx><h sortby="exercises"><tag>exercises</tag></h><h>grouping</h></idx>
           An alternative structure for an <tag>exercises</tag>
-          division is to use a sequence of <tag>subsexercises</tag>
+          division is to use a sequence of <tag>subexercises</tag>
           elements, optionally preceded by an <tag>introduction</tag>
           and followed by a <tag>conclusion</tag>. The content of a
           <tag>subexercises</tag> element is identical to

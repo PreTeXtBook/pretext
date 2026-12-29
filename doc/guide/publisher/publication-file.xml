@@ -885,7 +885,7 @@
                     <row>
                         <cell><c>exercise-reading</c></cell>
                         <cell><c>no</c></cell>
-                        <cell>inside <tag>readingquestions</tag> division</cell>
+                        <cell>inside <tag>reading-questions</tag> division</cell>
                     </row>
                 </tabular>
             </table>
