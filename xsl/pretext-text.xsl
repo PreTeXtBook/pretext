@@ -758,6 +758,14 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:text>&#xa;</xsl:text>
     <xsl:value-of select="str:padding(string-length($heading), '*')"/>
     <xsl:text>&#xa;&#xa;</xsl:text>
+    <xsl:apply-templates select="." mode="subtitle-line"/>
+</xsl:template>
+
+<xsl:template match="book|article" mode="subtitle-line">
+    <xsl:if test="subtitle">
+        <xsl:apply-templates select="." mode="subtitle"/>
+        <xsl:text>&#xa;&#xa;</xsl:text>
+    </xsl:if>
 </xsl:template>
 
 <xsl:template match="book|article">
@@ -769,6 +777,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- Whole-document containers with no heading of their own -->
 <xsl:template match="frontmatter|backmatter|mainmatter">
     <xsl:apply-templates select="*"/>
+    <!-- "bibinfo" may have footnotes -->
+    <xsl:apply-templates select="." mode="division-footnotes"/>
 </xsl:template>
 
 <!-- ######## -->
@@ -925,16 +935,111 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </xsl:if>
 </xsl:template>
 
-<!-- The title page is mined for a byline, rather than templates -->
+<!-- ############ -->
+<!-- Front Matter -->
+<!-- ############ -->
+
+<!-- The "bibinfo" is pure metadata.  An empty "titlepage-items" or -->
+<!-- "colophon-items" is the request for some of that information,  -->
+<!-- here in the order of the HTML conversion.                      -->
 <xsl:template match="titlepage">
-    <xsl:for-each select="../../docinfo/../frontmatter/bibinfo/author/personname">
-        <xsl:apply-templates/>
-        <xsl:text>&#xa;</xsl:text>
-    </xsl:for-each>
+    <xsl:apply-templates select="titlepage-items"/>
 </xsl:template>
 
-<!-- Bibliographic metadata: quiet, mined above -->
-<xsl:template match="bibinfo"/>
+<xsl:template match="titlepage-items">
+    <xsl:apply-templates select="$bibinfo/author|$bibinfo/editor" mode="full-info"/>
+    <xsl:for-each select="$bibinfo/credit[title]">
+        <xsl:apply-templates select="." mode="title-full"/>
+        <xsl:text>&#xa;&#xa;</xsl:text>
+        <xsl:apply-templates select="author" mode="full-info"/>
+    </xsl:for-each>
+    <xsl:apply-templates select="$bibinfo/date" mode="front-item"/>
+</xsl:template>
+
+<!-- One author or editor: name, affiliation, electronic -->
+<!-- address, and support, each on its own line          -->
+<xsl:template match="author|editor" mode="full-info">
+    <xsl:apply-templates select="personname"/>
+    <xsl:if test="self::editor">
+        <xsl:text>, </xsl:text>
+        <xsl:apply-templates select="." mode="type-name"/>
+    </xsl:if>
+    <xsl:for-each select="affiliation/*|email|support">
+        <xsl:call-template name="line-separator"/>
+        <xsl:choose>
+            <xsl:when test="line">
+                <xsl:apply-templates select="line"/>
+            </xsl:when>
+            <xsl:otherwise>
+                <xsl:apply-templates/>
+            </xsl:otherwise>
+        </xsl:choose>
+    </xsl:for-each>
+    <xsl:text>&#xa;&#xa;</xsl:text>
+</xsl:template>
+
+<xsl:template match="colophon-items">
+    <xsl:for-each select="$bibinfo/credit[role]">
+        <xsl:call-template name="run-in-heading">
+            <xsl:with-param name="heading">
+                <xsl:apply-templates select="role"/>
+                <xsl:text>:</xsl:text>
+            </xsl:with-param>
+        </xsl:call-template>
+        <xsl:apply-templates select="entity"/>
+        <xsl:text>&#xa;&#xa;</xsl:text>
+    </xsl:for-each>
+    <xsl:for-each select="$bibinfo/edition|$bibinfo/website">
+        <xsl:call-template name="run-in-heading">
+            <xsl:with-param name="heading">
+                <xsl:apply-templates select="." mode="type-name"/>
+                <xsl:text>:</xsl:text>
+            </xsl:with-param>
+        </xsl:call-template>
+        <xsl:apply-templates/>
+        <xsl:text>&#xa;&#xa;</xsl:text>
+    </xsl:for-each>
+    <xsl:for-each select="$bibinfo/copyright">
+        <!-- COPYRIGHT SIGN -->
+        <xsl:text>&#xa9;</xsl:text>
+        <xsl:apply-templates select="year"/>
+        <xsl:text> </xsl:text>
+        <xsl:apply-templates select="holder"/>
+        <xsl:text>&#xa;&#xa;</xsl:text>
+        <xsl:apply-templates select="shortlicense" mode="front-item"/>
+    </xsl:for-each>
+    <xsl:apply-templates select="$bibinfo/keywords|$bibinfo/support" mode="front-item"/>
+</xsl:template>
+
+<!-- one item of the front matter, as a paragraph -->
+<xsl:template match="*" mode="front-item">
+    <xsl:apply-templates/>
+    <xsl:text>&#xa;&#xa;</xsl:text>
+</xsl:template>
+
+<xsl:template match="keywords" mode="front-item">
+    <xsl:call-template name="run-in-heading">
+        <xsl:with-param name="heading">
+            <xsl:apply-templates select="." mode="title-full"/>
+            <xsl:text>:</xsl:text>
+        </xsl:with-param>
+    </xsl:call-template>
+    <xsl:apply-templates select="keyword"/>
+    <xsl:text>.&#xa;&#xa;</xsl:text>
+</xsl:template>
+
+<!-- The keywords and support of an article follow its "abstract"; -->
+<!-- those of a book are in its front colophon                     -->
+<xsl:template match="abstract">
+    <xsl:call-template name="block-heading-line">
+        <xsl:with-param name="heading">
+            <xsl:apply-templates select="." mode="title-full"/>
+        </xsl:with-param>
+    </xsl:call-template>
+    <xsl:apply-templates select="*"/>
+    <xsl:text>&#xa;</xsl:text>
+    <xsl:apply-templates select="$bibinfo/keywords|$bibinfo/support" mode="front-item"/>
+</xsl:template>
 
 <!-- Unstructured containers: just their content; an addressable -->
 <!-- one is a landing spot, glued to its title or first content   -->

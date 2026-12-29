@@ -132,6 +132,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:apply-templates select="." mode="fragment-anchor"/>
     <xsl:apply-templates select="." mode="title-full"/>
     <xsl:text>&#xa;&#xa;</xsl:text>
+    <xsl:apply-templates select="." mode="subtitle-line"/>
 </xsl:template>
 
 <xsl:template match="*" mode="heading-lines">
