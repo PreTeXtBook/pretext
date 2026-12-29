@@ -1474,6 +1474,18 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </xsl:if>
 </xsl:template>
 
+<!-- An optional title of an "ol/li" or "ul/li" runs in to the -->
+<!-- content, after the marker                                 -->
+<xsl:template match="li" mode="item-title">
+    <xsl:if test="title">
+        <xsl:call-template name="run-in-heading">
+            <xsl:with-param name="heading">
+                <xsl:apply-templates select="." mode="title-full"/>
+            </xsl:with-param>
+        </xsl:call-template>
+    </xsl:if>
+</xsl:template>
+
 <!-- The marker of an ordered list item is its own number in the -->
 <!-- authored format ("item-number"), not the dotted hierarchy   -->
 <!-- ("serial-number", which cross-references still use); the    -->
@@ -1490,6 +1502,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:if test="@xml:id">
         <xsl:apply-templates select="." mode="fragment-anchor"/>
     </xsl:if>
+    <xsl:apply-templates select="." mode="item-title"/>
     <xsl:apply-templates/>
     <xsl:apply-templates select="." mode="finish-item"/>
 </xsl:template>
@@ -1497,6 +1510,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <xsl:template match="ul/li">
     <xsl:apply-templates select="." mode="item-indent"/>
     <xsl:text>* </xsl:text>
+    <xsl:apply-templates select="." mode="item-title"/>
     <xsl:apply-templates/>
     <xsl:apply-templates select="." mode="finish-item"/>
 </xsl:template>
