@@ -536,9 +536,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                  <xsl:with-param name="heading-level" select="$chunk-heading-level"/>
             </xsl:apply-templates>
         </xsl:with-param>
-        <!-- Set b-has-printout to true if the structural node is or contains a  -->
-        <!-- worksheet or handout, or a PROJECT-LIKE acting as its own printout. -->
-        <xsl:with-param name="b-has-printout" select="descendant-or-self::worksheet or descendant-or-self::handout or descendant::*[&PROJECT-FILTER;][not(ancestor::worksheet|ancestor::handout)][@workspace|.//@workspace]"/>
+        <!-- Set b-has-printout to true if the structural node is or contains -->
+        <!-- a printout, or a PROJECT-LIKE acting as its own printout.        -->
+        <xsl:with-param name="b-has-printout" select="descendant-or-self::*[&PRINTOUT-FILTER;] or descendant::*[&PROJECT-FILTER;][not(ancestor::*[&PRINTOUT-FILTER;])][@workspace|.//@workspace]"/>
     </xsl:apply-templates>
 </xsl:template>
 
@@ -915,7 +915,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:element name="{$html-heading}">
         <xsl:attribute name="class">
             <xsl:choose>
-                <xsl:when test="(self::chapter or self::appendix or self::solutions/parent::backmatter) and ($numbering-maxlevel > 0)">
+                <xsl:when test="(self::chapter or self::module or self::appendix or self::solutions/parent::backmatter) and ($numbering-maxlevel > 0)">
                     <xsl:text>heading</xsl:text>
                 </xsl:when>
                 <!-- hide "Chapter" when numbers are killed -->
@@ -959,12 +959,12 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </xsl:if>
 </xsl:template>
 
-<!-- A book or article is the top level, using the title would be -->
-<!-- duplicative of the banner. Instead, the page-specific header -->
-<!-- announces that this is the table of contents unless build is -->
-<!-- a single page.                                               -->
-<!-- We generally will hide this for sighted users.               -->
-<xsl:template match="book|article" mode="section-heading">
+<!-- A book, article, or course is the top level, using the title   -->
+<!-- would be duplicative of the banner. Instead, the page-specific -->
+<!-- header announces that this is the table of contents unless     -->
+<!-- build is a single page.                                        -->
+<!-- We generally will hide this for sighted users.                 -->
+<xsl:template match="book|article|course" mode="section-heading">
     <xsl:if test="not($b-is-single-page)">
         <xsl:variable name="html-heading">
             <xsl:apply-templates select="." mode="html-heading">
@@ -1034,7 +1034,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- *display* a number at birth is therefore more complicated    -->
 <!-- than *having* a number or not.                               -->
 <!-- NB: We sneak in links for standalone versions of printouts.  -->
-<xsl:template match="exercises|solutions|glossary|references|worksheet|handout|reading-questions" mode="heading-content">
+<xsl:template match="exercises|solutions|glossary|references|worksheet|handout|homework|quiz|exam|schedule|reading-questions" mode="heading-content">
     <span class="type">
         <xsl:apply-templates select="." mode="type-name-language-attribute"/>
         <xsl:apply-templates select="." mode="type-name"/>
@@ -1510,7 +1510,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <xsl:with-param name="b-make-link" select="$b-make-link"/>
         <xsl:with-param name="heading-level" select="$heading-level"/>
         <xsl:with-param name="extra-heading-classes">
-            <xsl:if test="not(self::chapter) or ($numbering-maxlevel = 0)">
+            <xsl:if test="not(self::chapter or self::module) or ($numbering-maxlevel = 0)">
                 <xsl:text> hide-type</xsl:text>
             </xsl:if>
         </xsl:with-param>
@@ -1784,7 +1784,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- which is not a cross-reference target (it originates  -->
 <!-- in PG-code), and an error results when the heading in -->
 <!-- the knowl content tries to compute a number           -->
-<xsl:template match="fn|p|blockquote|biblio|biblio/note|interactive/instructions|gi|&DEFINITION-LIKE;|&OPENPROBLEM-LIKE;|&EXAMPLE-LIKE;|&PROJECT-LIKE;|task|&FIGURE-LIKE;|&THEOREM-LIKE;|&PROOF-LIKE;|case|&AXIOM-LIKE;|&REMARK-LIKE;|&COMPUTATION-LIKE;|&ASIDE-LIKE;|poem|assemblage|paragraphs|&GOAL-LIKE;|exercise|&SOLUTION-LIKE;|&DISCUSSION-LIKE;|exercisegroup|md[@pi:authored-one-line]|mrow|li[not(parent::var)]|contributor|fragment|datafile" mode="xref-as-knowl">
+<xsl:template match="fn|p|blockquote|biblio|biblio/note|interactive/instructions|gi|&DEFINITION-LIKE;|&OPENPROBLEM-LIKE;|&EXAMPLE-LIKE;|&PROJECT-LIKE;|task|&FIGURE-LIKE;|&THEOREM-LIKE;|&PROOF-LIKE;|case|&AXIOM-LIKE;|&REMARK-LIKE;|&COMPUTATION-LIKE;|&ASIDE-LIKE;|poem|assemblage|paragraphs|meeting|&GOAL-LIKE;|exercise|&SOLUTION-LIKE;|&DISCUSSION-LIKE;|exercisegroup|md[@pi:authored-one-line]|mrow|li[not(parent::var)]|contributor|fragment|datafile" mode="xref-as-knowl">
     <xsl:param name="link" select="/.." />
     <xsl:choose>
         <xsl:when test="$b-skip-knowls or $html-xref-knowled = 'never' or $b-portable-html">
@@ -2766,7 +2766,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- selection in order to avoid pulling in elements such as "prelude" or   -->
 <!-- "postlude", which the body template instead places outside the block.  -->
 
-<xsl:template match="&REMARK-LIKE;|&COMPUTATION-LIKE;|&DEFINITION-LIKE;|&ASIDE-LIKE;|poem|&FIGURE-LIKE;|assemblage|blockquote|paragraphs|&GOAL-LIKE;|&OPENPROBLEM-LIKE;|&EXAMPLE-LIKE;|subexercises|exercisegroup|exercise|&PROJECT-LIKE;|task|&SOLUTION-LIKE;|&DISCUSSION-LIKE;|&THEOREM-LIKE;|&AXIOM-LIKE;|&PROOF-LIKE;|case|contributor|biblio|biblio/note|interactive/instructions|gi|p|li|md[mrow]|fragment">
+<xsl:template match="&REMARK-LIKE;|&COMPUTATION-LIKE;|&DEFINITION-LIKE;|&ASIDE-LIKE;|poem|&FIGURE-LIKE;|assemblage|blockquote|paragraphs|meeting|&GOAL-LIKE;|&OPENPROBLEM-LIKE;|&EXAMPLE-LIKE;|subexercises|exercisegroup|exercise|&PROJECT-LIKE;|task|&SOLUTION-LIKE;|&DISCUSSION-LIKE;|&THEOREM-LIKE;|&AXIOM-LIKE;|&PROOF-LIKE;|case|contributor|biblio|biblio/note|interactive/instructions|gi|p|li|md[mrow]|fragment">
     <xsl:param name="b-original" select="true()" />
     <xsl:param name="heading-level"/>
     <xsl:variable name="hidden">
@@ -3630,6 +3630,70 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 </xsl:template>
 
 
+<!-- Meeting                                                     -->
+<!-- One session of a course, an entry of a "schedule".  A block -->
+<!-- with a number, an optional title, and at most three parts.  -->
+
+<!-- Never born-hidden, a schedule is read as a whole -->
+<xsl:template match="meeting" mode="is-hidden">
+    <xsl:text>false</xsl:text>
+</xsl:template>
+
+<!-- Overall enclosing element -->
+<xsl:template match="meeting" mode="body-element">
+    <xsl:text>article</xsl:text>
+</xsl:template>
+
+<!-- And its CSS class -->
+<xsl:template match="meeting" mode="body-css-class">
+    <xsl:value-of select="local-name()"/>
+</xsl:template>
+
+<!-- When born use this heading -->
+<xsl:template match="meeting" mode="heading-birth">
+    <xsl:param name="heading-level"/>
+    <xsl:apply-templates select="." mode="heading-full">
+        <xsl:with-param name="heading-level" select="$heading-level"/>
+    </xsl:apply-templates>
+</xsl:template>
+
+<!-- Heading for interior of xref-knowl content -->
+<xsl:template match="meeting" mode="heading-xref-knowl">
+    <xsl:param name="heading-level"/>
+    <xsl:apply-templates select="." mode="heading-full">
+        <xsl:with-param name="heading-level" select="$heading-level"/>
+    </xsl:apply-templates>
+</xsl:template>
+
+<!-- Primary content of generic "body" template -->
+<!-- Pass along b-original flag                 -->
+<!-- The parts, in the order of the schema      -->
+<xsl:template match="meeting" mode="wrapped-content">
+    <xsl:param name="b-original" select="true()"/>
+    <xsl:param name="heading-level"/>
+    <xsl:apply-templates select="before|during|after">
+        <xsl:with-param name="b-original" select="$b-original"/>
+        <xsl:with-param name="heading-level" select="$heading-level"/>
+    </xsl:apply-templates>
+</xsl:template>
+
+<!-- A part of a "meeting" is what students do before, during, -->
+<!-- or after it, under a heading that is the name of the part -->
+<xsl:template match="meeting/before|meeting/during|meeting/after">
+    <xsl:param name="b-original" select="true()"/>
+    <xsl:param name="heading-level"/>
+    <div class="{local-name()}">
+        <xsl:apply-templates select="." mode="heading-type">
+            <xsl:with-param name="heading-level" select="$heading-level"/>
+        </xsl:apply-templates>
+        <xsl:apply-templates select="*">
+            <xsl:with-param name="b-original" select="$b-original"/>
+            <xsl:with-param name="heading-level" select="$heading-level + 1"/>
+        </xsl:apply-templates>
+    </div>
+</xsl:template>
+
+
 <!-- GOAL-LIKE -->
 <!-- Special, and restricted, blocks -->
 
@@ -3966,7 +4030,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <xsl:template match="exercises//exercise" mode="is-hidden">
     <xsl:value-of select="$knowl-exercise-divisional = 'yes'"/>
 </xsl:template>
-<xsl:template match="worksheet//exercise" mode="is-hidden">
+<xsl:template match="worksheet//exercise|homework//exercise|quiz//exercise|exam//exercise" mode="is-hidden">
     <xsl:value-of select="$knowl-exercise-worksheet = 'yes'"/>
 </xsl:template>
 <xsl:template match="reading-questions//exercise" mode="is-hidden">
@@ -3992,7 +4056,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <xsl:with-param name="heading-level" select="$heading-level"/>
     </xsl:apply-templates>
 </xsl:template>
-<xsl:template match="exercises//exercise|worksheet//exercise|reading-questions//exercise" mode="heading-birth">
+<xsl:template match="exercises//exercise|worksheet//exercise|homework//exercise|quiz//exercise|exam//exercise|reading-questions//exercise" mode="heading-birth">
     <xsl:param name="heading-level"/>
     <xsl:apply-templates select="." mode="heading-divisional-exercise-serial">
         <xsl:with-param name="heading-level" select="$heading-level"/>
@@ -4007,7 +4071,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <xsl:with-param name="b-make-link" select="true()"/>
     </xsl:apply-templates>
 </xsl:template>
-<xsl:template match="exercises//exercise|worksheet//exercise|reading-questions//exercise" mode="heading-solutions">
+<xsl:template match="exercises//exercise|worksheet//exercise|homework//exercise|quiz//exercise|exam//exercise|reading-questions//exercise" mode="heading-solutions">
     <xsl:param name="heading-level"/>
     <xsl:apply-templates select="." mode="heading-divisional-exercise">
         <xsl:with-param name="heading-level" select="$heading-level"/>
@@ -4023,7 +4087,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <xsl:with-param name="heading-level" select="$heading-level"/>
     </xsl:apply-templates>
 </xsl:template>
-<xsl:template match="exercises//exercise|worksheet//exercise|reading-questions//exercise" mode="heading-xref-knowl">
+<xsl:template match="exercises//exercise|worksheet//exercise|homework//exercise|quiz//exercise|exam//exercise|reading-questions//exercise" mode="heading-xref-knowl">
     <xsl:param name="heading-level"/>
     <xsl:apply-templates select="." mode="heading-divisional-exercise-typed">
         <xsl:with-param name="heading-level" select="$heading-level"/>
@@ -4155,8 +4219,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <xsl:with-param name="b-has-solution"  select="$b-has-divisional-solution" />
             </xsl:apply-templates>
         </xsl:when>
-        <!-- worksheet -->
-        <xsl:when test="ancestor::worksheet">
+        <!-- worksheet, or coursework -->
+        <xsl:when test="ancestor::*[&WORKSHEET-FILTER;]">
             <xsl:apply-templates select="."  mode="exercise-components">
                 <xsl:with-param name="b-original" select="$b-original"/>
                 <xsl:with-param name="heading-level" select="$heading-level"/>
@@ -4514,7 +4578,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <!-- We classify the four types of exercises further based -->
             <!-- on location.  Inline is "everything else".            -->
             <xsl:variable name="divisional" select="$exercise-container and $exercise-container/ancestor::exercises"/>
-            <xsl:variable name="worksheet" select="$exercise-container and $exercise-container/ancestor::worksheet"/>
+            <xsl:variable name="worksheet" select="$exercise-container and $exercise-container/ancestor::*[&WORKSHEET-FILTER;]"/>
             <xsl:variable name="reading" select="$exercise-container and $exercise-container/ancestor::reading-questions"/>
             <xsl:variable name="inline" select="$exercise-container and not($divisional or $worksheet or $reading)"/>
             <!-- We have six booleans, exactly one is true, thus  -->
@@ -5572,7 +5636,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 </xsl:template>
 
 
-<xsl:template match="&REMARK-LIKE;|&COMPUTATION-LIKE;|&DEFINITION-LIKE;|&ASIDE-LIKE;|poem|&FIGURE-LIKE;|assemblage|blockquote|paragraphs|&GOAL-LIKE;|&OPENPROBLEM-LIKE;|&EXAMPLE-LIKE;|subexercises|exercisegroup|exercise|&PROJECT-LIKE;|task|&SOLUTION-LIKE;|&DISCUSSION-LIKE;|&THEOREM-LIKE;|&AXIOM-LIKE;|&PROOF-LIKE;|case|fn|contributor|biblio|biblio/note|interactive/instructions|fragment" mode="body">
+<xsl:template match="&REMARK-LIKE;|&COMPUTATION-LIKE;|&DEFINITION-LIKE;|&ASIDE-LIKE;|poem|&FIGURE-LIKE;|assemblage|blockquote|paragraphs|meeting|&GOAL-LIKE;|&OPENPROBLEM-LIKE;|&EXAMPLE-LIKE;|subexercises|exercisegroup|exercise|&PROJECT-LIKE;|task|&SOLUTION-LIKE;|&DISCUSSION-LIKE;|&THEOREM-LIKE;|&AXIOM-LIKE;|&PROOF-LIKE;|case|fn|contributor|biblio|biblio/note|interactive/instructions|fragment" mode="body">
     <xsl:param name="b-original" select="true()"/>
     <xsl:param name="block-type"/>
     <xsl:param name="heading-level"/>
@@ -7686,6 +7750,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                     <xsl:choose>
                         <xsl:when test="$root/book">pretext book</xsl:when>
                         <xsl:when test="$root/article">pretext article</xsl:when>
+                        <xsl:when test="$root/course">pretext course</xsl:when>
                     </xsl:choose>
                     <!-- ignore MathJax signals everywhere, then enable selectively -->
                     <xsl:text> ignore-math</xsl:text>
@@ -11446,23 +11511,23 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:variable name="b-has-hint" select="(ancestor::*[&PROJECT-FILTER;] and $b-has-project-hint) or
                                             (ancestor::exercises and $b-has-divisional-hint) or
                                             (ancestor::reading-questions and $b-has-reading-hint) or
-                                            (ancestor::worksheet and $b-has-worksheet-hint) or
-                                            (not(ancestor::*[&PROJECT-FILTER;] or ancestor::exercises or ancestor::reading-questions or ancestor::worksheet) and $b-has-inline-hint)" />
+                                            (ancestor::*[&WORKSHEET-FILTER;] and $b-has-worksheet-hint) or
+                                            (not(ancestor::*[&PROJECT-FILTER;] or ancestor::exercises or ancestor::reading-questions or ancestor::*[&WORKSHEET-FILTER;]) and $b-has-inline-hint)" />
     <xsl:variable name="b-has-answer" select="(ancestor::*[&PROJECT-FILTER;] and $b-has-project-answer) or
                                               (ancestor::exercises and $b-has-divisional-answer) or
                                               (ancestor::reading-questions and $b-has-reading-answer) or
-                                              (ancestor::worksheet and $b-has-worksheet-answer) or
-                                              (not(ancestor::*[&PROJECT-FILTER;] or ancestor::exercises or ancestor::reading-questions or ancestor::worksheet) and $b-has-inline-answer)" />
+                                              (ancestor::*[&WORKSHEET-FILTER;] and $b-has-worksheet-answer) or
+                                              (not(ancestor::*[&PROJECT-FILTER;] or ancestor::exercises or ancestor::reading-questions or ancestor::*[&WORKSHEET-FILTER;]) and $b-has-inline-answer)" />
     <xsl:variable name="b-has-solution" select="(ancestor::*[&PROJECT-FILTER;] and $b-has-project-solution) or
                                                 (ancestor::exercises and $b-has-divisional-solution) or
                                                 (ancestor::reading-questions and $b-has-reading-solution) or
-                                                (ancestor::worksheet and $b-has-worksheet-solution) or
-                                                (not(ancestor::*[&PROJECT-FILTER;] or ancestor::exercises or ancestor::reading-questions or ancestor::worksheet) and $b-has-inline-solution)"/>
+                                                (ancestor::*[&WORKSHEET-FILTER;] and $b-has-worksheet-solution) or
+                                                (not(ancestor::*[&PROJECT-FILTER;] or ancestor::exercises or ancestor::reading-questions or ancestor::*[&WORKSHEET-FILTER;]) and $b-has-inline-solution)"/>
     <xsl:variable name="b-static" select="(ancestor::*[&PROJECT-FILTER;] and $b-webwork-project-static) or
                                           (ancestor::exercises and $b-webwork-divisional-static) or
                                           (ancestor::reading-questions and $b-webwork-reading-static) or
-                                          (ancestor::worksheet and $b-webwork-worksheet-static) or
-                                          (not(ancestor::*[&PROJECT-FILTER;] or ancestor::exercises or ancestor::reading-questions or ancestor::worksheet) and $b-webwork-inline-static)"/>
+                                          (ancestor::*[&WORKSHEET-FILTER;] and $b-webwork-worksheet-static) or
+                                          (not(ancestor::*[&PROJECT-FILTER;] or ancestor::exercises or ancestor::reading-questions or ancestor::*[&WORKSHEET-FILTER;]) and $b-webwork-inline-static)"/>
     <xsl:choose>
         <!-- We print the static version when that is explicitly directed. -->
         <xsl:when test="$b-static">
@@ -11919,6 +11984,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <xsl:choose>
                     <xsl:when test="$root/book">pretext book</xsl:when>
                     <xsl:when test="$root/article">pretext article</xsl:when>
+                    <xsl:when test="$root/course">pretext course</xsl:when>
                 </xsl:choose>
                 <xsl:apply-templates select="." mode="file-wrap-body-attr-extra"/>
                 <!-- ignore MathJax signals everywhere, then enable selectively -->
@@ -12034,7 +12100,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
 <!-- Root page for a single page document needs h1 as the banner title element -->
 <!-- as there will not be on in page contents.                                 -->
-<xsl:template match="book|article" mode="banner-heading-element-type">
+<xsl:template match="book|article|course" mode="banner-heading-element-type">
     <xsl:choose>
         <xsl:when test="$b-is-single-page">
             <xsl:text>h1</xsl:text>
@@ -13624,12 +13690,12 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </ul>
 </xsl:template>
 
-<!-- NB no "book", "article" -->
-<xsl:template match="frontmatter|abstract|frontmatter/colophon|biography|dedication|acknowledgement|preface|contributors|part|chapter|section|subsection|subsubsection|exercises|solutions|reading-questions|references|glossary|worksheet|handout|backmatter|appendix|index|backmatter/colophon" mode="toc-item">
+<!-- NB no "book", "article", "course" -->
+<xsl:template match="frontmatter|abstract|frontmatter/colophon|biography|dedication|acknowledgement|preface|contributors|part|chapter|module|syllabus|schedule|section|subsection|subsubsection|exercises|solutions|reading-questions|references|glossary|worksheet|handout|homework|quiz|exam|backmatter|appendix|index|backmatter/colophon" mode="toc-item">
     <li>
         <xsl:apply-templates select="." mode="toc-item-properties"/>
         <!-- Recurse into children divisions (if any)-->
-        <xsl:variable name="child-list" select="frontmatter|abstract|frontmatter/colophon|biography|dedication|acknowledgement|preface|contributors|part|chapter|section|subsection|subsubsection|exercises|solutions|reading-questions|references|glossary|worksheet|handout|backmatter|appendix|index|backmatter/colophon"/>
+        <xsl:variable name="child-list" select="frontmatter|abstract|frontmatter/colophon|biography|dedication|acknowledgement|preface|contributors|part|chapter|module|syllabus|schedule|section|subsection|subsubsection|exercises|solutions|reading-questions|references|glossary|worksheet|handout|homework|quiz|exam|backmatter|appendix|index|backmatter/colophon"/>
         <xsl:if test="$child-list">
             <ul>
                 <!-- visible id for element - needed for accessibility wiring -->
@@ -13848,7 +13914,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- and a book appendix are always at the same depth, parts or     -->
 <!-- not.  The "mainmatter" division is a fiction, so not rendered. -->
 
-<xsl:template match="article|book" mode="toc-item-list">
+<xsl:template match="article|book|course" mode="toc-item-list">
     <division>
         <xsl:apply-templates select="." mode="doc-manifest-division-attributes"/>
         <xsl:choose>
@@ -13886,7 +13952,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 </xsl:template>
 
 <!-- Every item that could be a TOC entry, mined from the schema. -->
-<xsl:template match="frontmatter|frontmatter/colophon|biography|dedication|acknowledgement|preface|contributors|part|chapter|section|subsection|subsubsection|exercises|solutions|reading-questions|references|glossary|worksheet|handout|backmatter|appendix|index|backmatter/colophon" mode="toc-item-list">
+<xsl:template match="frontmatter|frontmatter/colophon|biography|dedication|acknowledgement|preface|contributors|part|chapter|module|syllabus|schedule|section|subsection|subsubsection|exercises|solutions|reading-questions|references|glossary|worksheet|handout|homework|quiz|exam|backmatter|appendix|index|backmatter/colophon" mode="toc-item-list">
     <division>
         <xsl:apply-templates select="." mode="doc-manifest-division-attributes"/>
         <!-- Recurse into children divisions (if any)                 -->
@@ -15643,7 +15709,7 @@ TODO:
 <!-- A "page" that is to be laid out on more than one sheet says so    -->
 <!-- with a "data-pages" attribute, a number or "multiple", which the  -->
 <!-- print preview JavaScript reads once it can measure the content    -->
-<xsl:template match="worksheet/page|handout/page">
+<xsl:template match="worksheet/page|handout/page|homework/page|quiz/page|exam/page">
     <xsl:param name="heading-level"/>
     <xsl:variable name="page-count">
         <xsl:apply-templates select="." mode="sanitize-page-count"/>
