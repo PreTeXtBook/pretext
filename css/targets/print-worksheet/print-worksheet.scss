@@ -68,6 +68,13 @@ $light-colors: map.merge(
   palette.$colors,
   (
     "block-head-color": black,
+    // A block born as a knowl is laid out open, as part of the page, so its
+    // content has no panel of its own, however deeply it is nested.
+    "knowl-background": transparent,
+    "knowl-nested-1-background": transparent,
+    "knowl-nested-2-background": transparent,
+    "knowl-nested-3-background": transparent,
+    "knowl-nested-4-background": transparent,
   )
 );
 
@@ -494,6 +501,11 @@ article.printout {
 
 .onepage article::after {
   all: unset;
+}
+
+// With no panel around it, the content of a knowl lines up with the page.
+.onepage article.knowl__content {
+  padding: 0;
 }
 
 .onepage > .para:first-child,
