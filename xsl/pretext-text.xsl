@@ -1170,12 +1170,27 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:apply-templates select="*"/>
 </xsl:template>
 
+<!-- A "prelude" is before the heading of its block, -->
+<!-- and a "postlude" is after all the rest          -->
 <xsl:template match="&PROJECT-LIKE;|&OPENPROBLEM-LIKE;">
     <xsl:if test="preceding-sibling::*[not(self::title)]">
         <xsl:text>&#xa;</xsl:text>
     </xsl:if>
+    <xsl:if test="prelude">
+        <xsl:apply-templates select="prelude"/>
+        <xsl:text>&#xa;</xsl:text>
+    </xsl:if>
     <xsl:apply-templates select="." mode="block-heading"/>
-    <xsl:apply-templates select="introduction|statement|task|conclusion|&SOLUTION-LIKE;"/>
+    <!-- structured by "statement" or "task", or not at all -->
+    <xsl:apply-templates select="*[not(self::prelude or self::postlude)]"/>
+    <xsl:if test="postlude">
+        <xsl:text>&#xa;</xsl:text>
+        <xsl:apply-templates select="postlude"/>
+    </xsl:if>
+</xsl:template>
+
+<xsl:template match="prelude|postlude">
+    <xsl:apply-templates select="*"/>
 </xsl:template>
 
 <!-- A task is an item of a list, in the manner of "ol/li": its   -->
@@ -1302,11 +1317,13 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:apply-templates select="*"/>
 </xsl:template>
 
-<xsl:template match="&SOLUTION-LIKE;">
+<xsl:template match="&SOLUTION-LIKE;|&DISCUSSION-LIKE;">
     <!-- set off from a preceding statement -->
     <xsl:if test="preceding-sibling::*[not(self::title)]">
         <xsl:text>&#xa;</xsl:text>
     </xsl:if>
+    <!-- indented as its content is, within a "task" -->
+    <xsl:apply-templates select="." mode="item-indent"/>
     <xsl:call-template name="block-heading-line">
         <xsl:with-param name="heading">
             <xsl:apply-templates select="." mode="type-name"/>
