@@ -932,6 +932,20 @@
             Further, the <xref ref="common-chunking-options">chunking variable</xref> will be set to 0 to get a single html file, and svgs produced from generated assets will be embedded directly in the page.</p>
         </subsection>
 
+        <subsection xml:id="online-sage-server-options" label="online-sage-server-options">
+            <title>Sage Cell Server</title>
+            <idx><h>platform</h><h>HTML</h></idx>
+            <idx><h>sage-server</h><h>HTML</h></idx>
+            <idx><h>Sage Cell Server</h><h>choice of</h></idx>
+
+            <p>For a build hosted on a Runestone server (<xref ref="online-platform-options"/>), the<cd>
+                <cline>/publication/html/platform</cline>
+            </cd>element can have an attribute <attr>sage-server</attr> with values:<ul>
+                <li><c>runestone</c>: the default, Sage cells and Sage interactives use the Sage Cell Server of the Runestone server</li>
+                <li><c>public</c>: Sage cells and Sage interactives use the public Sage Cell Server, <c>sagecell.sagemath.org</c></li>
+            </ul>In a build not hosted on a Runestone server, Sage cells and Sage interactives use the public Sage Cell Server, and a value of <c>runestone</c> is replaced by <c>public</c>, with a message.  <xref ref="runestone-sage-server"/> explains how the Sage Cell Server of a Runestone server differs from the public Sage Cell Server.</p>
+        </subsection>
+
         <subsection xml:id="online-resource-host-options">
             <title>HTML Resources</title>
             <idx><h>resource hosting</h><h>HTML</h></idx>

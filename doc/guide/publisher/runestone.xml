@@ -138,6 +138,17 @@
         </ul></p>
     </section>
 
+    <section xml:id="runestone-sage-server" label="runestone-sage-server">
+        <title>Sage Cells on Runestone</title>
+        <idx><h>Sage Cell Server</h><h>Runestone</h></idx>
+
+        <p>A Sage cell sends its code to a Sage Cell Server, which runs the code and sends back the results (<xref ref="sage-cell-design"/>).  In a book hosted on a Runestone server, Sage cells and Sage interactives use the Sage Cell Server of the Runestone server by default: the code goes to the Runestone server, which passes the code on to the Sage Cell Server the Runestone server is configured to use.  Runestone Academy runs a Sage Cell Server for the books Runestone Academy hosts.</p>
+
+        <p>The Sage Cell Server of Runestone Academy reads nothing from the internet, while the public Sage Cell Server at <c>sagecell.sagemath.org</c> can read files from a fixed list of sites on the internet, among them GitHub and Dropbox.  So if the Sage code in your book reads data from a site on the internet, choose the public server, with the value <c>public</c> for the attribute<cd>
+            <cline>/publication/html/platform/@sage-server</cline>
+        </cd>in the publication file of your Runestone build (<xref ref="online-sage-server-options"/>).</p>
+    </section>
+
     <section xml:id="sec-the-author-interface">
         <title>The Author Interface</title>
         <subsection xml:id="author-interface-basics">
