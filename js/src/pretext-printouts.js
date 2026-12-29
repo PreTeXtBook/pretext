@@ -559,24 +559,15 @@ function adjustPrintoutPages(margins) {
     // spilled onto a new page instead of dragging the whole exercise along
     // as one unsplittable block. Then do the same for introductions (see
     // flattenIntroductionsIn); must run second so reading order stays correct.
-    // The authored pages are real page boxes already, so a row too tall for one
-    // is measured against the same budget a computed page is planned against.
-    const contentHeight = 1056 - (margins.top + margins.bottom);
+    // Nothing here re-plans the page breaks, which the author fixed.  A block
+    // too long for its page is cut by addSpilloverPages(), where the page is
+    // full.
     pages.forEach(page => {
         flattenTasksIn(page);
         flattenIntroductionsIn(page);
         flattenSolutionsIn(page);
-        // Last, so it sees the rows the three above have just made: a list
-        // inside a task only becomes splittable once that task is a row.
-        // Nothing here re-plans the page breaks -- the author fixed those --
-        // so the gain is that addSpilloverPages() can push part of an
-        // over-long list onto a spillover page instead of being handed one
-        // unsplittable row and giving up on it.  The same goes for an
-        // over-long solution, cut between its blocks once the lists are done.
-        flattenOversizedListsIn(page, contentHeight);
-        flattenOversizedBlocksIn(page, contentHeight);
     });
-    console.log("Moved all content before the first page and after the last page into the respective pages, and split nested tasks, introductions, solutions, and oversized lists and blocks for independent repagination.");
+    console.log("Moved all content before the first page and after the last page into the respective pages, and split nested tasks, introductions, and solutions for independent repagination.");
     // Last, so that a page laid out on several sheets is planned with the
     // content just moved into it, and from the rows just made.
     planPageGroups(margins);
@@ -665,6 +656,7 @@ function foldPageGroups(margins) {
         appendPageContent(pages[i - 1], contentChildren);
         page.remove();
     }
+    printout.querySelectorAll(':scope > .onepage').forEach(joinBlocksIn);
 }
 
 // Plan every page group again, from the heights its rows have now.  Content
@@ -723,7 +715,7 @@ function measureRows(printout, rows, margins) {
     // full and came out a third empty.  The error scales with how many rows a
     // page holds, so it went unnoticed while rows were whole exercises and
     // became glaring as soon as an over-long list was cut into one row per
-    // item (see flattenOversizedListsIn()).
+    // item (see cutLongBlocksIn()).
     printout.style.width = conservativePaperWidth + 'px';
     // Set the height of each workspace based on its data-space attribute
     setInitialWorkspaceHeights(printout);
@@ -751,15 +743,12 @@ function measureRows(printout, rows, margins) {
     measuringPage.style.height = 'auto';
     printout.appendChild(measuringPage);
     rows.forEach(row => measuringPage.appendChild(row));
-    // A row that is taller than a page cannot be placed whole, and gets clipped
-    // rather than broken.  Now that the rows are parked where their real
-    // rendered heights can be read, cut up the lists inside any such row, and
-    // then the blocks of any row still too tall, so there is something for a
-    // page break to fall between -- and re-read the rows, since doing so
-    // replaces one of them with several.  Both run, whatever the first returns.
-    const listsSplit = flattenOversizedListsIn(measuringPage, conservativeContentHeight);
-    const blocksSplit = flattenOversizedBlocksIn(measuringPage, conservativeContentHeight);
-    if (listsSplit || blocksSplit) {
+    // Now that the rows are parked where their real rendered heights can be
+    // read, cut up every long block, so there is something for a page break to
+    // fall between, and re-read the rows, since doing so replaces one of them
+    // with several.
+    const partHeights = cutLongBlocksIn(measuringPage, conservativeContentHeight);
+    if (partHeights.size > 0) {
         rows = [...measuringPage.children];
     }
     // Measure the footnote block here too, while the rows are parked in the
@@ -769,7 +758,7 @@ function measureRows(printout, rows, margins) {
     // Loop through the blocks and create a list of objects including the block, its height, and its workspace height.  Only include blocks that have height (this will remove autopermalinks, as desired).
     let blockList = [];
     for (const row of rows) {
-        let blockHeight = getElementTotalHeight(row);
+        const blockHeight = partHeights.has(row) ? partHeights.get(row) : getElementTotalHeight(row);
         // A currently-hidden hint/answer/solution row also measures zero
         // height, but unlike an autopermalink it's meaningful content that
         // may be revealed later -- it still needs a page to call home. Rows
@@ -806,8 +795,12 @@ function measureRows(printout, rows, margins) {
             // Set by flattenSolutionsIn() on the rows split out of a single
             // exercise or task, so findPageBreaks() can tell which rows want
             // to stay together on one page.  Undefined for rows that were
-            // never split out of anything.
-            group: row.dataset.blockGroup,
+            // never split out of anything.  Every part of a block that has been
+            // cut belongs to the group the block does.
+            group: authoredElementOf(row).dataset.blockGroup,
+            // The block this row is part of, which is the row itself unless the
+            // block has been cut (see cutLongBlocksIn()).
+            block: authoredElementOf(row),
             // A row that *is* a hoisted workspace, as opposed to one that
             // merely contains a workspace nested inside it.  Such a row is
             // pure blank writing space, so it must never be what a page
@@ -839,8 +832,8 @@ function measureRows(printout, rows, margins) {
 
 // Build the pages of a plan: one `.onepage` section for each entry of
 // `pageBreaks` (see findPageBreaks()), holding the rows of `blockList` that
-// the plan puts there.  The pages are returned in order, not yet in the
-// document.
+// the plan puts there.  Parts of a block that are on the same page are joined.
+// The pages are returned in order, not yet in the document.
 function buildPages(blockList, pageBreaks) {
     const pages = [];
     for (let i = 0; i < pageBreaks.length; i++) {
@@ -853,6 +846,7 @@ function buildPages(blockList, pageBreaks) {
         for (let j = start; j < end; j++) {
             pageDiv.appendChild(blockList[j].elem);
         }
+        joinBlocksIn(pageDiv);
         pages.push(pageDiv);
     }
     return pages;
@@ -924,6 +918,11 @@ function getPageContentBottom(page) {
     const pRect = layoutRect(page);
     const paddingBottom = parseFloat(getComputedStyle(page).paddingBottom) || 0;
     return pRect.bottom - paddingBottom;
+}
+
+// Where the content area of `page` starts, for the same reason.
+function getPageContentTop(page) {
+    return layoutRect(page).top + (parseFloat(getComputedStyle(page).paddingTop) || 0);
 }
 
 function pageOverflows() {
@@ -1035,6 +1034,7 @@ function unwrapOnepages() {
         }
         printout.removeChild(page);
     });
+    joinBlocksIn(printout);
 }
 
 function resetPrintoutPagination(margins) {
@@ -1083,6 +1083,24 @@ function isLegalSplit(contentChildren, index) {
   return !opensWithWorkspace && !splitsGroup;
 }
 
+// Cut `row`, a row of `page`, after as much of it as fits above
+// `contentBottom`, and return its continuation, or null if it cannot be cut
+// there.  With `atLeastOne`, for a row no page can hold, its first piece counts
+// as fitting whether it does or not, so that the rest can move on without it.
+function cutRowToFit(page, row, contentBottom, pageHeight, { atLeastOne = false } = {}) {
+  const pieces = piecesOfRow(page, row, pageHeight);
+  let fitting = pieces.findIndex(piece => piece.some(unit => layoutRect(unit).bottom > contentBottom));
+  if (fitting === -1) {
+    // Only the padding or margin that closes the row is over
+    fitting = pieces.length - 1;
+  }
+  if (fitting <= 0 && atLeastOne) {
+    fitting = 1;
+  }
+  if (fitting <= 0 || pieces.length < 2) return null;
+  return cutBlock(row, pieces[fitting][0]);
+}
+
 function addSpilloverPages(margins) {
   const printout = getPrintout();
   if (!printout) return;
@@ -1126,24 +1144,46 @@ function addSpilloverPages(margins) {
         break;
       }
     }
-    if (overflowStartIndex === -1) continue; // this page fits fine, leave it completely alone
-    if (overflowStartIndex === 0) {
-      // The very first row alone is already too tall to fit on any page —
-      // nothing we can do about that specific row. But if there are other
-      // rows after it, they shouldn't be trapped here too: move everything
-      // after the oversized first row onto a fresh page. Forced, so taken
-      // unconditionally rather than run through isLegalSplit() below --
-      // except that the fresh page still must not open with blank writing
-      // space, so any that follows the row stays here with it, squeezed as far
-      // as it will go, as findPageBreaks() keeps it with an oversized row.
-      if (contentChildren.length <= 1) continue; // truly nothing else to move
-      overflowStartIndex = 1;
-      let opening = openingWorkspaceIndex(contentChildren, overflowStartIndex);
-      while (opening !== -1) {
-        overflowStartIndex = opening + 1;
-        opening = openingWorkspaceIndex(contentChildren, overflowStartIndex);
+    if (overflowStartIndex === -1) {
+      // This page fits fine, so nothing has to leave it, but one added here may
+      // have room for the rest of the block it ends with.
+      if (page.classList.contains('spillover')) {
+        takeRestOfBlock(page, pages[i + 1], contentBottom);
       }
-      if (overflowStartIndex >= contentChildren.length) continue;
+      continue;
+    }
+    // The most any one row on this page could take
+    const contentTop = [...page.children].filter(el => isPageFurnitureEl(el) && !isPageTailEl(el))
+      .reduce((top, el) => top + getElementTotalHeight(el), getPageContentTop(page));
+    const pageHeight = contentBottom - contentTop;
+    // Move `continuation`, just cut from the row at `index`, and every row after it
+    const spillFrom = (continuation, index) => {
+      contentChildren.splice(index + 1, 0, continuation);
+      overflowStartIndex = index + 1;
+    };
+    if (overflowStartIndex === 0) {
+      // The very first row alone is already too tall to fit on any page, so the
+      // only thing for it is to cut it, if it can be.
+      const continuation = cutRowToFit(page, contentChildren[0], contentBottom, pageHeight, { atLeastOne: true });
+      if (continuation) {
+        spillFrom(continuation, 0);
+      } else {
+        // If there are other rows after it, they shouldn't be trapped here
+        // too: move everything after the oversized first row onto a fresh page.
+        // Forced, so taken unconditionally rather than run through
+        // isLegalSplit() below -- except that the fresh page still must not
+        // open with blank writing space, so any that follows the row stays
+        // here with it, squeezed as far as it will go, as findPageBreaks()
+        // keeps it with an oversized row.
+        if (contentChildren.length <= 1) continue; // truly nothing else to move
+        overflowStartIndex = 1;
+        let opening = openingWorkspaceIndex(contentChildren, overflowStartIndex);
+        while (opening !== -1) {
+          overflowStartIndex = opening + 1;
+          opening = openingWorkspaceIndex(contentChildren, overflowStartIndex);
+        }
+        if (overflowStartIndex >= contentChildren.length) continue;
+      }
     } else {
       // This is the runtime counterpart of the rules findPageBreaks() applies
       // when it plans pages from scratch, and it has to enforce them too: a
@@ -1155,11 +1195,21 @@ function addSpilloverPages(margins) {
       // Retreat to the nearest legal split. Bounded at 0, not 1: a split
       // right at index 1 is exactly as capable of being illegal as any
       // other candidate, and has to be checked like every other one.
-      let candidate = overflowStartIndex;
+      const firstOver = overflowStartIndex;
+      let candidate = firstOver;
       while (candidate > 0 && !isLegalSplit(contentChildren, candidate)) {
         candidate--;
       }
-      if (candidate > 0) {
+      // Splitting there leaves everything below it blank.  When that is too
+      // much, or there is no such split, end the page inside the row that does
+      // not fit instead, if it can be cut.
+      const gap = candidate > 0 ? contentBottom - layoutRect(contentChildren[candidate]).top : Infinity;
+      const continuation = gap > BLOCK_BREAK_GAP_PAGES * pageHeight
+        ? cutRowToFit(page, contentChildren[firstOver], contentBottom, pageHeight)
+        : null;
+      if (continuation) {
+        spillFrom(continuation, firstOver);
+      } else if (candidate > 0) {
         overflowStartIndex = candidate;
       } else {
         // No legal split before the overflow point -- likely an oversized
@@ -1167,9 +1217,15 @@ function addSpilloverPages(margins) {
         // can never get past. Search forward instead for the next legal
         // boundary, so at least what follows the group lands on a fresh
         // page, and the group gets a page of its own to be squeezed onto.
-        candidate = overflowStartIndex + 1;
+        candidate = firstOver + 1;
         while (candidate < contentChildren.length && !isLegalSplit(contentChildren, candidate)) {
           candidate++;
+        }
+        const groupHeight = contentChildren.slice(0, candidate)
+          .reduce((height, row) => height + getUnsqueezableHeight(row), 0);
+        if (groupHeight > pageHeight && openingWorkspaceIndex(contentChildren, firstOver) === -1) {
+          // No squeezing will fit the group on a page, so it has to be split.
+          candidate = firstOver;
         }
         if (candidate >= contentChildren.length) {
           // No legal split in either direction: one group, too tall for a
@@ -1198,6 +1254,37 @@ function addSpilloverPages(margins) {
     pages.splice(i + 1, 0, newPage); // let the loop also check the new page for cascading overflow
   }
 
+  rebuildPageFurniture();
+}
+
+// For each page that has given up the part of a block it opened with, the first
+// element of that part, which is where to cut the block to give it back.
+const surrenderedParts = new WeakMap();
+
+// A page planned to end inside a block may have the part before the break moved
+// off it, onto the spillover page `page`, while the part after the break still
+// opens `nextPage`.  There is then no reason to break the block, and each part
+// could be left nearly alone on a page, so join the two on `page` if they fit
+// above `contentBottom`.  Only a page with something else to show gives up its
+// part, and only if what is left may start a page.  collapseSpilloverPages()
+// undoes this.
+function takeRestOfBlock(page, nextPage, contentBottom) {
+  if (!nextPage) return;
+  const part = [...page.children].filter(c => !isPageFurnitureEl(c)).pop();
+  const nextRows = [...nextPage.children].filter(c => !isPageFurnitureEl(c));
+  const rest = nextRows[0];
+  if (!rest || !isContinuationOf(rest, part)) return;
+  if (nextRows.length < 2 || !isLegalSplit(nextRows, 1)) return;
+  // A continuation carries no group of its own, so ask the block it came from
+  const group = authoredElementOf(rest).dataset.blockGroup;
+  if (group && nextRows[1].dataset.blockGroup === group) return;
+  if (layoutRect(part).bottom + getElementTotalHeight(rest) > contentBottom) return;
+  let first = rest;
+  while (authoredElements.has(first)) {
+    first = first.firstElementChild;
+  }
+  surrenderedParts.set(nextPage, first);
+  joinBlockParts(part, rest);
   rebuildPageFurniture();
 }
 
@@ -1245,188 +1332,79 @@ function collapseSpilloverPages(margins) {
     page.remove();
   }
 
+  const plannedPages = [...printout.querySelectorAll(':scope > .onepage')];
+  plannedPages.forEach(joinBlocksIn);
+  // Give back what takeRestOfBlock() took.
+  plannedPages.forEach((page, i) => {
+    const first = surrenderedParts.get(page);
+    if (!first) return;
+    surrenderedParts.delete(page);
+    const row = [...plannedPages[i - 1].children].find(child => child.contains(first));
+    page.prepend(cutBlock(row, first));
+  });
   rebuildPageFurniture();
-}
-
-// Lists //
-
-// Pagination places whole rows, so a list can only break across a page
-// boundary if it is several rows.  Splitting one is destructive in ways that
-// matter -- the pieces leave the block that held them, so a list inside a
-// decorated block (an "objectives" panel, say) loses that decoration, and a
-// list the reader sees as one thing becomes several -- so it is done only for
-// a list that cannot fit on a page whole, where the alternative is not an
-// intact list but a clipped one.  Everything below is reached only from
-// flattenOversizedListsIn(), which applies that test.
-
-// The element that starts each piece a list is cut into: every item of an
-// ol/ul, and every term of a dl (whose items the XSL renders as a <dt>/<dd>
-// pair, which has to stay together).
-function isListChunkStart(elem, list) {
-    return list.tagName === 'DL' ? elem.tagName === 'DT' : elem.tagName === 'LI';
-}
-
-// Whether `elem` is a list element at all.
-function isListEl(elem) {
-    return elem.tagName === 'OL' || elem.tagName === 'UL' || elem.tagName === 'DL';
-}
-
-// The lists in `row` that may be cut up.  Nested lists are left to their
-// outermost ancestor, which takes them along inside whichever item holds them;
-// a list laid out in columns is left alone entirely, since cutting it into
-// single-item lists would throw the columns away.
-//
-// The row may *be* a list rather than contain one -- flattenIntroductionsIn()
-// hoists an introduction's children up to be rows in their own right, and a
-// list among them arrives here as a top-level row -- and querySelectorAll, which
-// looks only at descendants, does not see that case at all.
-function splittableListsIn(row) {
-    const candidates = isListEl(row) ? [row] : [...row.querySelectorAll('ol, ul, dl')];
-    return candidates.filter(list =>
-        !list.closest('.sidebyside') &&
-        !(list !== row && list.parentElement.closest('ol, ul, dl')) &&
-        ![...list.classList].some(cls => /^cols\d+$/.test(cls))
-    );
-}
-
-// Cut `list` into one list per item and hoist the pieces out to be top-level
-// rows of `container`, immediately after the row `child` that held it, so that
-// pagination can weigh -- and break between -- each item on its own.
-//
-// Each piece is a list element of its own, cloned from the original's tag and
-// classes rather than an <li> hoisted bare, so an item keeps its marker and its
-// indentation; an ordered list's pieces carry `start`, so the numbering runs on
-// through the break instead of restarting at 1 on every page.
-//
-// Whatever followed the list inside `child` has to come out too, at every level
-// between the two.  Otherwise it stays behind inside `child` -- which is still
-// a row *above* the pieces just hoisted -- and a closing sentence after a list
-// would be rendered before the list it closes.  Only elements are taken: in
-// this HTML every run of text is inside a .para of its own, and a bare text
-// node hoisted to be a row would be stray inline content in a page box.
-function hoistListOut(container, child, list) {
-    // When the row *is* the list there is no block around it to come out of,
-    // so the pieces stand exactly where it stood and inherit its classes --
-    // including whatever indent it was carrying -- by the clone below.
-    const isRowItself = list === child;
-    // Read before anything moves; see depthClassForRowOut().
-    const depthClass = isRowItself ? null : depthClassForRowOut(child);
-    // Collected bottom-up, which is reading order: everything after the list
-    // itself, then everything after the wrapper that held the list, and so on
-    // out to `child`.
-    const tail = [];
-    for (let node = list; node !== child; node = node.parentElement) {
-        for (let sib = node.nextElementSibling; sib; sib = sib.nextElementSibling) {
-            tail.push(sib);
-        }
-    }
-    const pieces = [];
-    let piece = null;
-    // `start` counts items, not children, so a dl's <dd> must not advance it.
-    let itemNumber = parseInt(list.getAttribute('start'), 10) || 1;
-    for (const item of [...list.children]) {
-        if (isListChunkStart(item, list) || piece === null) {
-            piece = document.createElement(list.tagName);
-            piece.className = list.className;
-            piece.classList.add('split-list');
-            if (list.tagName === 'OL') {
-                piece.setAttribute('start', String(itemNumber));
-            }
-            itemNumber++;
-            pieces.push(piece);
-        }
-        piece.appendChild(item);
-    }
-    if (pieces.length === 0) return;
-    // The first piece stays where the list was, rather than being hoisted with
-    // the rest.  It keeps the block it came from non-empty, so a heading that
-    // introduces the list -- an exercise number, typically -- cannot be left
-    // stranded at the foot of a page with the list it belongs to starting on
-    // the next one.  When the row is the list itself this simply puts the first
-    // piece in the row's own place.
-    list.parentNode.insertBefore(pieces[0], list);
-    list.remove();
-    if (!isRowItself) {
-        // The block now holds one item of a list that runs on outside it, so
-        // its own decoration -- a panel border, a tinted background -- would be
-        // drawn around that single item and read as though the list ended
-        // there.  The print stylesheet drops it; see `.split-block`.
-        child.classList.add('split-block');
-    }
-    let anchor = isRowItself ? pieces[0] : child;
-    for (const row of [...pieces.slice(1), ...tail]) {
-        container.insertBefore(row, anchor.nextSibling);
-        if (depthClass) {
-            row.classList.add(depthClass);
-        }
-        anchor = row;
-    }
-}
-
-// Split up the lists inside any row of `container` that is taller than a page.
-//
-// Such a row cannot be placed whole however the breaks fall: findPageBreaks()
-// hands it a page of its own and addSpilloverPages() declines to touch it, and
-// then `overflow: hidden` on the page box silently cuts off everything past the
-// bottom of the sheet.  A list can be broken up with the least loss, so it is
-// tried first; whatever is still too tall afterward is cut between its blocks
-// by flattenOversizedBlocksIn().
-//
-// Returns whether anything moved, since the caller has to re-read its rows and
-// measure again if so.
-function flattenOversizedListsIn(container, pageHeight) {
-    let split = false;
-    for (const child of [...container.children]) {
-        if (getElementTotalHeight(child) <= pageHeight) continue;
-        const lists = splittableListsIn(child);
-        if (lists.length === 0) continue;
-        // Innermost-last, so hoisting one cannot invalidate the position of
-        // another still to be done: each hoist only moves nodes at or after
-        // `list`, and taking the last one first leaves the earlier ones, and
-        // the ancestors they hang off, exactly where they were.
-        for (let i = lists.length - 1; i >= 0; i--) {
-            hoistListOut(container, child, lists[i]);
-        }
-        split = true;
-    }
-    return split;
 }
 
 // Blocks //
 
-// A row that is still taller than a page once its lists are cut up is most
-// often a long hint, answer, or solution: a run of paragraphs and displayed
-// mathematics with no list in it at all, and so nothing for the list splitting
-// above to take hold of.  The same remedy applies one level up.  The row is cut
-// between its blocks into one row per block, each wrapped in a copy of the
-// elements that held it, so that pagination can break between any two of them.
+// A long block -- an example of several paragraphs, a theorem with a long
+// statement, a hint, answer, or solution -- is one row, and a row is placed on
+// a page whole.  Kept so, it leaves a gap at the foot of the page before it as
+// tall as itself, less a line, and when it is taller than a page it does not
+// fit anywhere.  So a page may end inside such a block, between two of the
+// blocks it holds: cutBlock() parts it there into two rows, the second wrapped
+// in a copy of the elements that held it, and joinBlockParts() puts the two
+// back together.
 //
 // A copy is shallow, so it carries every class of the element it copies.  That
-// is what lets a piece go on being treated as the hint, answer, or solution it
-// came out of: applySolutionVisibility() finds every piece by the type's class
+// is what lets a part go on being treated as the hint, answer, or solution it
+// came out of: applySolutionVisibility() finds every part by the type's class
 // and hides or reveals them together, the print stylesheet sets each in the
 // same type and with the same indent, and the same class-scoped rules the
 // original obeys -- such as `.knowl__content .para` -- reach the content inside.
+//
+// A block is only ever left in parts where a page ends between them.  While
+// pages are planned, every long block is cut everywhere it could be (see
+// cutLongBlocksIn()), so that the planner can weigh each place, and the parts
+// that end up on one page are joined as the page is built.  When something on
+// a finished page grows -- a solution is revealed, the reader picks larger
+// text -- addSpilloverPages() cuts a block just where its page is full, and
+// collapseSpilloverPages() joins it again.
+
+// How much room at the foot of a page is worth ending the page inside a block
+// to fill, as a part of the height of a page.  Less than this is left blank,
+// and the block kept whole on the next page.  This is also how tall a block has
+// to be before it is long enough to cut, since cutting a shorter one could
+// never fill as much.
+const BLOCK_BREAK_GAP_PAGES = 0.2;
 
 // The elements a cut may be made inside of: blocks that are nothing more than a
 // stack of other blocks, so that cutting between two of them loses nothing but
 // the decoration around the whole.  `.born-hidden-knowl > div` is the plain
 // wrapper rewriteSolutions() puts around a knowl's body.  A list may be cut
-// between its items, as hoistListOut() cuts it, but an item may not be cut
-// inside, since its continuation would be drawn with a marker of its own.
+// between its items, but an item may not be cut inside, since its continuation
+// would be drawn with a marker of its own.
 // A description list is cut ahead of a term, never between a term and its
 // description (see blockPiecesFrom()).
-// Anything not named here -- a table, a figure, a side-by-side, a display of
-// mathematics -- is moved whole or not at all.
+// Anything not named here or in OVERSIZED_BLOCK_SELECTOR -- a table, a figure, a
+// side-by-side, a display of mathematics -- is moved whole or not at all.
 const SPLITTABLE_BLOCK_SELECTOR = 'article, .born-hidden-knowl, .born-hidden-knowl > div, .solution-like, .knowl__content, .para.logical, ol, ul, dl';
 
-// Whether a cut may be made inside `element`.  Excluded for the same reasons
-// as in splittableListsIn(): a side-by-side panel is laid out against the
-// others, and a list in columns would lose them.  An element holding text of
-// its own, outside any child, cannot be cut either: its children could move,
-// but the text could not move with them, and would end up out of order.
-function isSplittableBlock(element) {
-    return element.matches(SPLITTABLE_BLOCK_SELECTOR) &&
+// More elements that are only a stack of other blocks, but which a reader takes
+// in as a unit: a quotation, a conclusion, a group of exercises, a named list.
+// A cut is made inside one of these only when it is taller than a page, since
+// whatever runs past the foot of a page is lost when it is printed.
+const OVERSIZED_BLOCK_SELECTOR = 'blockquote, .conclusion, .exercisegroup, .exercisegroup-exercises, figure.list, .named-list-content';
+
+// Whether a cut may be made inside `element`.  Must be called with `element`
+// shown, since it may measure.  A side-by-side panel is laid out against the
+// others, and a list in columns would lose them, so neither is cut.
+// An element holding text of its own, outside any child, cannot be cut either:
+// its children could move, but the text could not move with them, and would end
+// up out of order.
+function isSplittableBlock(element, pageHeight) {
+    return (element.matches(SPLITTABLE_BLOCK_SELECTOR) ||
+            (element.matches(OVERSIZED_BLOCK_SELECTOR) && getUnsqueezableHeight(element) > pageHeight)) &&
         !element.closest('.sidebyside') &&
         ![...element.classList].some(className => /^cols\d+$/.test(className)) &&
         ![...element.childNodes].some(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim() !== '');
@@ -1440,44 +1418,28 @@ function getUnsqueezableHeight(element) {
     return getElementTotalHeight(element) - getElemSqueezableHeight(element);
 }
 
-// Run `measure` with `row` shown, if it is a hint, answer, or solution that is
-// hidden at the moment, and hand back what it returns.
+// How tall `row`, a row of `container`, may be before a page may end inside it.
 //
-// Pages are planned with every hint, answer, and solution hidden (see
-// rewriteSolutions()), and a hidden row measures nothing at all, so it would
-// never be found too tall -- yet that row is exactly what overflows the page
-// once the reader reveals it.  So such a row is measured as it will be when
-// shown, and cut then if need be, with its pieces hidden along with it.  A
-// reveal then only has to choose between rows that already exist, which is
-// what addSpilloverPages() does.
-//
-// The row is not the only element that may be carrying `hidden`: once the
-// reader has hidden a type, applySolutionVisibility() has put the class on
-// every `div` of that type, the `.knowl__content` inside the row included.
-// Every one of them in the row is shown for the measurement, or the row would
-// measure as its heading alone.
-function measureAsShown(row, measure) {
-    const solutionTypes = '.hint, .answer, .solution';
-    const hidden = row.matches(solutionTypes)
-        ? [row, ...row.querySelectorAll(solutionTypes)].filter(element => element.classList.contains('hidden'))
-        : [];
-    hidden.forEach(element => element.classList.remove('hidden'));
-    try {
-        return measure();
-    } finally {
-        hidden.forEach(element => element.classList.add('hidden'));
-    }
+// A question is read again and again while it is answered, so one with writing
+// space, its own or in a row of the same group, stays whole unless no page can
+// hold it.  Its hints, answers, and solutions are in that group too, but are
+// only read, so they are cut like any other block.
+function wholeBlockLimit(container, row, pageHeight) {
+    const group = row.classList.contains('solution-like') ? undefined : row.dataset.blockGroup;
+    const hasWorkspace = workspaceDivsIn(row).length > 0 ||
+        (group && [...container.children].some(other => other.dataset.blockGroup === group && isWorkspaceRow(other)));
+    return hasWorkspace ? pageHeight : BLOCK_BREAK_GAP_PAGES * pageHeight;
 }
 
 // The blocks `element` is to be cut between, in document order: each of its
-// children, except that one which is itself too tall for a page is cut between
+// children, except that one which is itself taller than `limit` is cut between
 // its own children in turn, as far down as isSplittableBlock() allows.  Must be
 // called with `element` shown, since it measures.
-function blockUnitsIn(element, pageHeight) {
+function blockUnitsIn(element, limit, pageHeight) {
     const units = [];
     for (const child of element.children) {
-        if (getUnsqueezableHeight(child) > pageHeight && isSplittableBlock(child)) {
-            units.push(...blockUnitsIn(child, pageHeight));
+        if (getUnsqueezableHeight(child) > limit && isSplittableBlock(child, pageHeight)) {
+            units.push(...blockUnitsIn(child, limit, pageHeight));
         } else {
             units.push(child);
         }
@@ -1486,8 +1448,9 @@ function blockUnitsIn(element, pageHeight) {
 }
 
 // Whether `element` is a heading, which must never be the last thing on a page.
+// The title of a named list is a `figcaption` ahead of its items.
 function isHeading(element) {
-    return /^H[1-6]$/.test(element.tagName) || element.classList.contains('heading');
+    return /^H[1-6]$/.test(element.tagName) || element.tagName === 'FIGCAPTION' || element.classList.contains('heading');
 }
 
 // Gather `units` into the pieces a row is cut into, each an array of the units
@@ -1522,178 +1485,192 @@ function blockPiecesFrom(units) {
     return pieces;
 }
 
-// A copy of `element` to hold part of what it held.  The copy gives up the
-// identification value, which belongs to `element` alone, and the
-// `data-block-group` stamp: a piece after the first is free to start a page,
-// which flattenSolutionsIn() would forbid between two rows of one group.
+// The pieces `row`, a row of `container`, may be cut into: none when it has to
+// stay whole.  A hidden row takes no room, and is never cut.
+function piecesOfRow(container, row, pageHeight) {
+    if (!isSplittableBlock(row, pageHeight)) return [];
+    const limit = wholeBlockLimit(container, row, pageHeight);
+    if (getUnsqueezableHeight(row) <= limit) return [];
+    const pieces = blockPiecesFrom(blockUnitsIn(row, limit, pageHeight));
+    return pieces.length > 1 ? pieces : [];
+}
+
+// The element each copy made by cutBlock() was copied from: always the element
+// as authored, however many times a part of it has been cut again.
+const authoredElements = new WeakMap();
+
+function authoredElementOf(element) {
+    return authoredElements.get(element) || element;
+}
+
+// For each continuation cutBlock() has made, the margins it had to hold in
+// place, as [element, property, inline value before], for joinBlockParts().
+const heldMargins = new WeakMap();
+
+// A copy of `element` to hold the part of it that comes after a cut.  The copy
+// gives up the identification value, which belongs to `element` alone, and the
+// `data-block-group` stamp: a part after the first is free to start a page,
+// which isLegalSplit() would forbid between two rows of one group.
 function partialCopyOf(element) {
     const copy = element.cloneNode(false);
     copy.removeAttribute('id');
     delete copy.dataset.blockGroup;
+    authoredElements.set(copy, authoredElementOf(element));
     return copy;
 }
 
-// Cut `row` into `pieces` (see blockPiecesFrom()) and set the pieces after the
-// first in `container` immediately after it, as rows of their own.  The first
-// piece is left in `row`, as hoistListOut() leaves the first piece of a list,
-// so that the row keeps its place, its heading, and its group, and with them a
-// question keeps the start of its solution.
+// Cut `row` in two just before `unit`, one of the elements inside it (see
+// blockPiecesFrom()), and return the new row, its continuation, which goes in
+// immediately after it.  What comes before `unit` is left where it is, so the
+// row keeps its place, its heading, and its group, and with them a question
+// keeps the start of its solution.
 //
-// Each later piece is a copy of `row`, marked `split-continuation`, holding a
-// copy of every element between `row` and the piece's own units, so that a
-// unit cut out from deep inside -- a paragraph from inside a knowl's content --
-// sits at the same depth and under the same classes as before.  An ordered
-// list among those copies carries `start`, so its numbering runs on.
+// The continuation is a copy of `row`, marked `split-continuation`, holding a
+// copy of every element between `row` and `unit`, so that a paragraph from
+// inside a knowl's content, say, sits at the same depth and under the same
+// classes as before.  An ordered list among those copies carries `start`, so
+// its numbering runs on.  `row` is marked `split-continued`.  The stylesheet
+// drops the decoration of both, since a border drawn around one part would read
+// as though the block ended there.
 //
-// An element that is cut gives up its vertical margins and padding where it
-// is cut: the part before the cut those at its bottom, and the part after it
-// those at its top.  They belong to the start and the end of the whole
-// element, and whole it had only one of each; kept on every part, they would
-// open a gap at every cut, as wide as every element cut there put together.
-// This leaves the space at a cut to the margins of the units on either side of
-// it.  They are set inline, since only this knows which parts are cut, and
-// since a rule in the stylesheet would have to outweigh whatever rule gives
-// each such element its margin or padding.
+// An element that is cut gives up its vertical margins and padding where it is
+// cut: the part before the cut those at its bottom, and the part after it those
+// at its top.  They belong to the start and the end of the whole element, and
+// whole it had only one of each.  They are set inline, since only this knows
+// which parts are cut, and since a rule in the stylesheet would have to
+// outweigh whatever rule gives each such element its margin or padding.
 //
-// The units keep the margins they had.  A unit that opens a continuation is the
+// The contents keep the margins they had.  One that opens a continuation is the
 // first child of a copy, and one left to close a part is its last, and the
 // stylesheet has rules for such children -- no margin above the first block of
 // an `article`, say -- that would close up a gap between two blocks which were
-// never first or last where they were authored.  So each unit's margins are
-// read before anything moves, and held inline wherever the move changes them.
-//
-// `row` and its copies are marked `split-block`, for the reason hoistListOut()
-// gives: a decoration drawn around one piece would read as though the block
-// ended there.
-function hoistBlockPiecesOut(container, row, pieces) {
-    row.classList.add('split-block');
-    // Read before anything moves, as hoistListOut() reads its own numbering.
-    const itemNumbers = new Map();
-    const orderedLists = [...row.querySelectorAll('ol')];
-    if (row.tagName === 'OL') {
-        orderedLists.push(row);
+// never first or last where they were authored.  So the margins are read before
+// anything moves, and held inline wherever the move changes them.
+function cutBlock(row, unit) {
+    // Cutting just inside the start of an element would leave an empty box
+    // behind, so cut ahead of the element instead.
+    let first = unit;
+    while (first.parentElement !== row && !first.previousElementSibling) {
+        first = first.parentElement;
     }
-    for (const list of orderedLists) {
-        let itemNumber = parseInt(list.getAttribute('start'), 10) || 1;
-        for (const item of list.children) {
-            if (item.tagName === 'LI') {
-                itemNumbers.set(item, itemNumber++);
-            }
+    const margins = [];
+    for (let element = first.parentElement; ; element = element.parentElement) {
+        for (const child of element.children) {
+            const style = getComputedStyle(child);
+            margins.push([child, 'marginTop', style.marginTop], [child, 'marginBottom', style.marginBottom]);
         }
+        if (element === row) break;
     }
-    // The margins every unit has where it was authored.
-    const authoredMargins = new Map();
-    for (const unit of pieces.flat()) {
-        const style = getComputedStyle(unit);
-        authoredMargins.set(unit, {top: style.marginTop, bottom: style.marginBottom});
-    }
-    // Every element a unit was taken out of, so that any left empty can be
-    // removed from `row` afterward rather than left behind as a stray box.
-    const emptied = new Set();
-    // For each element cut so far, its part in the latest piece to hold any of
-    // it, which is the part that gives up its bottom margin and padding when
-    // the element is cut again; and its part in the first piece after the
-    // original, which takes those at the top back should the original turn out
-    // to be emptied.
-    //
-    // Each part is copied from the part before it, and before that part gives
-    // up its bottom margin and padding, so that those the element had to begin
-    // with are carried along to whichever part turns out to be the last.
-    const lastPartOf = new Map();
-    const firstCopyOf = new Map();
-    const continuationOf = element => {
-        const previousPart = lastPartOf.get(element) || element;
-        const copy = partialCopyOf(previousPart);
-        previousPart.style.marginBottom = '0';
-        previousPart.style.paddingBottom = '0';
+    // Work outward from the cut, copying each element that is cut, and moving
+    // into the copy the copy just made inside it and all that follows.
+    let continuation = null;
+    const cutElements = new Set();
+    for (let element = first.parentElement, inner = first; ; inner = element, element = element.parentElement) {
+        const copy = partialCopyOf(element);
+        const moving = [];
+        for (let node = continuation ? inner.nextSibling : inner; node; node = node.nextSibling) {
+            moving.push(node);
+        }
+        if (element.tagName === 'OL') {
+            const itemsBefore = [...element.children].filter(item => item.tagName === 'LI' && !moving.includes(item)).length;
+            // An item is never cut inside, so none is on both sides
+            copy.setAttribute('start', String((parseInt(element.getAttribute('start'), 10) || 1) + itemsBefore));
+        }
+        if (continuation) copy.appendChild(continuation);
+        copy.append(...moving);
+        element.style.marginBottom = '0';
+        element.style.paddingBottom = '0';
         copy.style.marginTop = '0';
         copy.style.paddingTop = '0';
-        lastPartOf.set(element, copy);
-        if (!firstCopyOf.has(element)) {
-            firstCopyOf.set(element, copy);
+        cutElements.add(element);
+        continuation = copy;
+        if (element === row) break;
+    }
+    row.classList.add('split-continued');
+    continuation.classList.add('split-continuation');
+    row.after(continuation);
+    const held = [];
+    for (const [element, property, authored] of margins) {
+        if (cutElements.has(element)) continue;
+        if (getComputedStyle(element)[property] !== authored) {
+            held.push([element, property, element.style[property]]);
+            element.style[property] = authored;
         }
-        return copy;
+    }
+    heldMargins.set(continuation, held);
+    return continuation;
+}
+
+// Whether `row` is the part of a block that comes right after `previous`, given
+// that the two are next to each other.
+function isContinuationOf(row, previous) {
+    return !!previous && row.classList.contains('split-continuation') &&
+        authoredElementOf(row) === authoredElementOf(previous);
+}
+
+// Undo cutBlock(): put `continuation` back on the end of `part`, the part of the
+// same block just before it.
+function joinBlockParts(part, continuation) {
+    const join = (before, after) => {
+        const last = before.lastElementChild;
+        const first = after.firstElementChild;
+        // An element cut in turn is the last thing in one and the first in the other
+        if (last && first && authoredElements.has(first) && authoredElementOf(first) === authoredElementOf(last)) {
+            join(last, first);
+        }
+        before.append(...after.childNodes);
+        // `after` was copied before `before` gave these up
+        before.style.marginBottom = after.style.marginBottom;
+        before.style.paddingBottom = after.style.paddingBottom;
+        after.remove();
     };
-    let anchor = row;
-    for (const piece of pieces.slice(1)) {
-        // Each element between `row` and the units, mapped to its copy in this
-        // piece.  A copy is made the first time a unit needs it, and attached
-        // to the copy of its own parent, so that the copies come out nested,
-        // and in order, exactly as the elements they copy were.
-        const copies = new Map();
-        const continuation = continuationOf(row);
-        continuation.classList.add('split-continuation');
-        copies.set(row, continuation);
-        const copyOf = element => {
-            if (!copies.has(element)) {
-                const copy = continuationOf(element);
-                copyOf(element.parentElement).appendChild(copy);
-                copies.set(element, copy);
-            }
-            return copies.get(element);
-        };
-        for (const unit of piece) {
-            const parent = unit.parentElement;
-            copyOf(parent).appendChild(unit);
-            emptied.add(parent);
-        }
-        for (const copy of copies.values()) {
-            const firstItem = copy.firstElementChild;
-            if (copy.tagName === 'OL' && firstItem && itemNumbers.has(firstItem)) {
-                copy.setAttribute('start', String(itemNumbers.get(firstItem)));
-            }
-        }
-        container.insertBefore(continuation, anchor.nextSibling);
-        anchor = continuation;
+    join(part, continuation);
+    for (const [element, property, value] of heldMargins.get(continuation) || []) {
+        element.style[property] = value;
     }
-    // An element emptied this way was never cut at all: everything it held went
-    // on into later pieces, so its first copy is where it really starts, and
-    // gets back the top margin and padding that were given up above -- whatever
-    // the element itself had, which is nothing inline unless an earlier cut put
-    // it there.
-    for (const element of emptied) {
-        let node = element;
-        while (node && node !== row && node.parentElement && node.children.length === 0 && node.textContent.trim() === '') {
-            const parent = node.parentElement;
-            node.remove();
-            if (firstCopyOf.has(node)) {
-                firstCopyOf.get(node).style.marginTop = node.style.marginTop;
-                firstCopyOf.get(node).style.paddingTop = node.style.paddingTop;
-            }
-            node = parent;
-        }
+    // Unless another part follows on a later page, this one now ends the block
+    if (!continuation.classList.contains('split-continued')) {
+        part.classList.remove('split-continued');
     }
-    for (const [unit, authored] of authoredMargins) {
-        const style = getComputedStyle(unit);
-        if (style.marginTop !== authored.top) {
-            unit.style.marginTop = authored.top;
-        }
-        if (style.marginBottom !== authored.bottom) {
-            unit.style.marginBottom = authored.bottom;
+}
+
+// Join every two parts of one block that are next to each other in `container`.
+function joinBlocksIn(container) {
+    let previous = null;
+    for (const row of [...container.children]) {
+        if (isContinuationOf(row, previous)) {
+            joinBlockParts(previous, row);
+        } else {
+            previous = row;
         }
     }
 }
 
-// Cut up any row of `container` that is still taller than a page once its
-// lists are cut up (see flattenOversizedListsIn(), which has to run first), so
-// that pagination has somewhere to break inside it.  Hidden hints, answers,
-// and solutions are measured as they will be when shown (see measureAsShown()).
+// Cut every long block among the rows of `container` everywhere it may be cut,
+// so that pagination has somewhere to break inside it.
 //
-// Returns whether anything moved, since the caller has to re-read its rows and
-// measure again if so.
-function flattenOversizedBlocksIn(container, pageHeight) {
-    let split = false;
+// Returns a map from each part made to the height it takes up in the block, for
+// the caller to plan with, and empty if nothing was cut.  A part measured by
+// itself would come out taller, since the margins on either side of a cut
+// collapse together only once the parts are joined.  So the block is measured
+// before it is cut: a part runs from the foot of the part before it to its own,
+// the first from the top of the block and the last to the end of it.
+function cutLongBlocksIn(container, pageHeight) {
+    const heights = new Map();
     for (const child of [...container.children]) {
-        if (!isSplittableBlock(child)) continue;
-        const pieces = measureAsShown(child, () => {
-            if (getUnsqueezableHeight(child) <= pageHeight) return [];
-            return blockPiecesFrom(blockUnitsIn(child, pageHeight));
+        const pieces = piecesOfRow(container, child, pageHeight);
+        if (pieces.length === 0) continue;
+        const total = getElementTotalHeight(child);
+        const top = layoutRect(child).top - parseFloat(getComputedStyle(child).marginTop);
+        const feet = pieces.map(piece => Math.max(...piece.map(unit => layoutRect(unit).bottom)) - top);
+        feet[feet.length - 1] = total;
+        let part = child;
+        pieces.forEach((piece, i) => {
+            if (i > 0) part = cutBlock(part, piece[0]);
+            heights.set(part, feet[i] - (i > 0 ? feet[i - 1] : 0));
         });
-        if (pieces.length < 2) continue;
-        hoistBlockPiecesOut(container, child, pieces);
-        split = true;
     }
-    return split;
+    return heights;
 }
 
 // Footnotes //
@@ -2168,6 +2145,8 @@ function getElemSqueezableHeight(elem) {
 //                   content beside it (see getElemSqueezableHeight())
 //   splitsGroup     true when the break after row j separates a question from
 //                   its own solutions or workspace
+//   splitsBlock     true when the break after row j falls inside a block, between
+//                   two parts of it (see cutLongBlocksIn())
 //   isLastPage      true when this page ends the printout, so the room left at
 //                   its foot is where the remainder is *meant* to collect
 //
@@ -2187,6 +2166,19 @@ function getElemSqueezableHeight(elem) {
 // writing space, and pushing the whole group to the next page -- first.
 const GROUP_BREAK_PENALTY_PAGES = 1;
 const SQUEEZE_COST_SCALE = 0.25;        // squeezing s px of workspace costs 0.25*s^2
+
+// The least part of its authored height that writing space should be left with
+// when a plan has to squeeze it, as one for a set number of pages may (see
+// fixedPageCountFallback()).  A page that leaves it less is charged for that as
+// for leaving SCANT_WORKSPACE_GAP_PAGES of a page blank.  That is more than a
+// break inside a block costs (see BLOCK_BREAK_GAP_PAGES), so the planner makes
+// one of those instead where it helps, rather than keep a long block whole at
+// the expense of the writing space beside it while another page has room to
+// spare.  And it is less than a whole page, so that a question too tall for a
+// page is not parted from what introduces it for the sake of writing space it
+// cannot have anyway.
+const LEAST_WORKSPACE_SHARE = 0.5;
+const SCANT_WORKSPACE_GAP_PAGES = 0.5;
 
 // How leftover room at the foot of a page is charged when nothing on that page
 // will grow into it -- see deadSpaceCost().  Below 1 the cost is concave, which
@@ -2233,8 +2225,13 @@ function deadSpaceCost(slack, pageHeight, isLastPage) {
     return pageHeight ** 2 * (slack / pageHeight) ** DEAD_SPACE_EXPONENT;
 }
 
-function pageCost({ pageHeight, naturalHeight, workspaceHeight, squeezableHeight, splitsGroup, allowSqueeze, squeezeIsForced, isLastPage }) {
-    const groupPenalty = splitsGroup ? GROUP_BREAK_PENALTY_PAGES * pageHeight ** 2 : 0;
+function pageCost({ pageHeight, naturalHeight, workspaceHeight, squeezableHeight, splitsGroup, splitsBlock, allowSqueeze, squeezeIsForced, isLastPage }) {
+    // A page that ends inside a block is charged what a page with a gap of
+    // BLOCK_BREAK_GAP_PAGES at its foot is, so that the planner cuts a block
+    // only where that saves a larger gap than that.
+    const breakPenalty = splitsBlock ? deadSpaceCost(BLOCK_BREAK_GAP_PAGES * pageHeight, pageHeight, false)
+        : splitsGroup ? GROUP_BREAK_PENALTY_PAGES * pageHeight ** 2
+        : 0;
     if (naturalHeight <= pageHeight) {
         // Fits as authored.  What the room left over is worth depends on what
         // becomes of it once the page is built.
@@ -2247,10 +2244,10 @@ function pageCost({ pageHeight, naturalHeight, workspaceHeight, squeezableHeight
             // run of such pages: every workspace grows a little, rather than
             // one page's workspace growing enormously so that another's can
             // stay at its authored size.
-            return slack ** 2 + groupPenalty;
+            return slack ** 2 + breakPenalty;
         }
         // Nothing here grows, so the room is simply blank paper.
-        return deadSpaceCost(slack, pageHeight, isLastPage) + groupPenalty;
+        return deadSpaceCost(slack, pageHeight, isLastPage) + breakPenalty;
     }
     // Over budget at the authored workspace sizes.  Blank writing space is
     // compressible, but eating into it to merely pack pages tighter is only
@@ -2274,7 +2271,10 @@ function pageCost({ pageHeight, naturalHeight, workspaceHeight, squeezableHeight
     }
     // Nothing is wasted (the page is exactly full), but squeezing writing
     // space has its own cost, so a merely-tight page still loses to a roomy one.
-    return SQUEEZE_COST_SCALE * squeeze ** 2 + groupPenalty;
+    const scantPenalty = squeeze > (1 - LEAST_WORKSPACE_SHARE) * squeezableHeight
+        ? deadSpaceCost(SCANT_WORKSPACE_GAP_PAGES * pageHeight, pageHeight, false)
+        : 0;
+    return SQUEEZE_COST_SCALE * squeeze ** 2 + scantPenalty + breakPenalty;
 }
 
 // Functions for finding the optimal page breaks.
@@ -2367,9 +2367,9 @@ function planPages(rows, pageHeight, { allowSqueeze = false, footnoteChrome = 0,
     // Whether a page that started at row k would show nothing at all, every
     // row from there to the end being hidden.  Such rows take no room, so they
     // can always stay on the page before, and a page of their own would be a
-    // blank sheet at the end of the printout.  The pieces of a solution cut up
-    // by flattenOversizedBlocksIn() are such rows, and belong to no group that
-    // would hold them to the page before.
+    // blank sheet at the end of the printout.  A hidden solution after a block
+    // cut up by cutLongBlocksIn() is such a row, and the parts of the block
+    // after the first belong to no group that would hold it to the page before.
     const opensWithNothing = Array(rows.length + 1).fill(false);
     for (let k = rows.length - 1; k >= 0; k--) {
         opensWithNothing[k] = rows[k].hidden && (k === rows.length - 1 || opensWithNothing[k + 1]);
@@ -2427,6 +2427,7 @@ function planPages(rows, pageHeight, { allowSqueeze = false, footnoteChrome = 0,
                     workspaceHeight: cumulativeWorkspaceHeight,
                     squeezableHeight: cumulativeSqueezableHeight,
                     splitsGroup: !!(next && rows[j].group && rows[j].group === next.group),
+                    splitsBlock: !!(next && rows[j].block === next.block),
                     allowSqueeze,
                     squeezeIsForced: tallestRow > pageHeight,
                     isLastPage: j === rows.length - 1,
@@ -2937,14 +2938,13 @@ async function applySolutionVisibility(solutionType, hidden, {paperSize, margins
                 adjustWorkspaceOrRepaginate({paperSize, margins, fullRecompute: false});
             });
         } else {
-            // Once the text has changed, a spillover page can be holding
-            // writing space rather than overflow (see holdsAuthoredWorkspace()),
-            // and a reveal lets writing space be squeezed again.  So fold back
-            // first, as hiding does, or those pages would outlive their reason
-            // and a reveal would no longer undo a hide.
-            if (printTextChanged()) {
-                collapseSpilloverPages(margins);
-            }
+            // A spillover page made for what was shown before is not where the
+            // page is full now: it can start inside a block (see cutBlock()), or
+            // hold writing space that a reveal lets be squeezed again (see
+            // holdsAuthoredWorkspace()).  So fold back first, as hiding does, or
+            // those pages would outlive their reason, and the layout would
+            // depend on the order things were revealed in.
+            collapseSpilloverPages(margins);
             adjustWorkspaceOrRepaginate({paperSize, margins, fullRecompute: false});
             await pollUntilSettled(() => {
                 if (pageOverflows()) {
