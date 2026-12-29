@@ -5172,6 +5172,13 @@
 
             <p>(2019-03-04) We have consciously not said anything specific about what to place inside a <tag>see</tag> or <tag>seealso</tag> element.  At this writing, you need to supply the text.  Of course, this is error-prone and you will need to consult <acro>CMOS</acro> for formatting guidance.  But we have plans to do this the <pretext/> way.  First, the <c>ref/xml:id</c> mechanism will be used to automatically create the correct text for the cross-reference, both content and format.  Second, these will become live links in electronic formats.</p>
 
+            <p>A discussion that goes on for several pages can have an index entry for the whole range of pages.
+                <idx><h>index</h><h>page range</h></idx>
+                <idx><h>page range</h><h>index</h></idx>
+            Author two <tag>idx</tag>, the first where the discussion begins, and the second where the discussion ends.  The first <tag>idx</tag> has headings in <tag>h</tag> elements, an <attr>xml:id</attr>, and a <attr>finish</attr> attribute, whose value is the <attr>xml:id</attr> of the second <tag>idx</tag>.  The second <tag>idx</tag> is empty, and has an <attr>xml:id</attr> and a <attr>start</attr> attribute, whose value is the <attr>xml:id</attr> of the first <tag>idx</tag>.  So each attribute points to the <em>other</em> end of the range, and the second <tag>idx</tag> gets its headings from the first.  An <tag>idx</tag> without any <tag>h</tag> cannot begin a range.</p>
+
+            <p>The range appears in the index of a <init>PDF</init> or print version made with <latex/>, with a locator such as 37<ndash/>41.  In every other output the second <tag>idx</tag> has no effect, and the locator is the usual one for the first <tag>idx</tag>.  So if the discussion is an entire division, place the first <tag>idx</tag> right after the <tag>title</tag> of the division, and then the locator in <init>HTML</init> output is a link to the division.</p>
+
             <p>Certain index entries do not sort very well, especially entries that begin with mathematical notation.  Our first advice is to avoid this situation, but sometimes it is necessary.  The <attr>sortby</attr> attribute on an <tag>h</tag> element can contain simple text that will be used to override the content shown to the reader during the sorting of the index.</p>
         </subsection>
 
