@@ -9691,6 +9691,14 @@ Book (with parts), "section" at level 3
 <xsl:template match="xelatex">
     <xsl:text>XeLaTeX</xsl:text>
 </xsl:template>
+<!-- Plain text versions.  The HTML and LaTeX conversions -->
+<!-- override these with the traditional typography.      -->
+<xsl:template match="tex">
+    <xsl:text>TeX</xsl:text>
+</xsl:template>
+<xsl:template match="latex">
+    <xsl:text>LaTeX</xsl:text>
+</xsl:template>
 
 
 <!-- We place the 13 Latin abbreviations here since they -->
