@@ -554,7 +554,7 @@
 
                 <paragraphs>
                     <title><tage>minus</tage>, <minus/>, minus, subtraction, negation</title>
-                    <p>For simple arithmetic expressions in text, this symbol may be used.  Note that the keyboard hyhpen (or dash) might be acceptable for your purposes, but they are different.</p>
+                    <p>For simple arithmetic expressions in text, this symbol may be used.  Note that the keyboard hyphen (or dash) might be acceptable for your purposes, but they are different.</p>
                 </paragraphs>
 
                 <paragraphs>
@@ -843,7 +843,7 @@
         <subsection>
             <title>Introduction to Blocks</title>
 
-            <p>A division (<xref ref="overview-structure"/>), that is not further subdivided, is primarly, but not exclusively, composed of paragraphs and <term>blocks</term>.  We document the types of blocks here, even though we do not intend to ever provide a rigorous definition of the term.  Here is a list of characteristics, which is not prescriptive.</p>
+            <p>A division (<xref ref="overview-structure"/>), that is not further subdivided, is primarily, but not exclusively, composed of paragraphs and <term>blocks</term>.  We document the types of blocks here, even though we do not intend to ever provide a rigorous definition of the term.  Here is a list of characteristics, which is not prescriptive.</p>
 
             <list>
                 <title>Characteristics of a Block</title>
@@ -968,7 +968,7 @@
 
             <p>There are other blocks which can be achieved using just one element.  Examples are <tag>poem</tag> and <tag>assemblage</tag>.  An <tag>exercise</tag> can take on different behaviors, depending on its placement (see <xref ref="topic-exercises"/>).  One such placement is as a child of a division, which we call an <term>inline exercise</term>, and this would be regarded as a block, very similar to a PROJECT-LIKE.  Inline exercises are hidden by default in <init>HTML</init> output.</p>
 
-            <p>A paragraph (<tag>p</tag>) can appear many places and is a primary component of blocks.  But when it is a child of a division, it shares some charateristics with other blocks.  There are a number of peers of a <tag>p</tag> which would then also qualify:  <tag>pre</tag>, <tag>blockquote</tag>, <tag>image</tag>, <tag>video</tag>, <tag>program</tag>, <tag>console</tag>, and <tag>tabular</tag>.  None of these can have a title or number, making them less useful, but widening the possibilities for placement.</p>
+            <p>A paragraph (<tag>p</tag>) can appear many places and is a primary component of blocks.  But when it is a child of a division, it shares some characteristics with other blocks.  There are a number of peers of a <tag>p</tag> which would then also qualify:  <tag>pre</tag>, <tag>blockquote</tag>, <tag>image</tag>, <tag>video</tag>, <tag>program</tag>, <tag>console</tag>, and <tag>tabular</tag>.  None of these can have a title or number, making them less useful, but widening the possibilities for placement.</p>
         </subsection>
 
         <subsection xml:id="renaming-blocks">
@@ -976,11 +976,11 @@
             <idx>renaming blocks</idx>
 
             <p>A common desire of authors new to <pretext/> is a new block.  Authors extending <pretext/> to add a new one is not supported, and it is not even straightforward for a <pretext/> developer to provide comprehensive support for a new block.  One of the reasons for multiple versions of blocks, with common behaviors, is that you can appropriate one for use with your project and give it a new name.  So for example, a biology textbook might want to use <tag>activity</tag> for a laboratory, but rename it to <q>Laboratory</q>.   Of course, this means you will forego having any <q>Activity</q> in your book.  (But if you <em>are the first</em> to write a biology textbook in <pretext/> perhaps you should talk to us about a real <tag>laboratory</tag> element that behaves well for all the physical and biological sciences!)  Here is the procedure:<ol>
-                <li>Choose a block from <xref ref="block-summary"/> that has behavior similar to your intended use, and which you do not forsee using as-is in your project.</li>
+                <li>Choose a block from <xref ref="block-summary"/> that has behavior similar to your intended use, and which you do not foresee using as-is in your project.</li>
 
                 <li>In the <tag>docinfo</tag> section use a <tag>rename</tag> element.  The content should be the new name (<q>Laboratory</q> above), while the <attr>element</attr> attribute should be the name of the element renamed (<c>activity</c> above).</li>
 
-                <li>The <attr>xml:lang</attr> attribute should be used to specify a value of the code for use with documents authored in languages other than US English.  If absent, the default vslue <c>en-US</c> is used.  Multiple <tag>rename</tag> elements for the same element, in different languages, is supported.</li>
+                <li>The <attr>xml:lang</attr> attribute should be used to specify a value of the code for use with documents authored in languages other than US English.  If absent, the default value <c>en-US</c> is used.  Multiple <tag>rename</tag> elements for the same element, in different languages, is supported.</li>
             </ol>So, continuing and extending our example, an author would use<cd>
                 <cline>&lt;rename @element="activity" xml:lang="fr-FR"&gt;Laboratoire&lt;/rename&gt;</cline>
             </cd></p>
@@ -1483,9 +1483,9 @@
 
             <p>After a <tag>title</tag>, index entries, and other metadata, a <tag>glossary</tag> division may begin with an optional <tag>headnote</tag>, which can use paragraphs to explain anything unusual about the construction of a particular glossary.  The same element serves the other list-like divisions: a <tag>references</tag>, an <tag>index</tag>, and an <tag>appendix</tag> that is exactly a <tag>notation-list</tag>.</p>
 
-            <p>The remainder of a glossary is a sequence of items to explain.  Typically these are words, phrases, initialisms, or acronyms.  Each item is a <q>glossary item</q>, enclosed in a shorthand <tag>gi</tag> element.  The element must lead with a <tag>title</tag>, which is the term being explained.  <pretext/> will provide a period after each defined word, so there should not be any punctuation in your source at this location.  The term should not have any markup, <em>unless</em> the markup is used in every occurence of the term in the text.  Similarly, a term is capitalized only if it is capitalized routinely in the text.</p>
+            <p>The remainder of a glossary is a sequence of items to explain.  Typically these are words, phrases, initialisms, or acronyms.  Each item is a <q>glossary item</q>, enclosed in a shorthand <tag>gi</tag> element.  The element must lead with a <tag>title</tag>, which is the term being explained.  <pretext/> will provide a period after each defined word, so there should not be any punctuation in your source at this location.  The term should not have any markup, <em>unless</em> the markup is used in every occurrence of the term in the text.  Similarly, a term is capitalized only if it is capitalized routinely in the text.</p>
 
-            <p>The explanation itself follows, typically in a sequence of paragraphs, but unnumbered items, such as an <tag>image</tag> may also be used.  It is the author's responsibility to create the list in alphabetical order.  Automatic groupss (according to initial letter) are a pending feature request, perhaps especially for a final, overall, back matter glossary, much like an index.  See <url href="https://github.com/PreTeXtBook/pretext/issues/1971">GitHub #1971</url>.</p>
+            <p>The explanation itself follows, typically in a sequence of paragraphs, but unnumbered items, such as an <tag>image</tag> may also be used.  It is the author's responsibility to create the list in alphabetical order.  Automatic groups (according to initial letter) are a pending feature request, perhaps especially for a final, overall, back matter glossary, much like an index.  See <url href="https://github.com/PreTeXtBook/pretext/issues/1971">GitHub #1971</url>.</p>
 
             <p>Many of the preceding recommendations can be found in <pubtitle>Chicago Manual of Style</pubtitle> <xref ref="cmos" detail="2.28"/>.  For an example, see the <xref ref="glossary" text="custom">glossary</xref> in the back matter of this Guide.</p>
         </subsection>
@@ -1706,7 +1706,7 @@
         <subsection xml:id="mathematics-macros">
             <title>Your Macros</title>
 
-            <p>These go in the <tag>docinfo</tag> section, wrapped in a <tag>macros</tag><idx>macro</idx> element.  Keep them simple<mdash />one or two arguments, and one-line definitions.  This is not the place to be fancy, and not the place to try to end-run the structural aspects of <pretext/>.  The idea is to define something like <c>\adjoint{A}</c> for the matrix <c>A</c> to be a superscript asterisk, and later you can change your mind and use a superscript dagger instead.  Keep in the spirit of <pretext/> and use readable, semantic macros.  For example, do not use <c>\a{A}</c> for the adjoint of <c>A</c>.  Repeating: keep your <latex/> macros simmple, and to a single line.</p>
+            <p>These go in the <tag>docinfo</tag> section, wrapped in a <tag>macros</tag><idx>macro</idx> element.  Keep them simple<mdash />one or two arguments, and one-line definitions.  This is not the place to be fancy, and not the place to try to end-run the structural aspects of <pretext/>.  The idea is to define something like <c>\adjoint{A}</c> for the matrix <c>A</c> to be a superscript asterisk, and later you can change your mind and use a superscript dagger instead.  Keep in the spirit of <pretext/> and use readable, semantic macros.  For example, do not use <c>\a{A}</c> for the adjoint of <c>A</c>.  Repeating: keep your <latex/> macros simple, and to a single line.</p>
 
             <p><pretext/> will use your macros correctly for print and for <init>HTML</init>, after erasing whitespace from the left margin, and stripping <latex/> comments.</p>
 
@@ -1769,7 +1769,7 @@
 
                         <li>
                             <p>an <c>example</c>-like environment:<ul>
-                                <li><c>\begin{exmple}</c></li>
+                                <li><c>\begin{example}</c></li>
                                 <li><c>\begin{example}\rm\label{#1}</c></li>
                                 <li><c>\begin{Example}</c></li>
                             </ul></p>
@@ -1996,7 +1996,7 @@
         <subsection xml:id="mathematics-notes">
             <title>Notes</title>
 
-            <p>As mentioned at the start of this section, your use of <latex/> needs to also be supported by MathJax so that it may be rendered as part of an <init>HTML</init> page displayed in a web broswer.  In addition to the information at the start of <xref ref="topic-mathematics"/>, this subsection has some notes that may help you navigate this situation.<ol>
+            <p>As mentioned at the start of this section, your use of <latex/> needs to also be supported by MathJax so that it may be rendered as part of an <init>HTML</init> page displayed in a web browser.  In addition to the information at the start of <xref ref="topic-mathematics"/>, this subsection has some notes that may help you navigate this situation.<ol>
                 <li>Generally, MathJax supports commands available in the <c>amsmath</c> package.</li>
                 <li>You can construct, and use, your own macros, <em>but only for mathematics</em>, not for document structure or document management.  See <xref ref="mathematics-macros"/>.</li>
                 <li>Support for loading <q>extra</q> packages is extremely limited.  See <xref ref="mathematics-latex-packages"/>.</li>
@@ -2053,7 +2053,7 @@
 
             <p>We have discussed this one already, but it is important for a conversion to braille.  If you use a word inside of math, such as describing a condition for membership in a set, put any spaces inside of a <c>\text{}</c> macro, not on either side of it.  So <c>\text{ and }</c> is preferable to <c>\ \text{and}\ </c>.  Similarly, do not put any math inside a <c>\text{}</c> macro.  For example,<cd>
                 <cline>\text{ for -3 \lt  x \lt  -2 }</cline>
-            </cd>will lead to poor results due to the inequalties mixed in with the text.  A better version would be<cd>
+            </cd>will lead to poor results due to the inequalities mixed in with the text.  A better version would be<cd>
                 <cline>\text{ for }-3 \lt  x \lt  -2</cline>
             </cd>and now the numbers will be treated as mathematics.  Review <xref ref="text-in-mathematics"/> for more details.</p>
        </paragraphs>
@@ -2072,7 +2072,7 @@
                     <cline>\newcommand{\makered}[1]{{\color{red}{#1}}}</cline>
                     <cline>\newcommand{\MAKERED}[1]{\textbf{\makered{#1}}}</cline>
                 </cd>
-            The second macro definition uses the first macro. At least one <pretext/> conversion isolates macro defintions for use only on an as-needed basis. So here, if the author used <c>\MAKERED</c> without also using <c>\makered</c> close nearby, it would lead to an issue under that conversion, because <c>\makered</c> would be locally undefined. So we recommend defining each macro from the ground up. In this case:
+            The second macro definition uses the first macro. At least one <pretext/> conversion isolates macro definitions for use only on an as-needed basis. So here, if the author used <c>\MAKERED</c> without also using <c>\makered</c> close nearby, it would lead to an issue under that conversion, because <c>\makered</c> would be locally undefined. So we recommend defining each macro from the ground up. In this case:
                 <cd>
                     <cline>\newcommand{\MAKERED}[1]{\textbf{\color{red}{#1}}}</cline>
                 </cd>
@@ -2100,7 +2100,7 @@
 
             <p>An <term>unordered list</term> has items with markers that have no inherent order and so are usually symbols like circles, disks, squares, <etc/>  We borrow from <init>HTML</init>, and use the <tag>ul</tag> tag to construct an unordered list.</p>
 
-            <p>A <term>description</term> list has items that have <em>short</em> pieces of text as their markers.  We borrow from <init>HTML</init>, and use the <tag>dl</tag> tag to construct a description list. However, unlike the <init>HTML</init> <tag>dl</tag>, the items in a description list are tagged with <tag>li</tag>. A <tag>title</tag> element within each <tag>li</tag> provides the term to be described (the <tag>dt</tag> in <init>HTML</init> terms) and the remaining elemens of the <tag>li</tag> provides the description (the <tag>dd</tag> in <init>HTML</init>.)</p>
+            <p>A <term>description</term> list has items that have <em>short</em> pieces of text as their markers.  We borrow from <init>HTML</init>, and use the <tag>dl</tag> tag to construct a description list. However, unlike the <init>HTML</init> <tag>dl</tag>, the items in a description list are tagged with <tag>li</tag>. A <tag>title</tag> element within each <tag>li</tag> provides the term to be described (the <tag>dt</tag> in <init>HTML</init> terms) and the remaining elements of the <tag>li</tag> provides the description (the <tag>dd</tag> in <init>HTML</init>.)</p>
 
             <p>Ordered lists are used as part of <tag>objectives</tag> (<xref provisional="topic-objectives" />).  Any of the three lists may occur inside the <tag>list</tag> element (below, <xref ref="topic-named-list" />).  Otherwise, a list must occur within a paragraph, <tag>p</tag>.  This means that to place a list within a list item of another list, the list item must contain a paragraph.</p>
         </subsection>
@@ -2337,14 +2337,14 @@
 
             <p>Each type of interactive question has a <term>static</term> version for use in output formats like print, <init>PDF</init>, or braille.  Details are given below.  Note that since the ability for instant evaluation of a reader's answer means an author provides the solution and other feedback, this can then be incorporated into a static version as an automatically-generated <tag>answer</tag> and/or <tag>solution</tag> (in addition to any others an author provides).  Note that an author can provide a <tag>hint</tag> for use in all output formats, but there are not any  automatically-generated <tag>hint</tag> for static versions of interactive problems.  Visibility of these solutions can be controlled via the mechanism applicable to all exercises, see <xref ref="exercise-component-visibility"/>.</p>
 
-            <p>Note the opportunity to provide feeback to the reader using a <tag>feedback</tag> element in various locations.  These are generally optional, but highly encouraged as a way to improve the quality of your reader's experience.</p>
+            <p>Note the opportunity to provide feedback to the reader using a <tag>feedback</tag> element in various locations.  These are generally optional, but highly encouraged as a way to improve the quality of your reader's experience.</p>
 
             <p>These interactive questions are enabled by software from Runestone Academy (<xref ref="runestone"/>) and have extra capabilities when the online version of our output is hosted on Runestone servers.  But you <em>must</em> use a <attr>label</attr> attribute.  This is described more carefully next, so that we can make reference to it from other locations.</p>
 
             <note xml:id="best-practice-label">
                 <title>Use <c>label</c> attribute for Runestone Components</title>
 
-                <p>Many of our interactive exercises and programming environments are powered by software from Runestone Academy (<xref ref="runestone"/>).  Not suprisingly, when you build online <init>HTML</init> for hosting on Runestone servers these components have more features than otherwise.  This is managed by locating each component in a (massive) database.  And so each exercise needs an identifier.</p>
+                <p>Many of our interactive exercises and programming environments are powered by software from Runestone Academy (<xref ref="runestone"/>).  Not surprisingly, when you build online <init>HTML</init> for hosting on Runestone servers these components have more features than otherwise.  This is managed by locating each component in a (massive) database.  And so each exercise needs an identifier.</p>
 
                 <p>You accomplish this by placing a unique value in a <attr>label</attr> attribute on an outermost element, such as an <tag>exercise</tag>, <tag>task</tag>, <tag>project</tag>, <tag>video</tag>, <tag>program</tag>, etc.  You should choose these strings carefully, as they should not be changed, lest the database entries become confused.  Under the hood, we get the content of <c>docinfo/document-id</c> element, and the <attr>edition</attr> attribute of <tag>document-id</tag>, to form a database identifier such as <c>AATA_2_easy-exercise</c>.  The <tag>document-id</tag> distinguishes your book from other books, and the edition allows you some flexibility.  In other words, if you declare a new edition, you can change some of your <attr>label</attr> as part of that process and you will get new database entries while preserving the old.</p>
 
@@ -2364,7 +2364,7 @@
 
             <p>A True/False exercise <em>must</em> have a <tag>statement</tag> element, and this element <em>must</em> have a <attr>correct</attr> attribute, whose value is <c>yes</c> or <c>no</c> (there is no default value).  That's it.  The presence of the <attr>correct</attr> attribute is the signal that this is a True/False exercise.</p>
 
-            <p>The text of the statement is the assertion the reader must determine is true or not.  The <attr>correct</attr> attribute is how an author describes if the statment is true (<c>yes</c>) or false (<c>no</c>).  This is enough information for a conversion to formulate a version of the question.  An optional <tag>feedback</tag> element may follow the <tag>statement</tag>, and should provide more than a binary explanation of the exercise.</p>
+            <p>The text of the statement is the assertion the reader must determine is true or not.  The <attr>correct</attr> attribute is how an author describes if the statement is true (<c>yes</c>) or false (<c>no</c>).  This is enough information for a conversion to formulate a version of the question.  An optional <tag>feedback</tag> element may follow the <tag>statement</tag>, and should provide more than a binary explanation of the exercise.</p>
 
             <p>Presentation as an interactive element will vary cosmetically, according to the output type targeted.</p>
 
@@ -2434,13 +2434,13 @@
 
             <p>To indicate a horizontal problem, set the <attr>layout</attr> attribute on the <tag>blocks</tag> element to the value <c>horizontal</c>.  The default value is <c>vertical</c> and so is not necessary for the traditional versions.</p>
 
-            <p>The syntax for blocks is the same, and they are authored in an order that yields a correct answer.  The use of an <attr>order</attr> attribute on each <tag>block</tag> indicates a rearrangment to be used for a static version.  Blocks may be reused.  To do this, place an <attr>xml:id</attr> on a single instance of a block to be reused.  Then, to indicate its reuse as part of a correct version, use a <attr>ref</attr> attribute on a <tag>block</tag>.  Since the duplicate instance is not shown to the reader, the use of <attr>order</attr> and <attr>ref</attr> is mutually-exclusive.  You can set the <attr>reuse</attr> attribute on the <attr>blocks</attr> element to the value <c>yes</c> to force the interface to allow the reader to reuse blocks, even if there is no duplication in the correct version.  Otherwise, the interface reacts to the presence or absence of blocks with the <attr>ref</attr> attribute.</p>
+            <p>The syntax for blocks is the same, and they are authored in an order that yields a correct answer.  The use of an <attr>order</attr> attribute on each <tag>block</tag> indicates a rearrangement to be used for a static version.  Blocks may be reused.  To do this, place an <attr>xml:id</attr> on a single instance of a block to be reused.  Then, to indicate its reuse as part of a correct version, use a <attr>ref</attr> attribute on a <tag>block</tag>.  Since the duplicate instance is not shown to the reader, the use of <attr>order</attr> and <attr>ref</attr> is mutually-exclusive.  You can set the <attr>reuse</attr> attribute on the <attr>blocks</attr> element to the value <c>yes</c> to force the interface to allow the reader to reuse blocks, even if there is no duplication in the correct version.  Otherwise, the interface reacts to the presence or absence of blocks with the <attr>ref</attr> attribute.</p>
 
             <p>Distractors may be included in the same manner as for vertical Parsons problems, by setting the <attr>correct</attr> attribute on a <tag>block</tag> to the value <c>no</c>.  The default is <c>yes</c>.  It does not make much sense to indicate a reusable block (in either form) as a distractor, so don't.</p>
 
             <p>Another option on the <attr>blocks</attr> element is the <attr>randomize</attr> attribute.  The default value is <c>yes</c>.  When the value is set to <c>no</c>, then the blocks are always presented to the reader in the same order, which is the one given by the <attr>order</attr> attribute.</p>
 
-            <p>As of 2022-11-28, the implemenation of these problems assumes that the blocks rearrange to be computer code.  So you <em>can</em> set the <attr>language</attr> attribute on the <tag>exercise</tag> element to <c>natural</c>, but it will not have much effect.  Markup like <tag>em</tag> on the text of a block will be unpredictable, as will attempts to use mathematics.  And the text of blocks will always be in a monospaced font, perhaps with some syntax highlighting if <attr>language</attr> is set properly.</p>
+            <p>As of 2022-11-28, the implementation of these problems assumes that the blocks rearrange to be computer code.  So you <em>can</em> set the <attr>language</attr> attribute on the <tag>exercise</tag> element to <c>natural</c>, but it will not have much effect.  Markup like <tag>em</tag> on the text of a block will be unpredictable, as will attempts to use mathematics.  And the text of blocks will always be in a monospaced font, perhaps with some syntax highlighting if <attr>language</attr> is set properly.</p>
         </subsection>
 
         <subsection xml:id="matching-exercises">
@@ -3494,7 +3494,7 @@
                         <li>Recall the width of your text (above).  Recognize that list items will be indented (reducing width), and perhaps there are multiple indents if a list has multiple levels.</li>
                         <li>Now you want the width of your picture as a percentage of the overall available width.  By default, your overall width will be points, and your picture width will be in centimeters.  You may be familiar with a <q>big point</q> (or <q>desktop publishing point</q>) which is <m>72</m> points to the inch.  <tex/> however uses <m>72.27</m> points to the inch, which makes a <tex/> point equal to <m>0.03514598</m> centimeters.  Convert to whatever common unit makes sense to you, since it is the dimension-less ratio you are after.</li>
                         <li>Use this percentage as the <attr>width</attr> attribute on the <tag>image</tag> (with a percent sign).</li>
-                    </ol>Now produce a <init>PDF</init> and you will find that the font in the surrounding text, and the font in image, will match identically.  I like to check this carefully by zomming in on the <init>PDF</init> and using an on-screen pixel ruler to check the heights of identical letters.  <url href="https://apps.kde.org/kruler/">KRuler</url> is one such example for Linux, suggestions for other operating systems are welcome.</p>
+                    </ol>Now produce a <init>PDF</init> and you will find that the font in the surrounding text, and the font in image, will match identically.  I like to check this carefully by zooming in on the <init>PDF</init> and using an on-screen pixel ruler to check the heights of identical letters.  <url href="https://apps.kde.org/kruler/">KRuler</url> is one such example for Linux, suggestions for other operating systems are welcome.</p>
 
                     <p>Note that in practice you will envision your picture as large or small, and you will begin with some overall physical width in mind, relative to the line width.</p>
                 </paragraphs>
@@ -3982,7 +3982,7 @@
                     </li>
                     <li>
                       <p>
-                        <attr>label</attr>s are used to provide an identifer for items in the Runestone database. They too should be unique within a book. But a program that is a direct child of an exercise-like element is considered to be a <term>programming exercise</term>. Programming exercises do not need a label as they are included in the database as part of the exercise.
+                        <attr>label</attr>s are used to provide an identifier for items in the Runestone database. They too should be unique within a book. But a program that is a direct child of an exercise-like element is considered to be a <term>programming exercise</term>. Programming exercises do not need a label as they are included in the database as part of the exercise.
                       </p>
                     </li>
                   </ul>
@@ -4031,7 +4031,7 @@
                     </li>
                     <li>
                         <title>stdin</title>
-                        <p>If this element is provided, a text box will be created for the user to enter text that will be fed to the program via the <c>stdin</c> stream. If the <tag>stdin</tag> has text content, that will be provided to the user as a default input. Multiple lines of input are permissable. The text will be sanitized in the same way that the <tag>program</tag> itself is.</p>
+                        <p>If this element is provided, a text box will be created for the user to enter text that will be fed to the program via the <c>stdin</c> stream. If the <tag>stdin</tag> has text content, that will be provided to the user as a default input. Multiple lines of input are permissible. The text will be sanitized in the same way that the <tag>program</tag> itself is.</p>
                     </li>
                 </dl>
             </p>
@@ -4073,7 +4073,7 @@
                     </li>
                     <li>
                         <title>codelens</title>
-                        <p>In languages that support Codelens (see <xref ref="interactive-program-codelens"/>), there will be a button that allows the user to run the program via Codelens. Set this to <c>no</c> to remove it. This may be desireable if you know the code uses features that are not supported by Codelens (e.g. turtle graphics or image).</p>
+                        <p>In languages that support Codelens (see <xref ref="interactive-program-codelens"/>), there will be a button that allows the user to run the program via Codelens. Set this to <c>no</c> to remove it. This may be desirable if you know the code uses features that are not supported by Codelens (e.g. turtle graphics or image).</p>
                     </li>
                     <li>
                         <title>codetailor</title>
@@ -4398,13 +4398,13 @@
                 <li>Note that the name of the data file in a <attr>source</attr> attribute need not have any resemblance to the new name given to the file via the <attr>filename</attr> attribute.  In other words, the reader will never know (or care) what <attr>source</attr> was.</li>
 
                 <li>Whenever the <attr>source</attr> attribute is used, there needs to be an advance step performed by the CLI <xref ref="processing-CLI"/>
-                or the <c>pretext/pretext</c> script (<xref ref="pretext-script"/>) to generate an auxillary file (yes, a third file!) to aid the transistion from an external file to a file that can be used by the reader in programs.</li>
+                or the <c>pretext/pretext</c> script (<xref ref="pretext-script"/>) to generate an auxiliary file (yes, a third file!) to aid the transition from an external file to a file that can be used by the reader in programs.</li>
 
                 <li>For a program to use a data file, it must be able to find the appropriate file. This is accomplished by specifying an <attr>add-files</attr> attribute on the <tag>program</tag> element that is a list (separated by commas or space) of the xml:id's for files that are available for use in the program. For programs that run strictly in the browser as opposed to on a Runestone server (see <xref ref="interactive-program-capabilities"/> for what languages run in the browser), a program may be able to open a file by name without specifying its xml:id in the <attr>add-files</attr>. However, for all programs, best practice is to make sure that the xml:id of any datafile a program should have access to is correctly listed in that program's <attr>add-files</attr></li>
                 <li>
                     <p>In all cases, for an <init>HTML</init> build the contents of the data file live within an <init>HTML</init> page, as text for a text file, and as a base-64 encoding for an image file.  Hence for a non-Runestone build, any employing program <em>must</em> be on the same page, and an author should think ahead about the granularity of how a project might be chunked into pages (<xref ref="publication-file-common"/>).</p>
 
-                    <p>In a build for use on Runestone Academy (<xref ref="runestone"/>), the file will be in the Runestone database and usuable throughout.</p>
+                    <p>In a build for use on Runestone Academy (<xref ref="runestone"/>), the file will be in the Runestone database and usable throughout.</p>
                 </li>
             </ul></p>
         </paragraphs>
@@ -4563,7 +4563,7 @@
 
             <p>The horizontal alignment of the contents of a <tag>cell</tag> can be influenced by the <attr>halign</attr> attribute with values <c>left</c>, <c>right</c>, <c>center</c>, and for <q>paragraph cells,</q> <c>justify</c>.  Similarly the <attr>valign</attr> attribute will influence the vertical alignment through values <c>top</c>, <c>middle</c>, and <c>bottom</c>.  Default alignments are <c>left</c> and <c>middle</c>.</p>
 
-            <p>To align the cells of an entire <tag>row</tag>, <tag>col</tag>, or <tag>tabular</tag> identically, place the relevant attribute on the relevant element.  Note that these choices can be overridden by different values on individual consituents.</p>
+            <p>To align the cells of an entire <tag>row</tag>, <tag>col</tag>, or <tag>tabular</tag> identically, place the relevant attribute on the relevant element.  Note that these choices can be overridden by different values on individual constituents.</p>
 
         </subsection>
 
@@ -4613,7 +4613,7 @@
 
                 <p>We offer <term>paragraph cells</term> which automatically break lines, but you need to specify a <attr>width</attr> on the <tag>col</tag> as a percentage to indicate where line-breaking happens.  For manual line-breaking, a <tag>cell</tag> can be structured entirely by <tag>line</tag> elements.</p>
 
-                <p>The next complication is that the <latex/> used for <init>PDF</init> output tends to make columns as wide as necessary and will not break lines without the devices mentioned in the previous paragraph.  The <init>HTML</init> output can sometimes be a bit more forgiving and flexible.  So we suggest building the <latex/> output first and getting that right, and then the <init>HTML</init> is likely to follow along and not need much futher refinement.</p>
+                <p>The next complication is that the <latex/> used for <init>PDF</init> output tends to make columns as wide as necessary and will not break lines without the devices mentioned in the previous paragraph.  The <init>HTML</init> output can sometimes be a bit more forgiving and flexible.  So we suggest building the <latex/> output first and getting that right, and then the <init>HTML</init> is likely to follow along and not need much further refinement.</p>
 
                 <p>In contrast to most of <pretext/>, you may need to experiment, refine your approach, iterate, and maybe do things contrary to usual best practices elsewhere.  For example, the clickables for <init>URL</init>s and knowls might need to be short and less-informative in order to save some width.  Abbreviations, initialisms, and acronyms can also save some width.</p>
             </note>
@@ -4626,7 +4626,7 @@
 
             <p>This table describes how to construct tables via the <c>tabular</c> element.  The <c>table</c> element may be used to enclose the raw table, so as to associate a title and get vertical separation with horizontal centering.</p>
 
-            <p>The <c>tabular</c> element contains a sequence of <c>row</c> elements, and must contain at least one.  Each <c>row</c> contains a sequence of <c>cell</c> elements and must have the same number in each row (acccounting for the use of the <c>colspan</c> attribute).  The contents of the <c>cell</c> elements are the text to appear in entries of the table.</p>
+            <p>The <c>tabular</c> element contains a sequence of <c>row</c> elements, and must contain at least one.  Each <c>row</c> contains a sequence of <c>cell</c> elements and must have the same number in each row (accounting for the use of the <c>colspan</c> attribute).  The contents of the <c>cell</c> elements are the text to appear in entries of the table.</p>
 
             <p>A sequence of <c>col</c> elements may optionally be used.  But if one appears, then there must be the right number for the width of the table.  They are empty elements always, and just carry information about their respective column.</p>
 
@@ -4961,7 +4961,7 @@
 
             <p>If a component of the front matter cannot be numbered, how best to subdivide something like a <tag>preface</tag>?  This is a good use of the <tag>paragraphs</tag> element.  It allows for a (minimal) title, but cannot be subdivided further.  See the later part of <xref ref="topic-divisions"/> for more about this exceptional element.</p>
 
-            <p>These elements must appear in your source in the order given below, and will appear in your ouput in the same order, which is a generally accepted order used in the production of books.  So, for example, even if you author an <tag>acknowledgement</tag> between two <tag>preface</tag>, your output may (will?) place the Acknowledgement before the first Preface.</p>
+            <p>These elements must appear in your source in the order given below, and will appear in your output in the same order, which is a generally accepted order used in the production of books.  So, for example, even if you author an <tag>acknowledgement</tag> between two <tag>preface</tag>, your output may (will?) place the Acknowledgement before the first Preface.</p>
 
             <p>Exceptions to the above general information are noted below.</p>
         </introduction>
@@ -4969,7 +4969,7 @@
         <subsection>
             <title>Bibliographic Information</title>
 
-            <p>Required. The <tag>bibinfo</tag> <idx><h>bibinfo</h></idx> element may contain metadata about your document, including <tag>author</tag>, <tag>editor</tag>, <tag>credit</tag>, <tag>date</tag>, <tag>keywords</tag>, <tag>edition</tag>, <tag>website</tag> and <tag>copyright</tag>.  Additional elements to capture bibliographic information are planned.  This is an exception to the divisions described next, as this is a mini-database of sorts, which contains various pieces of information which get used different ways, but primarly via the <tag>titlepage</tag> element.</p>
+            <p>Required. The <tag>bibinfo</tag> <idx><h>bibinfo</h></idx> element may contain metadata about your document, including <tag>author</tag>, <tag>editor</tag>, <tag>credit</tag>, <tag>date</tag>, <tag>keywords</tag>, <tag>edition</tag>, <tag>website</tag> and <tag>copyright</tag>.  Additional elements to capture bibliographic information are planned.  This is an exception to the divisions described next, as this is a mini-database of sorts, which contains various pieces of information which get used different ways, but primarily via the <tag>titlepage</tag> element.</p>
 
             <paragraphs>
                 <title>Authors and editors</title>
@@ -5052,7 +5052,7 @@
         <subsection>
             <title>Dedication</title>
 
-            <p>A single <tag>dedication</tag> element, that might include multiple dedications (perhaps by different authors).  The content is simply a sequence of <tag>p</tag>, with multiple elementts for multiple dedications.</p>
+            <p>A single <tag>dedication</tag> element, that might include multiple dedications (perhaps by different authors).  The content is simply a sequence of <tag>p</tag>, with multiple elements for multiple dedications.</p>
         </subsection>
 
         <subsection>
@@ -5418,7 +5418,7 @@
 
         <p>To include a MyOpenMath question, you'll first need an account on
         <url href="https://myopenmath.com/" visual="myopenmath.com">MyOpenMath.com</url>
-        where you can browse the question libaries and look up the question ID.
+        where you can browse the question libraries and look up the question ID.
         Then in your PreTeXt document include a <tag>myopenmath</tag> element
         with a <attr>problem</attr> attribute with the MyOpenMath question ID.</p>
 
@@ -5479,7 +5479,7 @@
         <title>STACK Exercises</title>
         <idx>STACK exercise</idx>
 
-        <p><acro>STACK</acro> is an assessment system with online interactive exercioses.  This section will soon have instructions on how to embed these exercises.</p>
+        <p><acro>STACK</acro> is an assessment system with online interactive exercises.  This section will soon have instructions on how to embed these exercises.</p>
 
         <p>An exercise in <init>HTML</init> output is evaluated by a <acro>STACK</acro> server, which a publisher may choose (<xref ref="publication-file-stack"/>).</p>
     </section>
@@ -5505,11 +5505,11 @@
                 <cline>&lt;url href="https://example.com/" visual="example.com"/&gt;</cline>
             </cd>This will render as <url href="https://example.com/" visual="example.com"/>.  Note that for the print version of PDF, there is no trailing parenthetical since the visual version is already apparent.</p>
 
-            <p>If you want to squelch the automatic trailing parenthetical for the print version of PDF on a <tag>url</tag> element with content, you can explicitly set the <attr>visual</attr> attribute to an empty string as <c>visual=""</c>.  This signal will inhibit the automatic trailing parenthetical.  This should be a <em>very rare</em> occurence, since you are denying readers of some formats from seeing even a hint of the actual <init>URL</init>.</p>
+            <p>If you want to squelch the automatic trailing parenthetical for the print version of PDF on a <tag>url</tag> element with content, you can explicitly set the <attr>visual</attr> attribute to an empty string as <c>visual=""</c>.  This signal will inhibit the automatic trailing parenthetical.  This should be a <em>very rare</em> occurrence, since you are denying readers of some formats from seeing even a hint of the actual <init>URL</init>.</p>
 
             <p>A <tag>url</tag> inside a <tag>title</tag> has been accounted for, but should be used with caution.</p>
 
-            <p>As with the rest of <pretext/> we have taken care to handle all of the exceptional characters that might arise in a <tag>url</tag>.  So author normally, using the necessary keyboard characters, only taking care with the two <init>XML</init> characters, <c>&lt;</c> and <c>&amp;</c>, which need escaping (see <xref ref="overview-exceptional-characters"/>).  Use <term>percent-encoding</term><idx>percent encoding</idx><idx><h>percent encoding</h><seealso>URL encoding</seealso></idx> (aka <term>URL encoding</term><idx><h>URL</h><h>URL encoding</h></idx>) for the <attr>href</attr> attribute, if necesary, to include special characters, such as spaces.  See <xref ref="topic-url-characters"/> below for a common need for the ampersand character, and a further caution  about percent-encoding of <init>URL</init>s.</p>
+            <p>As with the rest of <pretext/> we have taken care to handle all of the exceptional characters that might arise in a <tag>url</tag>.  So author normally, using the necessary keyboard characters, only taking care with the two <init>XML</init> characters, <c>&lt;</c> and <c>&amp;</c>, which need escaping (see <xref ref="overview-exceptional-characters"/>).  Use <term>percent-encoding</term><idx>percent encoding</idx><idx><h>percent encoding</h><seealso>URL encoding</seealso></idx> (aka <term>URL encoding</term><idx><h>URL</h><h>URL encoding</h></idx>) for the <attr>href</attr> attribute, if necessary, to include special characters, such as spaces.  See <xref ref="topic-url-characters"/> below for a common need for the ampersand character, and a further caution  about percent-encoding of <init>URL</init>s.</p>
 
             <p>Finally, for conversion to <latex/>/PDF output it gets extremely tricky to handle all the various meanings of certain escape characters in <init>URL</init>s in more complicated contexts (such as tables, footnotes, and titles), so there may be some special cases where the formatting is off or you get an error when compiling your <latex/>.  We have anticipated most of these situations, but we always appreciate reports of missed cases.</p>
         </subsection>
@@ -5521,7 +5521,7 @@
 
             <p>A <tag>dataurl</tag> element is very similar to the <tag>url</tag> element just described.  The purpose is to point to an actual file that will be of use to your readers.  What actual happens when a reader clicks on it is dependent on the format of the <pretext/> output and that reader's environment.  Maybe the file will be downloaded, or maybe a particular application will open the file.  That part is out of our hands.  Use an <attr>href</attr> attribute in the same way as for <tag>url</tag>, and the content and the <attr>visual</attr> attribute also behave similarly.</p>
 
-            <p>The one key differerence is that you can also use a <attr>source</attr> attribute in place of <attr>href</attr> and point to a file that you provide as part of your project (not unlike providing a photographic image via the <tag>image</tag> element).  Place the file in your collection of external files (see <xref ref="processing-directory-management"/>) and provide the path to your file from below the directory of external files in the <attr>source</attr> attribute.  For <init>HTML</init> output, <pretext/> will do the rest.  For more static formats, you can set a base <init>URL</init> (see <xref ref="online-baseurl"/>) and you will get a complete <init>URL</init> that points to the instance of your file hosted with the rest of your <init>HTML</init> output.</p>
+            <p>The one key difference is that you can also use a <attr>source</attr> attribute in place of <attr>href</attr> and point to a file that you provide as part of your project (not unlike providing a photographic image via the <tag>image</tag> element).  Place the file in your collection of external files (see <xref ref="processing-directory-management"/>) and provide the path to your file from below the directory of external files in the <attr>source</attr> attribute.  For <init>HTML</init> output, <pretext/> will do the rest.  For more static formats, you can set a base <init>URL</init> (see <xref ref="online-baseurl"/>) and you will get a complete <init>URL</init> that points to the instance of your file hosted with the rest of your <init>HTML</init> output.</p>
 
             <p>Notice that this element provides limited functionality, at best just a hyperlink to a file.  For data files that you want a reader's in-browser computer program to process, read about the <tag>datafile</tag> element at <xref ref="topic-datafile"/>.</p>
         </subsection>
@@ -5642,7 +5642,7 @@
 
             <p>You can frequently discover the <init>URL</init> of a video by first playing it, and then using a context menu (<eg /> via a right-click) to reveal an option to copy the video's location.  However, note that there are various techniques sites use to make such a <init>URL</init> temporary, or otherwise unusable.  So do some research about potential uses and test carefully.  Our example below is provided from a United States government site.</p>
 
-            <p>Also, some video-sharing sites do their best to never make it easy to access the video as a file, so the construction described here will not be successful.  Instead, they have links to <q>Share</q> or to <q>Embed</q> which will run their own (proprietary) player in your web browser.  YouTube and Vimeo are two popular examples, and we provide explicit support, see <xref ref="topic-youtube-video"/> for YouZTube, while Vimeo is similar.  For other sites, you have limited success with the <tag>interactive</tag> element, with a construction such as:
+            <p>Also, some video-sharing sites do their best to never make it easy to access the video as a file, so the construction described here will not be successful.  Instead, they have links to <q>Share</q> or to <q>Embed</q> which will run their own (proprietary) player in your web browser.  YouTube and Vimeo are two popular examples, and we provide explicit support, see <xref ref="topic-youtube-video"/> for YouTube, while Vimeo is similar.  For other sites, you have limited success with the <tag>interactive</tag> element, with a construction such as:
                 <cd>
                     <cline>&lt;interactive iframe="https://www.dailymotion.com/embed/video/x8mc0pr"/&gt;</cline>
                 </cd>
@@ -5684,7 +5684,7 @@
 
             <p>Make a feature-request if a scheme similar to the one for YouTube, but for some other video-hosting service, would be useful for your project.</p>
 
-            <p>Note that when a project is hosted at Runestone Academy (<xref ref="runestone"/>) a YouTube video becomes an activity that is part of a student's reading assignement.  So just like an interactive exercise, it needs a <attr>label</attr> attribute.  See <xref ref="best-practice-label"/> for more.</p>
+            <p>Note that when a project is hosted at Runestone Academy (<xref ref="runestone"/>) a YouTube video becomes an activity that is part of a student's reading assignment.  So just like an interactive exercise, it needs a <attr>label</attr> attribute.  See <xref ref="best-practice-label"/> for more.</p>
         </subsection>
     </section>
 
@@ -5922,8 +5922,8 @@
 
     <section xml:id="topic-accessibility">
         <title>Accessibility</title>
-        <idx>accessibilty</idx>
-        <idx>web accessibilty</idx>
+        <idx>accessibility</idx>
+        <idx>web accessibility</idx>
         <subsection xml:id="subsec-accessibility-automatic">
             <title><pretext /> provided accessibility features</title>
 
@@ -6008,7 +6008,7 @@
     <subsection xml:id="subsec-accessibility-author-provided">
         <title>Author Provided Accessibility Features</title>
 
-        <p>Here are features which are <pretext /> helps fascilitate, but require your participation as the author.<dl width="narrow">
+        <p>Here are features which are <pretext /> helps facilitate, but require your participation as the author.<dl width="narrow">
             <li>
                 <title>Image Description</title>
                 <p>Images you author or supply will be invisible to some readers.  Within every <tag>image</tag> element you can provide both a <tag>shortdescription</tag>, which will migrate to the <init>HTML</init> <attr>alt</attr> attribute, as well as a  a <tag>description</tag> element (structured with <tag>p</tag> and <tag>tabular</tag> children) that will be provided as a longer description.  The content will picked up by screen readers.</p>
@@ -6024,7 +6024,7 @@
                 <title>Image Formats</title>
                 <p>University offices that provide services for students with disabilities are often interested in the images themselves from a text, as standalone files.  For example, they might be able to manufacture tactile versions.  You could use the <c>pretext</c> script to produce a variety of different formats and bundle these up in a single archive file for distribution at your book's website.  Or you can make each image available through adjacent links placed automatically.  We call these <q>image archives.</q>  See <xref ref="topic-images-archive" />.</p>
 
-                <p>Futhermore, as described above, a 3D image authored with Asymptote code can be superior for those with motor disabilities.  So this functionality begins with an author's choice to employ Asymptote.</p>
+                <p>Furthermore, as described above, a 3D image authored with Asymptote code can be superior for those with motor disabilities.  So this functionality begins with an author's choice to employ Asymptote.</p>
             </li>
 
             <li>

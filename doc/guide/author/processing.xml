@@ -375,7 +375,7 @@
                             You can limit which sorts of assets you generate.  For example, if you edit a few <tag>latex-image</tag> elements, you can just generate these (for the first target in the manifest) with <c>pretext generate latex-image</c>.  To get the same assets for a different target, use the <c>-t</c> flag (e.g., <c>pretext generate -t print prefigure</c>).  If you want to generate all assets for a specific target, use the <c>--all-assets</c> flag (e.g., <c>pretext generate -t web --all-assets</c>).  This will generate all assets for the specified target, regardless of whether they are out of date or not.
                         </p>
                         <p>
-                            Valid choices for what types of assets you can generate in this specific way are: <c>webwork</c>, <c>prefigure</c>, <c>latex-image</c>, <c>sageplot</c>, <c>asymptote</c>, <c>interactive</c>, <c>youtube</c>, <c>codelense</c>, and <c>datafile</c>.
+                            Valid choices for what types of assets you can generate in this specific way are: <c>webwork</c>, <c>prefigure</c>, <c>latex-image</c>, <c>sageplot</c>, <c>asymptote</c>, <c>interactive</c>, <c>youtube</c>, <c>codelens</c>, and <c>datafile</c>.
                         </p>
                     </li>
                     <li>
@@ -861,7 +861,7 @@
                     <cline>&lt;figure xml:id="fig-life-cycle"&gt;</cline>
                     <cline>     &lt;caption&gt;Marsupial Life Cycle&lt;/caption&gt;</cline>
                     <cline>     &lt;latex-image xml:id="marsupial-life-cycle"&gt;</cline>
-                    <cline>         -- some TiKZ code here --</cline>
+                    <cline>         -- some TikZ code here --</cline>
                     <cline>     &lt;/latex-image&gt;</cline>
                     <cline>&lt;figure/&gt;</cline>
                 </cd>With the right options to the <c>pretext/pretext</c> script, the file <c>marsupial-life-cycle.svg</c> will be generated and placed into the directory<cd>
