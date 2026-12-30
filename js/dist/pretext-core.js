@@ -658,7 +658,7 @@
       const trigger = document.createElement("button");
       trigger.type = "button";
       trigger.classList.add("ptx-image-expand-button");
-      const description = image.getAttribute("alt")?.trim() || (isMermaid ? "Mermaid diagram" : isDiagcess ? "interactive diagram" : isAsymptote ? asymptoteIframe.title?.trim() || "Asymptote diagram" : "");
+      const description = image.getAttribute("alt")?.trim() || (isMermaid ? image.getAttribute("aria-label")?.trim() || "Mermaid diagram" : isDiagcess ? "interactive diagram" : isAsymptote ? asymptoteIframe.title?.trim() || "Asymptote diagram" : "");
       const contentType = isMermaid || isDiagcess || isAsymptote ? "diagram" : "image";
       trigger.setAttribute("aria-label", description ? `Expand ${contentType}: ${description}` : `Expand ${contentType}`);
       trigger.setAttribute("title", trigger.getAttribute("aria-label"));
@@ -1458,31 +1458,8 @@
     "load",
     function(event2) {
       document.onkeyup = function(event3) {
-        var e = !event3 ? window.event : event3;
-        switch (e.keyCode) {
-          case 13:
-            just_hit_escape = false;
-            if (document.activeElement.classList.contains("workspace")) {
-              process_workspace();
-            }
-          case 27:
-            var parent_sage_cell = document.activeElement.closest(".sagecell_editor");
-            if (parent_sage_cell && !just_hit_escape) {
-              console.log("staying in the sage cell", parent_sage_cell, document.activeElement);
-              just_hit_escape = true;
-              setTimeout(function() {
-                just_hit_escape = false;
-              }, 1e3);
-            } else if (knowl_focus_stack.length > 0) {
-              most_recently_opened = knowl_focus_stack.pop();
-              knowl_focus_stack_uid.pop();
-              most_recently_opened.focus();
-              console.log("moved back one knowl");
-            } else {
-              console.log("no open knowls being tracked");
-              break;
-            }
-            break;
+        if (event3.key === "Enter" && document.activeElement.classList.contains("workspace")) {
+          process_workspace();
         }
       };
     },
