@@ -143,10 +143,9 @@ div[style*="display:table-cell"] img {
   font-size: calc(var(--r-main-font-size) * 0.6);
 }
 
-code[class*="language-"],
-pre[class*="language-"] {
-  padding: 0;
-  line-height: 1.2;
+// Outweighs the line height of ".reveal pre", just below
+.reveal .program {
+  line-height: var(--code-line-height, 1.35);
 }
 
 // Undo some reveal.js defaults
