@@ -270,7 +270,8 @@ class LinkKnowl {
         this.outputElement.append(...children);
         addKnowls(this.outputElement);
         MathJax.typesetPromise([this.outputElement]);
-        Prism.highlightAllUnder(this.outputElement);
+        const highlighter = window.runestoneComponents || window.runestoneCodeHighlight;
+        highlighter?.highlightCodeUnder(this.outputElement);
         [...this.outputElement.getElementsByTagName("script")].forEach((s) => {
           if (s.getAttribute("type") === null || s.getAttribute("type") === "text/javascript") {
             eval(s.innerHTML);
