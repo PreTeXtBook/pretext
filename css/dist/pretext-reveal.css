@@ -114,10 +114,8 @@ div[style*="display:table-cell"] img {
 .reveal .program {
   font-size: calc(var(--r-main-font-size) * 0.6);
 }
-code[class*=language-],
-pre[class*=language-] {
-  padding: 0;
-  line-height: 1.2;
+.reveal .program {
+  line-height: var(--code-line-height, 1.35);
 }
 .reveal pre {
   box-shadow: none;

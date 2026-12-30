@@ -6,6 +6,7 @@
 }
 .ptx-content {
   --content-line-height: 1.35;
+  --code-line-height: 1.35;
 }
 @layer spacing {
   :is(section, article, .knowl__content, .introduction, .conclusion, .headnote) > *:not(:first-child) {
@@ -951,293 +952,6 @@ section article.poem > .heading::after {
 .poem .tab {
   margin-left: 2em;
 }
-.code-box {
-  overflow-x: auto;
-}
-.code-display {
-  overflow-x: auto;
-  font-family: var(--font-monospace);
-  margin: 0.5em 0;
-}
-.console,
-.program {
-  border: 1px solid var(--page-border-color);
-  padding: 5px 15px;
-  overflow-x: auto;
-  margin: 0;
-  font-family: var(--font-monospace);
-  background: var(--code-background);
-  font-size: 0.93rem;
-  line-height: 1.2;
-}
-.code-inline {
-  font-family: var(--font-monospace);
-  white-space: pre;
-  color: var(--body-text-color);
-  background: var(--code-inline-background);
-  border-radius: 0.2em;
-  display: inline-block;
-  overflow-x: auto;
-  max-width: 100%;
-  vertical-align: middle;
-  padding: 0 0.15em;
-  translate: 0 -1px;
-  line-height: calc(var(--content-line-height) - 0.15);
-}
-.prompt.unselectable {
-  user-select: none;
-}
-.code-block {
-  border-left: 1px solid #aaa;
-  padding: 0 15px 5px;
-  overflow-x: auto;
-  background: var(--code-background);
-  margin-top: 0;
-  margin-bottom: 0;
-  font-family: var(--font-monospace);
-  background: var(--code-background);
-  font-size: 0.93rem;
-  line-height: 1.2;
-}
-.code-block::before {
-  content: " ";
-  font-size: 50%;
-  border-top: 1px solid #aaa;
-  display: block;
-  margin-right: auto;
-  margin-left: -15px;
-  width: 3em;
-}
-@media print {
-  .code-copy {
-    display: none;
-  }
-}
-pre[class*=language-] {
-  margin: 0;
-  overflow: auto;
-  border: 1px solid #e1e1e1;
-}
-:not(pre) > code[class*=language-] {
-  padding: 0.1em;
-  border-radius: 0.3em;
-  white-space: normal;
-}
-code[class*=language-],
-pre[class*=language-] {
-  color: var(--body-text-color);
-  background: var(--code-background);
-  text-shadow: none;
-  font-family: var(--font-monospace);
-  text-align: left;
-  white-space: pre;
-  word-spacing: normal;
-  word-break: normal;
-  word-wrap: normal;
-  line-height: 1.2;
-  tab-size: 4;
-  hyphens: none;
-}
-code[class*=language-].code-inline,
-pre[class*=language-].code-inline {
-  padding: 0 0.15em;
-  translate: 0 -1px;
-  line-height: calc(var(--content-line-height) - 0.15);
-  border: 1px solid color-mix(in oklab, var(--code-inline-background) 50%, #888);
-}
-code[class*=language-]::selection,
-code[class*=language-] ::selection,
-pre[class*=language-]::selection,
-pre[class*=language-] ::selection {
-  background: #b3d4fc;
-}
-code[class*=language-] .token:is(.comment, .prolog, .doctype, .cdata),
-pre[class*=language-] .token:is(.comment, .prolog, .doctype, .cdata) {
-  color: #2a9716;
-}
-code[class*=language-] .token.punctuation,
-pre[class*=language-] .token.punctuation {
-  color: #000;
-}
-code[class*=language-] .token.namespace,
-pre[class*=language-] .token.namespace {
-  opacity: 0.9;
-}
-code[class*=language-] .token:is(.property, .tag, .boolean, .number, .constant, .symbol, .deleted),
-pre[class*=language-] .token:is(.property, .tag, .boolean, .number, .constant, .symbol, .deleted) {
-  color: rgb(41, 120, 15);
-}
-code[class*=language-] .token:is(.selector, .attr-name, .string, .char, .builtin, .regex, .inserted),
-pre[class*=language-] .token:is(.selector, .attr-name, .string, .char, .builtin, .regex, .inserted) {
-  color: #a11;
-}
-code[class*=language-] .token:is(.operator, .entity, .url),
-pre[class*=language-] .token:is(.operator, .entity, .url) {
-  color: #000;
-  background: none;
-}
-code[class*=language-] .token:is(.atrule, .attr-value, .keyword),
-pre[class*=language-] .token:is(.atrule, .attr-value, .keyword) {
-  color: #0679B7;
-}
-code[class*=language-] .token.function,
-code[class*=language-] .token.class-name,
-pre[class*=language-] .token.function,
-pre[class*=language-] .token.class-name {
-  color: #30a;
-}
-code[class*=language-] .token.important,
-code[class*=language-] .token.variable,
-pre[class*=language-] .token.important,
-pre[class*=language-] .token.variable {
-  color: rgb(0, 0, 0);
-}
-code[class*=language-] .token.important,
-code[class*=language-] .token.bold,
-pre[class*=language-] .token.important,
-pre[class*=language-] .token.bold {
-  font-weight: bold;
-}
-code[class*=language-] .token.italic,
-pre[class*=language-] .token.italic {
-  font-style: italic;
-}
-code[class*=language-] .token.entity,
-pre[class*=language-] .token.entity {
-  cursor: help;
-}
-code[class*=language-].line-numbers,
-pre[class*=language-].line-numbers {
-  position: relative;
-  padding-left: 3.8em;
-  counter-reset: linenumber;
-  overflow: auto;
-}
-code[class*=language-].line-numbers > code,
-pre[class*=language-].line-numbers > code {
-  position: relative;
-  white-space: inherit;
-}
-code[class*=language-].line-numbers .line-numbers-rows,
-pre[class*=language-].line-numbers .line-numbers-rows {
-  position: absolute;
-  pointer-events: none;
-  top: 0;
-  font-size: 100%;
-  left: -3.8em;
-  width: 3em;
-  letter-spacing: -1px;
-  border-right: 1px solid #999;
-  user-select: none;
-}
-code[class*=language-].line-numbers .line-numbers-rows > span,
-pre[class*=language-].line-numbers .line-numbers-rows > span {
-  display: block;
-  counter-increment: linenumber;
-}
-code[class*=language-].line-numbers .line-numbers-rows > span::before,
-pre[class*=language-].line-numbers .line-numbers-rows > span::before {
-  content: counter(linenumber);
-  color: #999;
-  display: block;
-  padding-right: 0.8em;
-  text-align: right;
-}
-code[class*=language-] .line-highlight,
-pre[class*=language-] .line-highlight {
-  position: absolute;
-  margin-top: 4px;
-  left: 0;
-  right: 0;
-  padding: inherit 0;
-  font-size: inherit;
-  background: hsla(24, 20%, 50%, 0.08);
-  pointer-events: none;
-  line-height: inherit;
-  white-space: pre;
-}
-:root.dark-mode {
-}
-:root.dark-mode pre[class*=language-] {
-  border: 1px solid #3d3d3d;
-}
-:root.dark-mode code[class*=language-],
-:root.dark-mode pre[class*=language-] {
-  color: white;
-  background: hsl(0, 0%, 8%);
-}
-:root.dark-mode code[class*=language-]::selection,
-:root.dark-mode code[class*=language-] ::selection,
-:root.dark-mode pre[class*=language-]::selection,
-:root.dark-mode pre[class*=language-] ::selection {
-  background: hsl(200, 4%, 16%);
-}
-:root.dark-mode code[class*=language-] .token,
-:root.dark-mode pre[class*=language-] .token {
-  position: relative;
-  z-index: 1;
-}
-:root.dark-mode code[class*=language-] .token:is(.comment, .prolog, .doctype, .cdata),
-:root.dark-mode pre[class*=language-] .token:is(.comment, .prolog, .doctype, .cdata) {
-  color: #68a950;
-}
-:root.dark-mode code[class*=language-] .token.punctuation,
-:root.dark-mode pre[class*=language-] .token.punctuation {
-  color: white;
-  opacity: 1;
-}
-:root.dark-mode code[class*=language-] .token.namespace,
-:root.dark-mode pre[class*=language-] .token.namespace {
-  opacity: 0.9;
-}
-:root.dark-mode code[class*=language-] .token:is(.property, .tag, .boolean, .number, .constant, .symbol, .deleted),
-:root.dark-mode pre[class*=language-] .token:is(.property, .tag, .boolean, .number, .constant, .symbol, .deleted) {
-  color: #abc792;
-}
-:root.dark-mode code[class*=language-] .token:is(.selector, .attr-name, .string, .char, .builtin, .regex, .inserted),
-:root.dark-mode pre[class*=language-] .token:is(.selector, .attr-name, .string, .char, .builtin, .regex, .inserted) {
-  color: #ca9147;
-}
-:root.dark-mode code[class*=language-] .token:is(.operator, .entity, .url),
-:root.dark-mode pre[class*=language-] .token:is(.operator, .entity, .url) {
-  color: white;
-}
-:root.dark-mode code[class*=language-] .token:is(.atrule, .attr-value, .keyword),
-:root.dark-mode pre[class*=language-] .token:is(.atrule, .attr-value, .keyword) {
-  color: #2d94fb;
-}
-:root.dark-mode code[class*=language-] .token.function,
-:root.dark-mode code[class*=language-] .token.class-name,
-:root.dark-mode pre[class*=language-] .token.function,
-:root.dark-mode pre[class*=language-] .token.class-name {
-  color: #e3e1c2;
-}
-:root.dark-mode code[class*=language-] .token.important,
-:root.dark-mode code[class*=language-] .token.bold,
-:root.dark-mode pre[class*=language-] .token.important,
-:root.dark-mode pre[class*=language-] .token.bold {
-  font-weight: bold;
-}
-:root.dark-mode code[class*=language-] .token.italic,
-:root.dark-mode pre[class*=language-] .token.italic {
-  font-style: italic;
-}
-:root.dark-mode code[class*=language-] .token.entity,
-:root.dark-mode pre[class*=language-] .token.entity {
-  cursor: help;
-}
-:root.dark-mode .line-highlight {
-  background: hsla(0, 0%, 33%, 0.1);
-  border-bottom: 1px dashed hsl(0, 0%, 33%);
-  border-top: 1px dashed hsl(0, 0%, 33%);
-  z-index: 0;
-}
-@media print {
-  code[class*=language-] .line-highlight,
-  pre[class*=language-] .line-highlight {
-    color-adjust: exact;
-  }
-}
 .displaymath {
   overflow-x: auto;
   overflow-y: hidden;
@@ -1399,6 +1113,76 @@ iframe {
   margin-right: -0.12em;
   display: inline-block;
   translate: 0 0.4ex;
+}
+.code-box {
+  overflow-x: auto;
+}
+.code-display {
+  overflow-x: auto;
+  font-family: var(--font-monospace);
+  margin: 0.5em 0;
+}
+.console,
+.program {
+  border: 1px solid var(--page-border-color);
+  padding: 5px 15px;
+  overflow-x: auto;
+  margin: 0;
+  font-family: var(--font-monospace);
+  background: var(--code-background);
+  font-size: 0.93rem;
+  line-height: var(--code-line-height, 1.35);
+}
+.code-inline {
+  font-family: var(--font-monospace);
+  white-space: pre;
+  color: var(--body-text-color);
+  background: var(--code-inline-background);
+  border-radius: 0.2em;
+  display: inline-block;
+  overflow-x: auto;
+  max-width: 100%;
+  vertical-align: middle;
+  padding: 0 0.15em;
+  translate: 0 -1px;
+  line-height: calc(var(--content-line-height) - 0.15);
+}
+[data-syntax-highlight-language] {
+  font-family: var(--font-monospace);
+  tab-size: 4;
+}
+.code-inline[data-syntax-highlight-language] {
+  white-space: normal;
+  border: 1px solid color-mix(in oklab, var(--code-inline-background) 50%, #888);
+}
+.prompt.unselectable {
+  user-select: none;
+}
+.code-block {
+  border-left: 1px solid #aaa;
+  padding: 0 15px 5px;
+  overflow-x: auto;
+  background: var(--code-background);
+  margin-top: 0;
+  margin-bottom: 0;
+  font-family: var(--font-monospace);
+  background: var(--code-background);
+  font-size: 0.93rem;
+  line-height: var(--code-line-height, 1.35);
+}
+.code-block::before {
+  content: " ";
+  font-size: 50%;
+  border-top: 1px solid #aaa;
+  display: block;
+  margin-right: auto;
+  margin-left: -15px;
+  width: 3em;
+}
+@media print {
+  .code-copy {
+    display: none;
+  }
 }
 .cols2 > .exercise-like {
   min-width: calc(50% - 2em);

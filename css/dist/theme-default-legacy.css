@@ -2700,32 +2700,6 @@ a.mjx-svg-href {
   margin-left: -15px;
   width: 3em;
 }
-.ptx-content pre[data-line].program,
-.ptx-content pre[data-line].code-block {
-  padding-left: 2.5em;
-}
-.ptx-content pre[data-line].program:before,
-.ptx-content pre[data-line].code-block:before {
-  margin-left: -5em;
-}
-.ptx-content pre.program.line-numbers,
-.ptx-content pre.code-block.line-numbers {
-  padding-left: 3.5em;
-  overflow: visible;
-}
-.ptx-content pre.program.line-numbers:before,
-.ptx-content pre.code-block.line-numbers:before {
-  margin-left: -7em;
-}
-.ptx-content pre[data-line].line-numbers code {
-  padding-top: 0em;
-}
-.ptx-content pre[data-line].line-numbers .line-highlight {
-  margin-top: 0em;
-}
-.ptx-content pre[data-line]:not(.line-numbers) .line-highlight {
-  margin-top: 0.6em;
-}
 .ptx-content pre.prettyprint,
 .ptx-content pre.plainprint {
   margin-top: 0;
