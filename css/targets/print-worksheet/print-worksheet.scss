@@ -571,12 +571,12 @@ section article.subsubtask,
   margin-left: 60px;
 }
 
-section.worksheet > .heading, section.handout > .heading {
+section:is(.worksheet, .handout, .homework, .quiz, .exam) > .heading {
   display: inline;
   font-size: 1.1em;
 }
 
-section.worksheet > .heading + .para, section.handout > .heading + .para {
+section:is(.worksheet, .handout, .homework, .quiz, .exam) > .heading + .para {
   display: inline;
 }
 

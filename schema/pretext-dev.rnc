@@ -849,4 +849,90 @@
                     )
                 }
 
+            PretextRoot |=
+                element pretext {
+                    XMLLang?,
+                    DocInfo?,
+                    Course
+                }
+            Course =
+                element course {
+                    MetaDataLinedSubtitle,
+                    BookFrontMatter?,
+                    (Syllabus? & Schedule?),
+                    Module+,
+                    BookBackMatter?
+                }
+            Syllabus =
+                element syllabus {
+                    MetaDataAltTitleOptional,
+                    (
+                        (
+                            Objectives?,
+                            (BlockDivision | Paragraphs)+,
+                            Outcomes?
+                        )
+                    |
+                        (
+                            (Objectives? & IntroductionCompanion?),
+                            Section+,
+                            (Outcomes? & ConclusionCompanion?)
+                        )
+                    )
+                }
+            Module =
+                element module {
+                    MetaDataAltTitle,
+                    (
+                        (
+                            Objectives?,
+                            (BlockDivision | Paragraphs)+,
+                            (Worksheet? & Handout? & ReadingQuestions? & Exercises? &
+                             Solutions? & References? & Glossary?),
+                            Outcomes?
+                        )
+                    |
+                        (
+                            (Objectives? & IntroductionCompanion?),
+                            (Section | CourseSection | Printout | Coursework),
+                            (Section | CourseSection | Printout | Coursework |
+                             ReadingQuestions | Exercises |
+                             Solutions | References | Glossary)*,
+                            (Outcomes? & ConclusionCompanion?)
+                        )
+                    )
+                }
+            # Several printouts together, some of them coursework
+            CourseSection =
+                element section {
+                    MetaDataAltTitle,
+                    (Objectives? & IntroductionCompanion?),
+                    (Printout | Coursework)+,
+                    (Outcomes? & ConclusionCompanion?)
+                }
+            Coursework =
+                element homework {CourseworkContent} |
+                element quiz {CourseworkContent} |
+                element exam {CourseworkContent}
+            CourseworkContent =
+                PrintoutAttributes,
+                MetaDataAltTitleOptional,
+                (Objectives? & IntroductionDivision?),
+                (Page+ | PrintoutBlock+),
+                (Outcomes? & ConclusionDivision?)
+            Schedule =
+                element schedule {
+                    MetaDataAltTitleOptional,
+                    IntroductionDivision?,
+                    Meeting+,
+                    ConclusionDivision?
+                }
+            Meeting =
+                element meeting {
+                    MetaDataTitleOptional,
+                    element before {BlockText+}?,
+                    element during {BlockText+}?,
+                    element after {BlockText+}?
+                }
+
                 }

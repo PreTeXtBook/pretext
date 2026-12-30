@@ -31,16 +31,21 @@
 <!ENTITY SIMPLECHAR "concat(&DIGIT;,&ALPHABET;)">
 
 <!-- for match/select -->
-<!ENTITY STRUCTURAL "book|article|slideshow|letter|memo|frontmatter|part|chapter|appendix|index|preface|acknowledgement|biography|foreword|dedication|colophon|section|subsection|subsubsection|slide|exercises|worksheet|handout|reading-questions|solutions|references|glossary|backmatter">
+<!ENTITY STRUCTURAL "book|article|course|slideshow|letter|memo|frontmatter|part|chapter|module|syllabus|schedule|appendix|index|preface|acknowledgement|biography|foreword|dedication|colophon|section|subsection|subsubsection|slide|exercises|worksheet|handout|homework|quiz|exam|reading-questions|solutions|references|glossary|backmatter">
 
-<!ENTITY TRADITIONAL-DIVISION "book|article|part|chapter|section|subsection|subsubsection|appendix">
+<!ENTITY TRADITIONAL-DIVISION "book|article|course|part|chapter|module|syllabus|section|subsection|subsubsection|appendix">
 
-<!ENTITY SPECIALIZED-DIVISION "exercises|worksheet|handout|reading-questions|references|glossary|solutions">
+<!ENTITY SPECIALIZED-DIVISION "exercises|worksheet|handout|homework|quiz|exam|schedule|reading-questions|references|glossary|solutions">
 
 <!-- A "printout" is a specialized division whose content is laid out  -->
 <!-- for printing, with workspace for a reader to write.  A collection -->
 <!-- of nothing but printouts is a "workbook".                         -->
-<!ENTITY PRINTOUT "worksheet|handout">
+<!ENTITY PRINTOUT "worksheet|handout|homework|quiz|exam">
+
+<!-- An "exercise" of a "worksheet" is numbered within it, and so is   -->
+<!-- one within the coursework of a "course", which is a "homework", a -->
+<!-- "quiz", or an "exam".  These are the "worksheet-like" printouts.  -->
+<!ENTITY WORKSHEET-LIKE "worksheet|homework|quiz|exam">
 
 <!-- "Division companions" are the non-structural companions of a      -->
 <!-- structured traditional division: they may earn their own page    -->
@@ -48,16 +53,18 @@
 <!-- a chunked conversion (HTML and derivatives).  The schema only    -->
 <!-- allows these four elements, division-flavored, in the parents    -->
 <!-- listed.  The filter form presumes context has qualified parents. -->
-<!ENTITY DIVISION-COMPANION "introduction[parent::article or parent::chapter or parent::appendix or parent::section or parent::subsection]|conclusion[parent::article or parent::chapter or parent::appendix or parent::section or parent::subsection]|objectives[parent::article or parent::chapter or parent::appendix or parent::section or parent::subsection]|outcomes[parent::article or parent::chapter or parent::appendix or parent::section or parent::subsection]">
+<!ENTITY DIVISION-COMPANION "introduction[parent::article or parent::chapter or parent::module or parent::syllabus or parent::appendix or parent::section or parent::subsection]|conclusion[parent::article or parent::chapter or parent::module or parent::syllabus or parent::appendix or parent::section or parent::subsection]|objectives[parent::article or parent::chapter or parent::module or parent::syllabus or parent::appendix or parent::section or parent::subsection]|outcomes[parent::article or parent::chapter or parent::module or parent::syllabus or parent::appendix or parent::section or parent::subsection]">
 
 <!-- for filtering nodes, eg *[&STRUCTURAL-FILTER;], *[not(&STRUCTURAL-FILTER;)] -->
-<!ENTITY STRUCTURAL-FILTER "self::book or self::article or self::slideshow or self::letter or self::memo or self::frontmatter or self::part or self::chapter or self::appendix or self::index or self::preface or self::acknowledgement or self::biography or self::foreword or self::dedication or self::colophon or self::section or self::subsection or self::subsubsection or self::slide or self::exercises or self::worksheet or self::handout or self::reading-questions or self::solutions or self::references or self::glossary or self::backmatter">
+<!ENTITY STRUCTURAL-FILTER "self::book or self::article or self::course or self::slideshow or self::letter or self::memo or self::frontmatter or self::part or self::chapter or self::module or self::syllabus or self::schedule or self::appendix or self::index or self::preface or self::acknowledgement or self::biography or self::foreword or self::dedication or self::colophon or self::section or self::subsection or self::subsubsection or self::slide or self::exercises or self::worksheet or self::handout or self::homework or self::quiz or self::exam or self::reading-questions or self::solutions or self::references or self::glossary or self::backmatter">
 
-<!ENTITY TRADITIONAL-DIVISION-FILTER "self::book or self::article or self::part or self::chapter or self::section or self::subsection or self::subsubsection or self::appendix">
+<!ENTITY TRADITIONAL-DIVISION-FILTER "self::book or self::article or self::course or self::part or self::chapter or self::module or self::syllabus or self::section or self::subsection or self::subsubsection or self::appendix">
 
-<!ENTITY SPECIALIZED-DIVISION-FILTER "self::exercises or self::worksheet or self::handout or self::reading-questions or self::references or self::glossary or self::solutions">
+<!ENTITY SPECIALIZED-DIVISION-FILTER "self::exercises or self::worksheet or self::handout or self::homework or self::quiz or self::exam or self::schedule or self::reading-questions or self::references or self::glossary or self::solutions">
 
-<!ENTITY PRINTOUT-FILTER "self::worksheet or self::handout">
+<!ENTITY PRINTOUT-FILTER "self::worksheet or self::handout or self::homework or self::quiz or self::exam">
+
+<!ENTITY WORKSHEET-FILTER "self::worksheet or self::homework or self::quiz or self::exam">
 
 <!ENTITY DIVISION-COMPANION-FILTER "self::introduction or self::conclusion or self::objectives or self::outcomes">
 
@@ -204,4 +211,4 @@
 <!-- true. We are positive, so as new locations of "exercise"          -->
 <!-- are added, then this need not change                              -->
 <!-- Typical use: self::exercise and boolean(&INLINE-EXERCISE-FILTER;) -->
-<!ENTITY INLINE-EXERCISE-FILTER "parent::article|parent::paragraphs|parent::chapter|parent::appendix|parent::section|parent::subsection|parent::subsubsection|parent::handout">
+<!ENTITY INLINE-EXERCISE-FILTER "parent::article|parent::paragraphs|parent::chapter|parent::module|parent::syllabus|parent::appendix|parent::section|parent::subsection|parent::subsubsection|parent::handout">

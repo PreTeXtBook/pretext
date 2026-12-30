@@ -4241,6 +4241,109 @@
     </section>
 
     <section>
+        <title>Courses (experimental)</title>
+
+        <p>A <tag>course</tag> is a document type for everything an instructor prepares for the students of one course.  It opens with at most one <tag>syllabus</tag> and at most one <tag>schedule</tag>, in either order, and then has one or more <tag>module</tag>.  A <tag>module</tag> groups materials, by kind, by topic, or by week, as the instructor prefers.  Neither a <tag>syllabus</tag> nor a <tag>schedule</tag> is numbered, which is why both precede the first <tag>module</tag>: a numbered item within one of them, such as a <tag>table</tag>, has a serial number only, counted through the two together.</p>
+
+        <p>A <tag>homework</tag>, a <tag>quiz</tag>, and an <tag>exam</tag> have the content of a <tag>worksheet</tag>, including <tag>page</tag> and the margin attributes, and an <tag>exercise</tag> within one is treated as an <tag>exercise</tag> of a <tag>worksheet</tag> is.  They are distinct elements so that each kind can have its own name and be selected on its own.  They are gathered as <c>Coursework</c>, and not added to <c>Printout</c>, so that they are possible only within a <tag>course</tag>.</p>
+
+        <p>A <tag>section</tag> of a <tag>module</tag> may also hold coursework, such as several versions of one quiz.  This is the pattern <c>CourseSection</c>, so a <tag>section</tag> of any other type of document is unaffected.</p>
+
+        <p>A <tag>schedule</tag> has one <tag>meeting</tag> for each time the class meets, in order.  What students do is divided into <tag>before</tag>, <tag>during</tag>, and <tag>after</tag>, each of them optional.</p>
+
+        <fragment xml:id="course">
+            <title>Courses</title>
+            <code>
+            PretextRoot |=
+                element pretext {
+                    XMLLang?,
+                    DocInfo?,
+                    Course
+                }
+            Course =
+                element course {
+                    MetaDataLinedSubtitle,
+                    BookFrontMatter?,
+                    (Syllabus? &amp; Schedule?),
+                    Module+,
+                    BookBackMatter?
+                }
+            Syllabus =
+                element syllabus {
+                    MetaDataAltTitleOptional,
+                    (
+                        (
+                            Objectives?,
+                            (BlockDivision | Paragraphs)+,
+                            Outcomes?
+                        )
+                    |
+                        (
+                            (Objectives? &amp; IntroductionCompanion?),
+                            Section+,
+                            (Outcomes? &amp; ConclusionCompanion?)
+                        )
+                    )
+                }
+            Module =
+                element module {
+                    MetaDataAltTitle,
+                    (
+                        (
+                            Objectives?,
+                            (BlockDivision | Paragraphs)+,
+                            (Worksheet? &amp; Handout? &amp; ReadingQuestions? &amp; Exercises? &amp;
+                             Solutions? &amp; References? &amp; Glossary?),
+                            Outcomes?
+                        )
+                    |
+                        (
+                            (Objectives? &amp; IntroductionCompanion?),
+                            (Section | CourseSection | Printout | Coursework),
+                            (Section | CourseSection | Printout | Coursework |
+                             ReadingQuestions | Exercises |
+                             Solutions | References | Glossary)*,
+                            (Outcomes? &amp; ConclusionCompanion?)
+                        )
+                    )
+                }
+            # Several printouts together, some of them coursework
+            CourseSection =
+                element section {
+                    MetaDataAltTitle,
+                    (Objectives? &amp; IntroductionCompanion?),
+                    (Printout | Coursework)+,
+                    (Outcomes? &amp; ConclusionCompanion?)
+                }
+            Coursework =
+                element homework {CourseworkContent} |
+                element quiz {CourseworkContent} |
+                element exam {CourseworkContent}
+            CourseworkContent =
+                PrintoutAttributes,
+                MetaDataAltTitleOptional,
+                (Objectives? &amp; IntroductionDivision?),
+                (Page+ | PrintoutBlock+),
+                (Outcomes? &amp; ConclusionDivision?)
+            Schedule =
+                element schedule {
+                    MetaDataAltTitleOptional,
+                    IntroductionDivision?,
+                    Meeting+,
+                    ConclusionDivision?
+                }
+            Meeting =
+                element meeting {
+                    MetaDataTitleOptional,
+                    element before {BlockText+}?,
+                    element during {BlockText+}?,
+                    element after {BlockText+}?
+                }
+            </code>
+        </fragment>
+    </section>
+
+    <section>
         <title>Hierarchical
                 Structure</title>
 
@@ -4339,6 +4442,7 @@
             <fragref ref="proof-like"/>
             <fragref ref="solutions-dev"/>
             <fragref ref="exercise-dev"/>
+            <fragref ref="course"/>
             <code>
                 }
             </code>

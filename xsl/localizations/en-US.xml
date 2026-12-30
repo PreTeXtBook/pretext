@@ -121,6 +121,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <localization string-id='volume'>Volume</localization>
     <localization string-id='book'>Book</localization>
     <localization string-id='article'>Article</localization>
+    <localization string-id='course'>Course</localization>
     <localization string-id='letter'>Letter</localization>
     <localization string-id='slideshow'>Slideshow</localization>
     <localization string-id='memo'>Memo</localization>
@@ -136,6 +137,17 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <localization string-id='section'>Section</localization>
     <localization string-id='subsection'>Subsection</localization>
     <localization string-id='subsubsection'>Subsubsection</localization>
+    <!-- Divisions of a "course".  A "module" gathers materials, as a -->
+    <!-- "chapter" does for a "book".  A "meeting" is one session of  -->
+    <!-- the class, an entry of the "schedule", where "before",       -->
+    <!-- "during", and "after" head what students do around it.       -->
+    <localization string-id='module'>Module</localization>
+    <localization string-id='syllabus'>Syllabus</localization>
+    <localization string-id='schedule'>Schedule</localization>
+    <localization string-id='meeting'>Meeting</localization>
+    <localization string-id='before'>Before</localization>
+    <localization string-id='during'>During</localization>
+    <localization string-id='after'>After</localization>
     <!-- A "slide" is a screenful of a presentation (Powerpoint, Beamer) -->
     <localization string-id='slide'>Slide</localization>
     <localization string-id='introduction'>Introduction</localization>
@@ -143,6 +155,10 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <localization string-id='exercises'>Exercises</localization>
     <localization string-id='worksheet'>Worksheet</localization>
     <localization string-id='handout'>Handout</localization>
+    <!-- Printouts of a "course" that students complete and hand in -->
+    <localization string-id='homework'>Homework</localization>
+    <localization string-id='quiz'>Quiz</localization>
+    <localization string-id='exam'>Exam</localization>
     <localization string-id='reading-questions'>Reading Questions</localization>
     <localization string-id='solutions'>Solutions</localization>
     <localization string-id='glossary'>Glossary</localization>

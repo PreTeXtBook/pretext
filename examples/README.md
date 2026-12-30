@@ -39,6 +39,11 @@ A short article, a subset of the sample article with the parts a research articl
 A forked version of the first three chapters of Tom Judson's "Abstract Algebra" textbook.  Use this to get ideas about how to create a book --- both how to organize the content and how to organize your files. (2016-02-20)
 
 
+### Sample Course (`sample-course/`)
+
+A small course: a syllabus, a schedule of meetings, and modules holding notes, a worksheet, handouts, homework, a quiz, and exams.  Use this to see how the materials for one course are organized as a `course`, an experimental type of document, and how two publication files make a version for students and a version for an instructor.  (2026-12-29)
+
+
 ### Minimal Example (`minimal/`)
 
 A short article.  This is a good place to test a problematic construction. This is also a good vehicle for filing helpful bug reports: adjust the source and send source and output.  (2016-02-20)

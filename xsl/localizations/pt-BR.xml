@@ -63,6 +63,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <localization string-id='volume'>Volume</localization>
     <localization string-id='book'>Livro</localization>
     <localization string-id='article'>Artigo</localization>
+    <!-- <localization string-id='course'>Course</localization> -->
     <localization string-id='letter'>Carta</localization>
     <!-- Translation needed for Brazilian Portugese -->
     <localization string-id='slideshow'>Apresentação de Slides</localization>
@@ -77,6 +78,13 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <localization string-id='section'>Seção</localization>
     <localization string-id='subsection'>Subseção</localization>
     <localization string-id='subsubsection'>Subsubseção</localization>
+    <!-- <localization string-id='module'>Module</localization> -->
+    <!-- <localization string-id='syllabus'>Syllabus</localization> -->
+    <!-- <localization string-id='schedule'>Schedule</localization> -->
+    <!-- <localization string-id='meeting'>Meeting</localization> -->
+    <!-- <localization string-id='before'>Before</localization> -->
+    <!-- <localization string-id='during'>During</localization> -->
+    <!-- <localization string-id='after'>After</localization> -->
     <localization string-id='slide'>Transparência</localization>
     <localization string-id='introduction'>Introdução</localization>
     <localization string-id='conclusion'>Conclusão</localization>
@@ -84,6 +92,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <!-- Translation needed for Brazilian Portugese -->
     <localization string-id='worksheet'>Lista de Exercícios</localization>
     <!-- <localization string-id='handout'>Handout</localization> -->
+    <!-- <localization string-id='homework'>Homework</localization> -->
+    <!-- <localization string-id='quiz'>Quiz</localization> -->
+    <!-- <localization string-id='exam'>Exam</localization> -->
     <localization string-id='reading-questions'>Exercícios de Interpretação</localization>
     <localization string-id='solutions'>Soluções</localization>
     <localization string-id='glossary'>Glossário</localization>

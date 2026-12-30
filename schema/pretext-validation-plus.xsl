@@ -196,10 +196,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 </xsl:template>
 
 <!-- @workspace is only relevant on exercises and tasks that -->
-<!-- are within a worksheet or a handout, see the template  -->
-<!-- "sanitize-workspace" in pretext-common.xsl             -->
+<!-- are within a worksheet or a handout, or within the      -->
+<!-- homework, quizzes, and exams of a course, see the       -->
+<!-- template "sanitize-workspace" in pretext-common.xsl     -->
 <xsl:template match="*[@workspace]">
-    <xsl:if test="not(ancestor::worksheet) and not(ancestor::handout)">
+    <xsl:if test="not(ancestor::worksheet or ancestor::handout or ancestor::homework or ancestor::quiz or ancestor::exam)">
         <xsl:apply-templates select="." mode="messaging">
             <xsl:with-param name="severity" select="'warn'"/>
             <xsl:with-param name="message-id" select="'workspace-attribute-ignored'"/>
@@ -279,7 +280,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- relevant.  The schema allows the arrangement anywhere a     -->
 <!-- "sidebyside" can appear, so we restrict it here.            -->
 <xsl:template match="sidebyside/exercise">
-    <xsl:if test="not(ancestor::worksheet) and not(ancestor::handout)">
+    <xsl:if test="not(ancestor::worksheet or ancestor::handout or ancestor::homework or ancestor::quiz or ancestor::exam)">
         <xsl:apply-templates select="." mode="messaging">
             <xsl:with-param name="severity" select="'warn'"/>
             <xsl:with-param name="message-id" select="'sidebyside-exercise-placement'"/>

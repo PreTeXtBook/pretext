@@ -193,6 +193,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- "book" and "article" are sometimes different, esp. for LaTeX -->
 <xsl:variable name="b-is-book"    select="$document-root/self::book" />
 <xsl:variable name="b-is-article" select="$document-root/self::article" />
+<!-- a "course" is divided as a "book" without parts is, -->
+<!-- with a "module" in place of a "chapter"             -->
+<xsl:variable name="b-is-course"  select="$document-root/self::course" />
 <!-- w/, w/o parts induces variants                                   -->
 <!-- NB: computed from the *assembled* root; the version-tree analog, -->
 <!-- $version-has-parts in publisher-variables.xsl, is the            -->
@@ -277,37 +280,37 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- Hint, Main Matter -->
 <xsl:variable name="inline-hint-main"     select="$document-root//exercise[&INLINE-EXERCISE-FILTER;]//hint[ancestor::*/solutions[contains(@inline, 'hint')]]"/>
 <xsl:variable name="divisional-hint-main" select="$document-root//exercises//hint[ancestor::*/solutions[contains(@divisional, 'hint')]]"/>
-<xsl:variable name="worksheet-hint-main"  select="$document-root//worksheet//exercise//hint[ancestor::*/solutions[contains(@worksheet, 'hint')]]"/>
+<xsl:variable name="worksheet-hint-main"  select="$document-root//*[&WORKSHEET-FILTER;]//exercise//hint[ancestor::*/solutions[contains(@worksheet, 'hint')]]"/>
 <xsl:variable name="reading-hint-main"    select="$document-root//reading-questions//hint[ancestor::*/solutions[contains(@reading, 'hint')]]"/>
 <xsl:variable name="project-hint-main"    select="$document-root//*[&PROJECT-FILTER;]//hint[ancestor::*/solutions[contains(@project, 'hint')]]"/>
 <!-- Hint, Back Matter -->
 <xsl:variable name="inline-hint-back"     select="$document-root//exercise[&INLINE-EXERCISE-FILTER;]//hint[$document-root/backmatter/solutions[contains(@inline, 'hint')]]"/>
 <xsl:variable name="divisional-hint-back" select="$document-root//exercises//hint[$document-root/backmatter/solutions[contains(@divisional, 'hint')]]"/>
-<xsl:variable name="worksheet-hint-back"  select="$document-root//worksheet//exercise//hint[$document-root/backmatter/solutions[contains(@worksheet, 'hint')]]"/>
+<xsl:variable name="worksheet-hint-back"  select="$document-root//*[&WORKSHEET-FILTER;]//exercise//hint[$document-root/backmatter/solutions[contains(@worksheet, 'hint')]]"/>
 <xsl:variable name="reading-hint-back"    select="$document-root//reading-questions//hint[$document-root/backmatter/solutions[contains(@reading, 'hint')]]"/>
 <xsl:variable name="project-hint-back"    select="$document-root//*[&PROJECT-FILTER;]//hint[$document-root/backmatter/solutions[contains(@project, 'hint')]]"/>
 <!-- Answer, Main Matter -->
 <xsl:variable name="inline-answer-main"     select="$document-root//exercise[&INLINE-EXERCISE-FILTER;]//answer[ancestor::*/solutions[contains(@inline, 'answer')]]"/>
 <xsl:variable name="divisional-answer-main" select="$document-root//exercises//answer[ancestor::*/solutions[contains(@divisional, 'answer')]]"/>
-<xsl:variable name="worksheet-answer-main"  select="$document-root//worksheet//exercise//answer[ancestor::*/solutions[contains(@worksheet, 'answer')]]"/>
+<xsl:variable name="worksheet-answer-main"  select="$document-root//*[&WORKSHEET-FILTER;]//exercise//answer[ancestor::*/solutions[contains(@worksheet, 'answer')]]"/>
 <xsl:variable name="reading-answer-main"    select="$document-root//reading-questions//answer[ancestor::*/solutions[contains(@reading, 'answer')]]"/>
 <xsl:variable name="project-answer-main"    select="$document-root//*[&PROJECT-FILTER;]//answer[ancestor::*/solutions[contains(@project, 'answer')]]"/>
 <!-- Answer, Back Matter -->
 <xsl:variable name="inline-answer-back"     select="$document-root//exercise[&INLINE-EXERCISE-FILTER;]//answer[$document-root/backmatter/solutions[contains(@inline, 'answer')]]"/>
 <xsl:variable name="divisional-answer-back" select="$document-root//exercises//answer[$document-root/backmatter/solutions[contains(@divisional, 'answer')]]"/>
-<xsl:variable name="worksheet-answer-back"  select="$document-root//worksheet//exercise//answer[$document-root/backmatter/solutions[contains(@worksheet, 'answer')]]"/>
+<xsl:variable name="worksheet-answer-back"  select="$document-root//*[&WORKSHEET-FILTER;]//exercise//answer[$document-root/backmatter/solutions[contains(@worksheet, 'answer')]]"/>
 <xsl:variable name="reading-answer-back"    select="$document-root//reading-questions//answer[$document-root/backmatter/solutions[contains(@reading, 'answer')]]"/>
 <xsl:variable name="project-answer-back"    select="$document-root//*[&PROJECT-FILTER;]//answer[$document-root/backmatter/solutions[contains(@project, 'answer')]]"/>
 <!-- Solution, Main Matter -->
 <xsl:variable name="inline-solution-main"     select="$document-root//exercise[&INLINE-EXERCISE-FILTER;]//solution[ancestor::*/solutions[contains(@inline, 'solution')]]"/>
 <xsl:variable name="divisional-solution-main" select="$document-root//exercises//solution[ancestor::*/solutions[contains(@divisional, 'solution')]]"/>
-<xsl:variable name="worksheet-solution-main"  select="$document-root//worksheet//exercise//solution[ancestor::*/solutions[contains(@worksheet, 'solution')]]"/>
+<xsl:variable name="worksheet-solution-main"  select="$document-root//*[&WORKSHEET-FILTER;]//exercise//solution[ancestor::*/solutions[contains(@worksheet, 'solution')]]"/>
 <xsl:variable name="reading-solution-main"    select="$document-root//reading-questions//solution[ancestor::*/solutions[contains(@reading, 'solution')]]"/>
 <xsl:variable name="project-solution-main"    select="$document-root//*[&PROJECT-FILTER;]//solution[ancestor::*/solutions[contains(@project, 'solution')]]"/>
 <!-- Solution, Back Matter -->
 <xsl:variable name="inline-solution-back"     select="$document-root//exercise[&INLINE-EXERCISE-FILTER;]//solution[$document-root/backmatter/solutions[contains(@inline, 'solution')]]"/>
 <xsl:variable name="divisional-solution-back" select="$document-root//exercises//solution[$document-root/backmatter/solutions[contains(@divisional, 'solution')]]"/>
-<xsl:variable name="worksheet-solution-back"  select="$document-root//worksheet//exercise//solution[$document-root/backmatter/solutions[contains(@worksheet, 'solution')]]"/>
+<xsl:variable name="worksheet-solution-back"  select="$document-root//*[&WORKSHEET-FILTER;]//exercise//solution[$document-root/backmatter/solutions[contains(@worksheet, 'solution')]]"/>
 <xsl:variable name="reading-solution-back"    select="$document-root//reading-questions//solution[$document-root/backmatter/solutions[contains(@reading, 'solution')]]"/>
 <xsl:variable name="project-solution-back"    select="$document-root//*[&PROJECT-FILTER;]//solution[$document-root/backmatter/solutions[contains(@project, 'solution')]]"/>
 
@@ -517,6 +520,13 @@ Book (with parts), "section" at level 3
 ||      || frontmatter || preface  ||          ||            ||               ||
 || book || part        || chapter  || section  || subsection || subsubsection ||
 ||      || backmatter  || appendix || section  || subsection || subsubsection ||
+
+
+Course, "section" at level 2, "syllabus" and "schedule" are peers of "module"
+||        0           ||    1     ||    2     ||     3      ||      4        ||
+||        frontmatter || preface  ||          ||            ||               ||
+|| course             || module   || section  || subsection || subsubsection ||
+||        backmatter  || appendix || section  || subsection || subsubsection ||
 -->
 
 
@@ -557,6 +567,8 @@ Book (with parts), "section" at level 3
     <xsl:choose>
         <xsl:when test="$version-root/book/part">-1</xsl:when>
         <xsl:when test="$version-root/book/chapter">0</xsl:when>
+        <!-- A course has a "module" where a book has a "chapter" -->
+        <xsl:when test="$version-root/course">0</xsl:when>
         <!-- An article is rooted just above sections, -->
         <!-- on par with chapters of a book            -->
         <xsl:when test="$version-root/article">1</xsl:when>
@@ -614,7 +626,12 @@ Book (with parts), "section" at level 3
     <xsl:value-of select="local-name(.)"/>
 </xsl:template>
 
-<!-- Front matter divisions are only in book, and always at chapter level -->
+<!-- A "module" and the "syllabus" of a course are at the level of a chapter -->
+<xsl:template match="module|syllabus" mode="division-name">
+    <xsl:text>chapter</xsl:text>
+</xsl:template>
+
+<!-- Front matter divisions are only in a book or a course, and always at chapter level -->
 <xsl:template match="frontmatter/colophon|biography|dedication|acknowledgement|foreword|preface" mode="division-name">
     <xsl:text>chapter</xsl:text>
 </xsl:template>
@@ -622,14 +639,22 @@ Book (with parts), "section" at level 3
 <!-- Some divisions can appear at multiple levels (eg, exercises) -->
 <!-- Divisions in the back matter vary between books and articles -->
 <!--     Book:    children of backmatter -> chapter               -->
+<!--     Course:  children of backmatter -> chapter               -->
 <!--     Article: children of backmatter -> section               -->
-<xsl:template match="exercises|solutions|worksheet|handout|reading-questions|references|glossary|appendix|index" mode="division-name">
+<xsl:template match="exercises|solutions|worksheet|handout|homework|quiz|exam|schedule|reading-questions|references|glossary|appendix|index" mode="division-name">
     <xsl:choose>
         <xsl:when test="parent::article">
             <xsl:text>section</xsl:text>
         </xsl:when>
         <xsl:when test="parent::chapter">
             <xsl:text>section</xsl:text>
+        </xsl:when>
+        <xsl:when test="parent::module">
+            <xsl:text>section</xsl:text>
+        </xsl:when>
+        <!-- a "schedule" is a peer of a "module" -->
+        <xsl:when test="parent::course">
+            <xsl:text>chapter</xsl:text>
         </xsl:when>
         <xsl:when test="parent::section">
             <xsl:text>subsection</xsl:text>
@@ -644,7 +669,7 @@ Book (with parts), "section" at level 3
         <!-- in book/article are at chapter/section level                   -->
         <xsl:when test="parent::backmatter">
             <xsl:choose>
-                <xsl:when test="ancestor::book">
+                <xsl:when test="ancestor::book or ancestor::course">
                     <xsl:text>chapter</xsl:text>
                 </xsl:when>
                 <xsl:when test="ancestor::article">
@@ -656,7 +681,7 @@ Book (with parts), "section" at level 3
         <!-- so descendants (exercises, solutions) down one level -->
         <xsl:when test="parent::appendix">
             <xsl:choose>
-                <xsl:when test="ancestor::book">
+                <xsl:when test="ancestor::book or ancestor::course">
                     <xsl:text>section</xsl:text>
                 </xsl:when>
                 <xsl:when test="ancestor::article">
@@ -2134,11 +2159,11 @@ Book (with parts), "section" at level 3
                 <xsl:when test="parent::article">
                     <xsl:value-of select="true()" />
                 </xsl:when>
-                <xsl:when test="parent::book">
+                <xsl:when test="parent::book or parent::course">
                     <xsl:value-of select="not(*[not(self::titlepage)])" />
                 </xsl:when>
                 <xsl:otherwise>
-                    <xsl:message>PTX:BUG:     asking if a "frontmatter" is a leaf, for a document that is not a "book" nor an "article"</xsl:message>
+                    <xsl:message>PTX:BUG:     asking if a "frontmatter" is a leaf, for a document that is not a "book", a "course", nor an "article"</xsl:message>
                 </xsl:otherwise>
             </xsl:choose>
         </xsl:when>
@@ -2147,15 +2172,15 @@ Book (with parts), "section" at level 3
         </xsl:when>
         <!-- The presence of a traditional division is emblematic of a structured -->
         <!-- division, so not a leaf of the structural/document tree              -->
-        <xsl:when test="part or chapter or section or subsection or subsubsection">
+        <xsl:when test="part or chapter or module or section or subsection or subsubsection">
             <xsl:value-of select="false()" />
         </xsl:when>
-        <!-- One exception, a division full of only "worksheet" or "handout"     -->
-        <!-- (as a subdivision, there could be metadata, "introduction", etc.)   -->
-        <!-- We know there are no traditional divisions as subdiivisions at this -->
-        <!-- point.  So we test for at least one worksheet or handout and no     -->
-        <!-- other specialized divisions.                                        -->
-        <xsl:when test="(worksheet or handout) and not(exercises|references|glossary|reading-questions|solutions)">
+        <!-- One exception, a division full of only printouts, such as a         -->
+        <!-- "worksheet" or a "handout" (as a subdivision, there could be        -->
+        <!-- metadata, "introduction", etc.)  We know there are no traditional   -->
+        <!-- divisions as subdiivisions at this point.  So we test for at least  -->
+        <!-- one printout and no other specialized divisions.                    -->
+        <xsl:when test="*[&PRINTOUT-FILTER;] and not(exercises|references|glossary|reading-questions|solutions)">
             <xsl:value-of select="false()" />
         </xsl:when>
         <xsl:otherwise>
@@ -2543,7 +2568,7 @@ Book (with parts), "section" at level 3
 <!-- Some items have default titles that make sense         -->
 <!-- Typically these are one-off subdivisions (eg preface), -->
 <!-- or repeated generic divisions (eg exercises)           -->
-<xsl:template match="frontmatter|colophon|preface|foreword|acknowledgement|dedication|biography|abstract|references|glossary|exercises|worksheet|handout|reading-questions|exercisegroup|solutions|backmatter|index|case|interactive/instructions|keywords" mode="has-default-title">
+<xsl:template match="frontmatter|colophon|preface|foreword|acknowledgement|dedication|biography|abstract|references|glossary|exercises|worksheet|handout|homework|quiz|exam|syllabus|schedule|reading-questions|exercisegroup|solutions|backmatter|index|case|interactive/instructions|keywords" mode="has-default-title">
     <xsl:text>true</xsl:text>
 </xsl:template>
 <xsl:template match="*" mode="has-default-title">
@@ -2870,7 +2895,7 @@ Book (with parts), "section" at level 3
     <xsl:value-of select="true()"/>
 </xsl:template>
 <!-- Miscellaneous -->
-<xsl:template match="paragraphs|case|exercisegroup" mode="title-wants-punctuation">
+<xsl:template match="paragraphs|case|exercisegroup|meeting" mode="title-wants-punctuation">
     <xsl:value-of select="true()"/>
 </xsl:template>
 <!-- Titled: list items; tasks of exercise, PROJECT-LIKE, EXAMPLE-LIKE; glossary items -->
@@ -2878,7 +2903,7 @@ Book (with parts), "section" at level 3
     <xsl:value-of select="true()"/>
 </xsl:template>
 <!-- Introductions and Conclusions -->
-<xsl:template match="article/introduction|chapter/introduction|section/introduction|subsection/introduction|appendix/introduction|exercises/introduction|solutions/introduction|worksheet/introduction|handout/introduction|reading-questions/introduction|article/conclusion|chapter/conclusion|section/conclusion|subsection/conclusion|appendix/conclusion|exercises/conclusion|solutions/conclusion|worksheet/conclusion|handout/conclusion|reading-questions/conclusion" mode="title-wants-punctuation">
+<xsl:template match="article/introduction|chapter/introduction|module/introduction|syllabus/introduction|schedule/introduction|section/introduction|subsection/introduction|appendix/introduction|exercises/introduction|solutions/introduction|worksheet/introduction|handout/introduction|homework/introduction|quiz/introduction|exam/introduction|reading-questions/introduction|article/conclusion|chapter/conclusion|module/conclusion|syllabus/conclusion|schedule/conclusion|section/conclusion|subsection/conclusion|appendix/conclusion|exercises/conclusion|solutions/conclusion|worksheet/conclusion|handout/conclusion|homework/conclusion|quiz/conclusion|exam/conclusion|reading-questions/conclusion" mode="title-wants-punctuation">
     <xsl:value-of select="true()"/>
 </xsl:template>
 <xsl:template match="*" mode="title-wants-punctuation">
@@ -2925,8 +2950,9 @@ Book (with parts), "section" at level 3
 <xsl:variable name="title-separator" select="'[TITLESEP]'"/>
 
 <!-- Books:    overall title and subtitle, titles of parts, chapters and sections -->
+<!-- Courses:  overall title and subtitle, titles of modules and sections         -->
 <!-- Articles: overall title and subtitle, titles of sections                     -->
-<xsl:template match="book/title/line|book/subtitle/line|book/part/title/line|book/part/chapter/title/line|book/chapter/title/line|book/part/chapter/section/title/line|book/chapter/section/title/line|article/title/line|article/subtitle/line|article/section/title/line">
+<xsl:template match="book/title/line|book/subtitle/line|book/part/title/line|book/part/chapter/title/line|book/chapter/title/line|book/part/chapter/section/title/line|book/chapter/section/title/line|course/title/line|course/subtitle/line|course/module/title/line|course/module/section/title/line|article/title/line|article/subtitle/line|article/section/title/line">
     <xsl:param name="separator"/>
 
     <xsl:apply-templates/>
@@ -3335,8 +3361,9 @@ Book (with parts), "section" at level 3
     <xsl:text>exercise-divisional</xsl:text>
 </xsl:template>
 
-<!-- Second, an "exercise" placed within a "worksheet"-->
-<xsl:template match="worksheet//exercise" mode="string-id">
+<!-- Second, an "exercise" placed within a "worksheet", -->
+<!-- or within the coursework of a "course"             -->
+<xsl:template match="worksheet//exercise|homework//exercise|quiz//exercise|exam//exercise" mode="string-id">
     <xsl:text>exercise-worksheet</xsl:text>
 </xsl:template>
 
@@ -5376,7 +5403,7 @@ Book (with parts), "section" at level 3
     </xsl:apply-templates>
 </xsl:template>
 
-<xsl:template match="worksheet" mode="dry-run">
+<xsl:template match="&WORKSHEET-LIKE;" mode="dry-run">
     <xsl:param name="admit"/>
     <xsl:param name="component-spec"/>
 
@@ -5435,7 +5462,7 @@ Book (with parts), "section" at level 3
 <!-- and specialized.  Instead, we just pass through them.  But we do -->
 <!-- need to be careful about sort of division is being considered    -->
 <!-- and what switches are passed along.                              -->
-<xsl:template match="part|chapter|section|subsection|subsubsection" mode="dry-run">
+<xsl:template match="part|chapter|module|syllabus|section|subsection|subsubsection" mode="dry-run">
     <xsl:param name="admit"/>
     <xsl:param name="component-spec"/>
 
@@ -5483,7 +5510,7 @@ Book (with parts), "section" at level 3
         <xsl:with-param name="b-has-answer"    select="contains($divisional-components, 'answer')" />
         <xsl:with-param name="b-has-solution"  select="contains($divisional-components, 'solution')" />
     </xsl:apply-templates>
-    <xsl:apply-templates select=".//worksheet//exercise" mode="dry-run">
+    <xsl:apply-templates select=".//*[&WORKSHEET-FILTER;]//exercise" mode="dry-run">
         <xsl:with-param name="admit"           select="$admit"/>
         <xsl:with-param name="b-has-statement" select="contains($worksheet-components, 'statement')" />
         <xsl:with-param name="b-has-hint"      select="contains($worksheet-components, 'hint')" />
@@ -5528,7 +5555,7 @@ Book (with parts), "section" at level 3
 </xsl:template>
 
 <xsl:template match="&PROJECT-LIKE;" mode="is-standalone-printout">
-    <xsl:value-of select="boolean(not(ancestor::worksheet|ancestor::handout) and (@workspace|.//@workspace))"/>
+    <xsl:value-of select="boolean(not(ancestor::*[&PRINTOUT-FILTER;]) and (@workspace|.//@workspace))"/>
 </xsl:template>
 
 <!-- This template is called for items in a printout that can have a   -->
@@ -5543,7 +5570,7 @@ Book (with parts), "section" at level 3
     <!-- NB: a blank workspace is used as a signal in "divisionexercise" -->
     <!--     in LaTeX conversion, via parameter #3 of the  environment   -->
 
-    <xsl:if test="(ancestor::worksheet or ancestor::handout or ancestor-or-self::*[&PROJECT-FILTER;]) and not(child::task)">
+    <xsl:if test="(ancestor::*[&PRINTOUT-FILTER;] or ancestor-or-self::*[&PROJECT-FILTER;]) and not(child::task)">
         <!-- First element with @workspace, confined to the printout   -->
         <!-- Could be empty node-set, which will be empty string later -->
         <xsl:variable name="raw-workspace">
@@ -5604,7 +5631,7 @@ Book (with parts), "section" at level 3
 <!-- here is empty for a single sheet, which is the usual case, and    -->
 <!-- otherwise is the number or the word.  A conversion that paginates -->
 <!-- by measuring, such as the HTML print preview, is the consumer.    -->
-<xsl:template match="worksheet/page|handout/page" mode="sanitize-page-count">
+<xsl:template match="worksheet/page|handout/page|homework/page|quiz/page|exam/page" mode="sanitize-page-count">
     <xsl:variable name="raw-pages" select="normalize-space(@pages)"/>
     <xsl:choose>
         <!-- not authored, or authored as the default -->
@@ -5725,7 +5752,7 @@ Book (with parts), "section" at level 3
             <xsl:message>PTX:ERROR:   unresolved @scope ("<xsl:value-of select="@scope"/>") for a &lt;solutions&gt; division</xsl:message>
             <xsl:apply-templates select="." mode="location-report" />
         </xsl:if>
-        <xsl:if test="not($scope/self::book|$scope/self::article|$scope/self::chapter|$scope/self::section|$scope/self::subsection|$scope/self::subsubsection|$scope/self::exercises|$scope/self::worksheet|$scope/self::reading-questions)">
+        <xsl:if test="not($scope/self::book|$scope/self::article|$scope/self::course|$scope/self::chapter|$scope/self::module|$scope/self::syllabus|$scope/self::section|$scope/self::subsection|$scope/self::subsubsection|$scope/self::exercises|$scope/self::worksheet|$scope/self::homework|$scope/self::quiz|$scope/self::exam|$scope/self::reading-questions)">
             <xsl:message>PTX:ERROR: the @scope ("<xsl:value-of select="@scope"/>") of a &lt;solutions&gt; division is not a supported division.  If you think your attempt is reasonable, please make a feature request.  Results now will be unpredictable</xsl:message>
             <xsl:apply-templates select="." mode="location-report" />
         </xsl:if>
@@ -5823,7 +5850,7 @@ Book (with parts), "section" at level 3
 <!-- "solution-manual-latex.xsl" stylesheet, so coordinate               -->
 <!-- changes here with usage there.                                      -->
 
-<xsl:template match="book|article|part|chapter|section|subsection|subsubsection|exercises|worksheet|reading-questions" mode="solutions-generator">
+<xsl:template match="book|article|course|part|chapter|module|syllabus|section|subsection|subsubsection|exercises|worksheet|homework|quiz|exam|reading-questions" mode="solutions-generator">
     <xsl:param name="purpose"/>
     <xsl:param name="admit"/>
     <xsl:param name="heading-level"/>
@@ -5866,8 +5893,8 @@ Book (with parts), "section" at level 3
         <!-- characteristics.  In a traditional division, an inline    -->
         <!-- exercise can be inside a "paragraphs".  If we divide an   -->
         <!-- "exercises" division, we will need to explicitly burrow   -->
-        <!-- down into it.  Finally, a "worksheet" can have "exercise" -->
-        <!-- laid out via "sidebyside".                                -->
+        <!-- down into it.  Finally, a "worksheet", and coursework,    -->
+        <!-- can have "exercise" laid out via "sidebyside".            -->
         <!-- The purpose is sent to the modal "solutions" templates    -->
         <!-- in order to generate accurate labels based on position    -->
         <!-- The "heading-level" is the same as the originating        -->
@@ -5931,7 +5958,7 @@ Book (with parts), "section" at level 3
                 <!-- N.B.: inline exercises and PROJECT-LIKE can be   -->
                 <!-- "hidden" inside the "paragraphs" pseudo-division -->
                 <!-- Everything below is 1 deeper than the division's heading -->
-                <xsl:for-each select="exercise|subexercises|exercisegroup|&PROJECT-LIKE;|paragraphs/*[self::exercise or &PROJECT-FILTER;]|self::worksheet//*[self::exercise or &PROJECT-FILTER;]">
+                <xsl:for-each select="exercise|subexercises|exercisegroup|&PROJECT-LIKE;|paragraphs/*[self::exercise or &PROJECT-FILTER;]|self::*[&WORKSHEET-FILTER;]//*[self::exercise or &PROJECT-FILTER;]">
                     <!-- Classify each item into one of the five categories of  -->
                     <!-- exercise, which selects the relevant component list.   -->
                     <!-- The order of the tests mirrors the dispatch this       -->
@@ -5948,7 +5975,7 @@ Book (with parts), "section" at level 3
                             <xsl:when test="self::exercise and ancestor::exercises">
                                 <xsl:text>divisional</xsl:text>
                             </xsl:when>
-                            <xsl:when test="self::exercise and ancestor::worksheet">
+                            <xsl:when test="self::exercise and ancestor::*[&WORKSHEET-FILTER;]">
                                 <xsl:text>worksheet</xsl:text>
                             </xsl:when>
                             <xsl:when test="self::exercise and ancestor::reading-questions">
@@ -5989,7 +6016,7 @@ Book (with parts), "section" at level 3
     <!-- But to collapse stacked headings, we leave heading-level stable at   -->
     <!-- the "solutions" level and the output stylesheet should increment 1.  -->
     <!-- NB: $b-component-heading is recomputed, so is not passed    -->
-    <xsl:apply-templates select="book|article|part|chapter|section|subsection|subsubsection|exercises|worksheet|reading-questions" mode="solutions-generator">
+    <xsl:apply-templates select="book|article|course|part|chapter|module|syllabus|section|subsection|subsubsection|exercises|worksheet|homework|quiz|exam|reading-questions" mode="solutions-generator">
         <xsl:with-param name="purpose" select="$purpose" />
         <xsl:with-param name="admit"   select="$admit"/>
         <xsl:with-param name="heading-level" select="$heading-level"/>
@@ -6002,7 +6029,7 @@ Book (with parts), "section" at level 3
 <!-- An abstract outer template for each division when repeated in the solutions.                             -->
 <!-- This calls "duplicate-heading" modal template, which implements output-specific mechanisms for headings. -->
 
-<xsl:template match="book|article|part|chapter|section|subsection|subsubsection|exercises|worksheet|reading-questions" mode="division-in-solutions">
+<xsl:template match="book|article|course|part|chapter|module|syllabus|section|subsection|subsubsection|exercises|worksheet|homework|quiz|exam|reading-questions" mode="division-in-solutions">
     <xsl:param name="scope" />
     <xsl:param name="heading-level"/>
     <xsl:param name="heading-stack"/>
@@ -7245,9 +7272,9 @@ Book (with parts), "section" at level 3
                     <!-- match only the default namespace                         -->
                     <xsl:variable name="by-name-elements" select="boolean(.//*[(local-name(.) = $elements) and (namespace-uri(.) = '')])" />
                     <xsl:variable name="division-exercises" select="$b-division-exercises and .//exercise[ancestor::exercises]"/>
-                    <xsl:variable name="worksheet-exercises" select="$b-worksheet-exercises and .//exercise[ancestor::worksheet]"/>
+                    <xsl:variable name="worksheet-exercises" select="$b-worksheet-exercises and .//exercise[ancestor::*[&WORKSHEET-FILTER;]]"/>
                     <xsl:variable name="reading-questions" select="$b-reading-questions and .//exercise[ancestor::reading-questions]"/>
-                    <xsl:variable name="inline-exercises" select="$b-inline-exercises and .//exercise[not(ancestor::exercises or ancestor::worksheet or ancestor::reading-questions)]"/>
+                    <xsl:variable name="inline-exercises" select="$b-inline-exercises and .//exercise[not(ancestor::exercises or ancestor::*[&WORKSHEET-FILTER;] or ancestor::reading-questions)]"/>
                     <xsl:variable name="any-elements" select="$by-name-elements or $inline-exercises or $division-exercises or $worksheet-exercises or $reading-questions"/>
                     <xsl:if test="$any-elements">
                         <xsl:apply-templates select="." mode="list-of-heading">
@@ -7268,9 +7295,9 @@ Book (with parts), "section" at level 3
             <!-- match only the default namespace                 -->
             <xsl:if test="((local-name(.) = $elements) and (namespace-uri(.) = ''))
                        or ($b-division-exercises and self::exercise and ancestor::exercises)
-                       or ($b-worksheet-exercises and self::exercise and ancestor::worksheet)
+                       or ($b-worksheet-exercises and self::exercise and ancestor::*[&WORKSHEET-FILTER;])
                        or ($b-reading-questions and self::exercise and ancestor::reading-questions)
-                       or ($b-inline-exercises and self::exercise and not(ancestor::exercises or ancestor::worksheet or ancestor::reading-questions))">
+                       or ($b-inline-exercises and self::exercise and not(ancestor::exercises or ancestor::*[&WORKSHEET-FILTER;] or ancestor::reading-questions))">
                 <xsl:apply-templates select="." mode="list-of-element" />
             </xsl:if>
         </xsl:otherwise>
@@ -8707,7 +8734,7 @@ Book (with parts), "section" at level 3
 <!-- A static conversion replaces a "datafile", and the    -->
 <!-- replacement carries @pi:datafile-filename to remain   -->
 <!-- a target.                                             -->
-<xsl:template match="&STRUCTURAL;|&DEFINITION-LIKE;|&THEOREM-LIKE;|&PROOF-LIKE;|&AXIOM-LIKE;|&REMARK-LIKE;|&COMPUTATION-LIKE;|&ASIDE-LIKE;|&OPENPROBLEM-LIKE;|&EXAMPLE-LIKE;|&PROJECT-LIKE;|&GOAL-LIKE;|&FIGURE-LIKE;|&SOLUTION-LIKE;|&DISCUSSION-LIKE;|exercise|task|subexercises|exercisegroup|poem|assemblage|paragraphs|li|fn|md|mrow|biblio|interactive/instructions|case|contributor|gi|datafile|*[@pi:datafile-filename]" mode="is-xref-target">
+<xsl:template match="&STRUCTURAL;|&DEFINITION-LIKE;|&THEOREM-LIKE;|&PROOF-LIKE;|&AXIOM-LIKE;|&REMARK-LIKE;|&COMPUTATION-LIKE;|&ASIDE-LIKE;|&OPENPROBLEM-LIKE;|&EXAMPLE-LIKE;|&PROJECT-LIKE;|&GOAL-LIKE;|&FIGURE-LIKE;|&SOLUTION-LIKE;|&DISCUSSION-LIKE;|exercise|task|subexercises|exercisegroup|poem|assemblage|paragraphs|meeting|li|fn|md|mrow|biblio|interactive/instructions|case|contributor|gi|datafile|*[@pi:datafile-filename]" mode="is-xref-target">
     <xsl:value-of select="'yes'"/>
 </xsl:template>
 
@@ -8803,6 +8830,12 @@ Book (with parts), "section" at level 3
         </xsl:when>
         <xsl:when test="@text='custom'">
             <xsl:text>custom</xsl:text>
+        </xsl:when>
+        <!-- The "syllabus" and the "schedule" of a "course" never   -->
+        <!-- have a number, nor does a division of a "syllabus", so  -->
+        <!-- without a local specification each is known by a title  -->
+        <xsl:when test="self::xref and id(@ref)[self::syllabus or self::schedule or ((self::section or self::subsection or self::subsubsection) and ancestor::syllabus)]">
+            <xsl:text>title</xsl:text>
         </xsl:when>
         <!-- NB: the legacy "xref/@autoname" attribute is upgraded to  -->
         <!-- the equivalent "@text" in the "repair" pass of assembly,  -->

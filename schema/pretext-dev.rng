@@ -2043,4 +2043,269 @@
       </choice>
     </element>
   </define>
+  <define name="PretextRoot" combine="choice">
+    <element name="pretext">
+      <optional>
+        <ref name="XMLLang"/>
+      </optional>
+      <optional>
+        <ref name="DocInfo"/>
+      </optional>
+      <ref name="Course"/>
+    </element>
+  </define>
+  <define name="Course">
+    <element name="course">
+      <ref name="MetaDataLinedSubtitle"/>
+      <optional>
+        <ref name="BookFrontMatter"/>
+      </optional>
+      <interleave>
+        <optional>
+          <ref name="Syllabus"/>
+        </optional>
+        <optional>
+          <ref name="Schedule"/>
+        </optional>
+      </interleave>
+      <oneOrMore>
+        <ref name="Module"/>
+      </oneOrMore>
+      <optional>
+        <ref name="BookBackMatter"/>
+      </optional>
+    </element>
+  </define>
+  <define name="Syllabus">
+    <element name="syllabus">
+      <ref name="MetaDataAltTitleOptional"/>
+      <choice>
+        <group>
+          <optional>
+            <ref name="Objectives"/>
+          </optional>
+          <oneOrMore>
+            <choice>
+              <ref name="BlockDivision"/>
+              <ref name="Paragraphs"/>
+            </choice>
+          </oneOrMore>
+          <optional>
+            <ref name="Outcomes"/>
+          </optional>
+        </group>
+        <group>
+          <interleave>
+            <optional>
+              <ref name="Objectives"/>
+            </optional>
+            <optional>
+              <ref name="IntroductionCompanion"/>
+            </optional>
+          </interleave>
+          <oneOrMore>
+            <ref name="Section"/>
+          </oneOrMore>
+          <interleave>
+            <optional>
+              <ref name="Outcomes"/>
+            </optional>
+            <optional>
+              <ref name="ConclusionCompanion"/>
+            </optional>
+          </interleave>
+        </group>
+      </choice>
+    </element>
+  </define>
+  <define name="Module">
+    <element name="module">
+      <ref name="MetaDataAltTitle"/>
+      <choice>
+        <group>
+          <optional>
+            <ref name="Objectives"/>
+          </optional>
+          <oneOrMore>
+            <choice>
+              <ref name="BlockDivision"/>
+              <ref name="Paragraphs"/>
+            </choice>
+          </oneOrMore>
+          <interleave>
+            <optional>
+              <ref name="Worksheet"/>
+            </optional>
+            <optional>
+              <ref name="Handout"/>
+            </optional>
+            <optional>
+              <ref name="ReadingQuestions"/>
+            </optional>
+            <optional>
+              <ref name="Exercises"/>
+            </optional>
+            <optional>
+              <ref name="Solutions"/>
+            </optional>
+            <optional>
+              <ref name="References"/>
+            </optional>
+            <optional>
+              <ref name="Glossary"/>
+            </optional>
+          </interleave>
+          <optional>
+            <ref name="Outcomes"/>
+          </optional>
+        </group>
+        <group>
+          <interleave>
+            <optional>
+              <ref name="Objectives"/>
+            </optional>
+            <optional>
+              <ref name="IntroductionCompanion"/>
+            </optional>
+          </interleave>
+          <choice>
+            <ref name="Section"/>
+            <ref name="CourseSection"/>
+            <ref name="Printout"/>
+            <ref name="Coursework"/>
+          </choice>
+          <zeroOrMore>
+            <choice>
+              <ref name="Section"/>
+              <ref name="CourseSection"/>
+              <ref name="Printout"/>
+              <ref name="Coursework"/>
+              <ref name="ReadingQuestions"/>
+              <ref name="Exercises"/>
+              <ref name="Solutions"/>
+              <ref name="References"/>
+              <ref name="Glossary"/>
+            </choice>
+          </zeroOrMore>
+          <interleave>
+            <optional>
+              <ref name="Outcomes"/>
+            </optional>
+            <optional>
+              <ref name="ConclusionCompanion"/>
+            </optional>
+          </interleave>
+        </group>
+      </choice>
+    </element>
+  </define>
+  <!-- Several printouts together, some of them coursework -->
+  <define name="CourseSection">
+    <element name="section">
+      <ref name="MetaDataAltTitle"/>
+      <interleave>
+        <optional>
+          <ref name="Objectives"/>
+        </optional>
+        <optional>
+          <ref name="IntroductionCompanion"/>
+        </optional>
+      </interleave>
+      <oneOrMore>
+        <choice>
+          <ref name="Printout"/>
+          <ref name="Coursework"/>
+        </choice>
+      </oneOrMore>
+      <interleave>
+        <optional>
+          <ref name="Outcomes"/>
+        </optional>
+        <optional>
+          <ref name="ConclusionCompanion"/>
+        </optional>
+      </interleave>
+    </element>
+  </define>
+  <define name="Coursework">
+    <choice>
+      <element name="homework">
+        <ref name="CourseworkContent"/>
+      </element>
+      <element name="quiz">
+        <ref name="CourseworkContent"/>
+      </element>
+      <element name="exam">
+        <ref name="CourseworkContent"/>
+      </element>
+    </choice>
+  </define>
+  <define name="CourseworkContent">
+    <ref name="PrintoutAttributes"/>
+    <ref name="MetaDataAltTitleOptional"/>
+    <interleave>
+      <optional>
+        <ref name="Objectives"/>
+      </optional>
+      <optional>
+        <ref name="IntroductionDivision"/>
+      </optional>
+    </interleave>
+    <choice>
+      <oneOrMore>
+        <ref name="Page"/>
+      </oneOrMore>
+      <oneOrMore>
+        <ref name="PrintoutBlock"/>
+      </oneOrMore>
+    </choice>
+    <interleave>
+      <optional>
+        <ref name="Outcomes"/>
+      </optional>
+      <optional>
+        <ref name="ConclusionDivision"/>
+      </optional>
+    </interleave>
+  </define>
+  <define name="Schedule">
+    <element name="schedule">
+      <ref name="MetaDataAltTitleOptional"/>
+      <optional>
+        <ref name="IntroductionDivision"/>
+      </optional>
+      <oneOrMore>
+        <ref name="Meeting"/>
+      </oneOrMore>
+      <optional>
+        <ref name="ConclusionDivision"/>
+      </optional>
+    </element>
+  </define>
+  <define name="Meeting">
+    <element name="meeting">
+      <ref name="MetaDataTitleOptional"/>
+      <optional>
+        <element name="before">
+          <oneOrMore>
+            <ref name="BlockText"/>
+          </oneOrMore>
+        </element>
+      </optional>
+      <optional>
+        <element name="during">
+          <oneOrMore>
+            <ref name="BlockText"/>
+          </oneOrMore>
+        </element>
+      </optional>
+      <optional>
+        <element name="after">
+          <oneOrMore>
+            <ref name="BlockText"/>
+          </oneOrMore>
+        </element>
+      </optional>
+    </element>
+  </define>
 </grammar>

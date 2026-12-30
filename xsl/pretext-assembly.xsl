@@ -1542,7 +1542,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- value.  These three specialized divisions are always terminal, so we  -->
 <!-- will never find an inline exercise contained within.  We allow        -->
 <!-- publisher customization of exercises based on these locations, *and*  -->
-<!-- for project-like.  These templates are just about divisions.          -->
+<!-- for project-like.  These templates are just about divisions.  The     -->
+<!-- coursework of a "course" is a place of the same kind as a worksheet.  -->
 
 <xsl:template match="reading-questions" mode="exercise">
     <xsl:param name="division"/>
@@ -1554,7 +1555,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     </xsl:copy>
 </xsl:template>
 
-<xsl:template match="worksheet" mode="exercise">
+<xsl:template match="&WORKSHEET-LIKE;" mode="exercise">
     <xsl:param name="division"/>
 
     <xsl:copy>
@@ -3793,7 +3794,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- heading whenever a heading is called for.  Titles remain within -->
 <!-- specialized divisions, which are never structured, and so are   -->
 <!-- never summary pages (the situation that demands the heading)    -->
-<xsl:template match="introduction[parent::article or parent::chapter or parent::appendix or parent::section or parent::subsection]/title|conclusion[parent::article or parent::chapter or parent::appendix or parent::section or parent::subsection]/title" mode="repair"/>
+<xsl:template match="introduction[parent::article or parent::chapter or parent::module or parent::syllabus or parent::appendix or parent::section or parent::subsection]/title|conclusion[parent::article or parent::chapter or parent::module or parent::syllabus or parent::appendix or parent::section or parent::subsection]/title" mode="repair"/>
 
 <!-- 2026-08-06  a "references" preface is a "headnote" -->
 
@@ -4214,7 +4215,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- The @pi:struct attribute is the structure number of the *parent*       -->
 <!-- (container), which seems odd here, but fits the general scheme better. -->
 <!-- The @pi:level attribute is helpful, and trvislly to compute here.      -->
-<xsl:template match="part|chapter|appendix|section|subsection|subsubsection|exercises|solutions|reading-questions|references|glossary|worksheet|handout" mode="augment">
+<xsl:template match="part|chapter|module|syllabus|schedule|appendix|section|subsection|subsubsection|exercises|solutions|reading-questions|references|glossary|worksheet|handout|homework|quiz|exam" mode="augment">
     <xsl:param name="parent-struct"/>
     <xsl:param name="level"/>
 
@@ -4329,7 +4330,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- The top-level division (book, article, ...) is the root of the   -->
 <!-- division tree, at level 0, which the catch-all does not record.  -->
 <!-- A level-0 numbering scheme counts continuously from the root.    -->
-<xsl:template match="book|article|slideshow|letter|memo" mode="augment">
+<xsl:template match="book|article|course|slideshow|letter|memo" mode="augment">
     <xsl:copy>
         <xsl:attribute name="pi:level">
             <xsl:text>0</xsl:text>
@@ -4573,7 +4574,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- ("-fn") are single counters; the block families share the "blocks"     -->
 <!-- counter unless figure-likes, projects, inline exercises, or open       -->
 <!-- problems are set "distinct", each then opening its own counter.        -->
-<xsl:template match="book|article|slideshow|part|chapter|appendix|frontmatter|backmatter|preface|section|subsection|subsubsection|exercises|worksheet|handout|reading-questions|references|glossary|solutions" mode="serial-stamp">
+<xsl:template match="book|article|course|slideshow|part|chapter|module|syllabus|schedule|appendix|frontmatter|backmatter|preface|section|subsection|subsubsection|exercises|worksheet|handout|homework|quiz|exam|reading-questions|references|glossary|solutions" mode="serial-stamp">
     <xsl:param name="eq-nodes"/>
     <xsl:param name="fn-nodes"/>
     <xsl:param name="blocks-nodes"/>
@@ -4591,17 +4592,22 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <!-- worksheet then opens a scope apiece.  The test does not   -->
     <!-- apply to "frontmatter", "backmatter", a "preface", or the -->
     <!-- specialized divisions themselves, which keep the plain    -->
-    <!-- child-division inspection.                                -->
+    <!-- child-division inspection.  A "syllabus" is always        -->
+    <!-- terminal: neither it nor its divisions have a number, so  -->
+    <!-- a scope cannot open any deeper.                           -->
     <xsl:variable name="terminal">
         <xsl:choose>
-            <xsl:when test="self::book or self::article or self::part or self::chapter or self::appendix or self::section or self::subsection or self::subsubsection">
+            <xsl:when test="self::syllabus">
+                <xsl:value-of select="true()"/>
+            </xsl:when>
+            <xsl:when test="self::book or self::article or self::course or self::part or self::chapter or self::module or self::appendix or self::section or self::subsection or self::subsubsection">
                 <xsl:variable name="is-structured">
                     <xsl:apply-templates select="." mode="is-structured-division"/>
                 </xsl:variable>
                 <xsl:value-of select="$is-structured = 'false'"/>
             </xsl:when>
             <xsl:otherwise>
-                <xsl:value-of select="not(part|chapter|appendix|section|subsection|subsubsection|preface|exercises|worksheet|handout|reading-questions|references|glossary|solutions)"/>
+                <xsl:value-of select="not(part|chapter|appendix|section|subsection|subsubsection|preface|exercises|worksheet|handout|homework|quiz|exam|reading-questions|references|glossary|solutions)"/>
             </xsl:otherwise>
         </xsl:choose>
     </xsl:variable>
@@ -4613,20 +4619,28 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:variable name="b-open-project"     select="$b-number-project-distinct     and not($project-nodes)     and ($b-terminal or (@pi:level &gt;= $numbering-projects))"/>
     <xsl:variable name="b-open-exercise"    select="$b-number-exercise-distinct    and not($exercise-nodes)    and ($b-terminal or (@pi:level &gt;= $numbering-exercises))"/>
     <xsl:variable name="b-open-openproblem" select="$b-number-openproblem-distinct and not($openproblem-nodes) and ($b-terminal or (@pi:level &gt;= $numbering-openproblems))"/>
-    <xsl:variable name="next-eq" select="$eq-nodes | self::*[$b-open-eq]//mrow[@pi:numbered = 'yes']"/>
-    <xsl:variable name="next-fn" select="$fn-nodes | self::*[$b-open-fn]//fn"/>
+    <!-- A scope opened here pools the items of this division.  The  -->
+    <!-- "syllabus" and the "schedule" of a "course" are the one     -->
+    <!-- exception: neither has a number, so a number within one     -->
+    <!-- could not be told from a number within the other, and the   -->
+    <!-- two pool into a single scope.                               -->
+    <xsl:variable name="pool" select="self::*[not(self::syllabus or self::schedule)] | (self::syllabus|self::schedule)/parent::course/syllabus | (self::syllabus|self::schedule)/parent::course/schedule"/>
+    <xsl:variable name="next-eq" select="$eq-nodes | $pool[$b-open-eq]//mrow[@pi:numbered = 'yes']"/>
+    <xsl:variable name="next-fn" select="$fn-nodes | $pool[$b-open-fn]//fn"/>
     <!-- The shared "blocks" pool also gathers figure-likes, projects,  -->
     <!-- inline exercises, and open problems that are not run distinct. -->
+    <!-- A project within a "worksheet", or within the coursework, of a -->
+    <!-- "course" is in no pool, since it is counted there on its own.  -->
     <xsl:variable name="next-blocks" select="$blocks-nodes
-        | self::*[$b-open-blocks]//*[&FUNDAMENTAL-BLOCK-FILTER;]
-        | self::*[$b-open-blocks and not($b-number-figure-distinct)]//*[&TOP-FIGURE-FILTER;]
-        | self::*[$b-open-blocks and not($b-number-project-distinct)]//*[&PROJECT-FILTER;]
-        | self::*[$b-open-blocks and not($b-number-exercise-distinct)]//exercise[&INLINE-EXERCISE-FILTER;]
-        | self::*[$b-open-blocks and not($b-number-openproblem-distinct)]//*[&OPENPROBLEM-FILTER;]"/>
-    <xsl:variable name="next-figure"      select="$figure-nodes      | self::*[$b-open-figure]//*[&TOP-FIGURE-FILTER;]"/>
-    <xsl:variable name="next-project"     select="$project-nodes     | self::*[$b-open-project]//*[&PROJECT-FILTER;]"/>
-    <xsl:variable name="next-exercise"    select="$exercise-nodes    | self::*[$b-open-exercise]//exercise[&INLINE-EXERCISE-FILTER;]"/>
-    <xsl:variable name="next-openproblem" select="$openproblem-nodes | self::*[$b-open-openproblem]//*[&OPENPROBLEM-FILTER;]"/>
+        | $pool[$b-open-blocks]//*[&FUNDAMENTAL-BLOCK-FILTER;]
+        | $pool[$b-open-blocks and not($b-number-figure-distinct)]//*[&TOP-FIGURE-FILTER;]
+        | $pool[$b-open-blocks and not($b-number-project-distinct)]//*[&PROJECT-FILTER;][not(ancestor::course and ancestor::*[&WORKSHEET-FILTER;])]
+        | $pool[$b-open-blocks and not($b-number-exercise-distinct)]//exercise[&INLINE-EXERCISE-FILTER;]
+        | $pool[$b-open-blocks and not($b-number-openproblem-distinct)]//*[&OPENPROBLEM-FILTER;]"/>
+    <xsl:variable name="next-figure"      select="$figure-nodes      | $pool[$b-open-figure]//*[&TOP-FIGURE-FILTER;]"/>
+    <xsl:variable name="next-project"     select="$project-nodes     | $pool[$b-open-project]//*[&PROJECT-FILTER;][not(ancestor::course and ancestor::*[&WORKSHEET-FILTER;])]"/>
+    <xsl:variable name="next-exercise"    select="$exercise-nodes    | $pool[$b-open-exercise]//exercise[&INLINE-EXERCISE-FILTER;]"/>
+    <xsl:variable name="next-openproblem" select="$openproblem-nodes | $pool[$b-open-openproblem]//*[&OPENPROBLEM-FILTER;]"/>
     <xsl:copy>
         <xsl:apply-templates select="@*|node()" mode="serial-stamp">
             <xsl:with-param name="eq-nodes" select="$next-eq"/>
@@ -4647,7 +4661,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- parent recursed, the division's own introduction and conclusion pool -->
 <!-- into one scope, subdivisions excluded for free (siblings, not        -->
 <!-- descendants).                                                        -->
-<xsl:template match="article/introduction | chapter/introduction | section/introduction | subsection/introduction | appendix/introduction | article/conclusion | chapter/conclusion | section/conclusion | subsection/conclusion | appendix/conclusion" mode="serial-stamp">
+<xsl:template match="article/introduction | chapter/introduction | module/introduction | section/introduction | subsection/introduction | appendix/introduction | article/conclusion | chapter/conclusion | module/conclusion | section/conclusion | subsection/conclusion | appendix/conclusion" mode="serial-stamp">
     <xsl:param name="eq-nodes"/>
     <xsl:param name="fn-nodes"/>
     <xsl:param name="blocks-nodes"/>
@@ -4768,6 +4782,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 </xsl:template>
 
 <!-- Projects: distinct counter when split out, else the "blocks" counter. -->
+<!-- Within a "worksheet", or within the coursework, of a "course" the     -->
+<!-- projects are counted among themselves, from the start of the division -->
 <xsl:template match="&PROJECT-LIKE;" mode="serial-stamp">
     <xsl:param name="eq-nodes"/>
     <xsl:param name="fn-nodes"/>
@@ -4778,9 +4794,16 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:param name="openproblem-nodes"/>
     <xsl:copy>
         <xsl:attribute name="pi:serial">
-            <xsl:apply-templates select="." mode="position-in-node-set">
-                <xsl:with-param name="nodes" select="$project-nodes[$b-number-project-distinct] | $blocks-nodes[not($b-number-project-distinct)]"/>
-            </xsl:apply-templates>
+            <xsl:choose>
+                <xsl:when test="ancestor::course and ancestor::*[&WORKSHEET-FILTER;]">
+                    <xsl:number from="&WORKSHEET-LIKE;" level="any" count="&PROJECT-LIKE;"/>
+                </xsl:when>
+                <xsl:otherwise>
+                    <xsl:apply-templates select="." mode="position-in-node-set">
+                        <xsl:with-param name="nodes" select="$project-nodes[$b-number-project-distinct] | $blocks-nodes[not($b-number-project-distinct)]"/>
+                    </xsl:apply-templates>
+                </xsl:otherwise>
+            </xsl:choose>
         </xsl:attribute>
         <xsl:apply-templates select="@*|node()" mode="serial-stamp">
             <xsl:with-param name="eq-nodes" select="$eq-nodes"/>
@@ -4914,6 +4937,16 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         </xsl:when>
     </xsl:choose>
 </xsl:template>
+<!-- A "module" of a "course" is counted among the other modules, -->
+<!-- so a "syllabus" or a "schedule" does not disturb the count   -->
+<xsl:template match="module" mode="division-serial-number">
+    <xsl:number count="module" format="1" />
+</xsl:template>
+<!-- A "syllabus" and a "schedule" are unique in a "course", so   -->
+<!-- each is known by its title and has no number.  The divisions -->
+<!-- of a "syllabus" are known by their titles as well, since     -->
+<!-- there is no number above for theirs to extend.               -->
+<xsl:template match="syllabus|schedule|syllabus//*" mode="division-serial-number"/>
 <!-- A "solutions" is a specialized division, but is numbered -->
 <!-- as an appendix when present in the backmatter, so        -->
 <!-- included in the count here.                              -->
@@ -4925,18 +4958,19 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- we might enforce some assumptions here, and elsewhere, by only   -->
 <!-- including predecessors in the @count attribute.                  -->
 <xsl:template match="section" mode="division-serial-number">
-    <xsl:number count="section|exercises|reading-questions|solutions|references|glossary|worksheet|handout" format="1" />
+    <xsl:number count="section|exercises|reading-questions|solutions|references|glossary|worksheet|handout|homework|quiz|exam" format="1" />
 </xsl:template>
 <xsl:template match="subsection" mode="division-serial-number">
-    <xsl:number count="subsection|exercises|reading-questions|solutions|references|glossary|worksheet|handout" format="1" />
+    <xsl:number count="subsection|exercises|reading-questions|solutions|references|glossary|worksheet|handout|homework|quiz|exam" format="1" />
 </xsl:template>
 <xsl:template match="subsubsection" mode="division-serial-number">
-    <xsl:number count="subsubsection|exercises|reading-questions|solutions|references|glossary|worksheet|handout" format="1" />
+    <xsl:number count="subsubsection|exercises|reading-questions|solutions|references|glossary|worksheet|handout|homework|quiz|exam" format="1" />
 </xsl:template>
 
 <!-- Specialized Divisions -->
 <!-- "exercises", "solutions", references, "worksheet",-->
-<!-- "handout", "reading-questions", "glossary"        -->
+<!-- "handout", "reading-questions", "glossary", and   -->
+<!-- the "homework", "quiz", and "exam" of a "course"  -->
 <!-- This is the case of a "structured" division,      -->
 <!-- where we use the resulting number for the         -->
 <!-- division. (In the unstructured case, the number   -->
@@ -4947,8 +4981,8 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- peer is listed here in the "match", but only one  -->
 <!-- type will actually be present in the structured   -->
 <!-- division.                                         -->
-<xsl:template match="exercises|reading-questions|solutions|references|glossary|worksheet|handout" mode="division-serial-number">
-    <xsl:number count="chapter|section|subsection|subsubsection|exercises|reading-questions|solutions|references|glossary|worksheet|handout" format="1" />
+<xsl:template match="exercises|reading-questions|solutions|references|glossary|worksheet|handout|homework|quiz|exam" mode="division-serial-number">
+    <xsl:number count="chapter|section|subsection|subsubsection|exercises|reading-questions|solutions|references|glossary|worksheet|handout|homework|quiz|exam" format="1" />
 </xsl:template>
 <!-- Following "backmatter" matches will be more specific than above -->
 <!-- A "solutions" is a specialized division, but is numbered        -->
@@ -4985,10 +5019,14 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- Although there could be titles and the like.         -->
 <!-- So we compare all-children to  metadata + worksheet. -->
 <!-- TODO: should there be a similar exception for handouts? -->
-<xsl:template match="book|article|part|chapter|appendix|section|subsection|subsubsection" mode="is-structured-division">
+<!-- The coursework of a "course" is a printout, as a     -->
+<!-- "worksheet" is, so is part of the exception.         -->
+<!-- The "objectives" and "outcomes" of the division are  -->
+<!-- among "the like", as they are for "is-leaf".         -->
+<xsl:template match="book|article|course|part|chapter|module|syllabus|appendix|section|subsection|subsubsection" mode="is-structured-division">
     <xsl:variable name="has-traditional" select="boolean(&TRADITIONAL-DIVISION;)"/>
     <xsl:variable name="all-children" select="*"/>
-    <xsl:variable name="all-worksheet" select="title|subtitle|shorttitle|plaintitle|idx|frontmatter|introduction|worksheet|handout|conclusion"/>
+    <xsl:variable name="all-worksheet" select="title|subtitle|shorttitle|plaintitle|idx|frontmatter|objectives|introduction|&PRINTOUT;|conclusion|outcomes"/>
     <xsl:variable name="only-worksheets" select="count($all-children) = count($all-worksheet)"/>
 
     <xsl:value-of select="$has-traditional or $only-worksheets"/>
@@ -5003,8 +5041,12 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- they do not even have a number (singleton "references" as    -->
 <!-- child of "backmatter").  This template returns "true" if a   -->
 <!-- specialized division "owns" its "own" number.                -->
-<xsl:template match="exercises|worksheet|handout|references|glossary|reading-questions|solutions" mode="is-specialized-own-number">
+<xsl:template match="exercises|worksheet|handout|homework|quiz|exam|schedule|references|glossary|reading-questions|solutions" mode="is-specialized-own-number">
     <xsl:choose>
+        <!-- A "schedule" is unique in a "course", never numbered. -->
+        <xsl:when test="self::schedule">
+            <xsl:text>false</xsl:text>
+        </xsl:when>
         <!-- *Some* specialized divisions can appear as a child of the    -->
         <!-- "backmatter" too.  But only those below.  The rest are       -->
         <!-- banned as top-level items in the backmatter, but might       -->
