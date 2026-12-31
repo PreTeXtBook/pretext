@@ -6683,6 +6683,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         </xsl:when>
         <xsl:when test="sageplot/@variant = '3d'">
             <iframe>
+                <xsl:apply-templates select="." mode="iframe-accessibility-attributes"/>
                 <xsl:apply-templates select="." mode="size-pixels-attributes" />
                 <xsl:attribute name="src">
                     <xsl:value-of select="$base-pathname"/>
@@ -6776,11 +6777,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <!-- makes the right shape.  CSS provides some constant properties.     -->
     <div class="asymptote-box" style="padding-top: {$aspect-percent}%">
         <iframe src="{$html-filename}" class="asymptote">
-            <xsl:if test="shortdescription">
-                <xsl:attribute name="title">
-                    <xsl:value-of select="shortdescription"/>
-                </xsl:attribute>
-            </xsl:if>
+            <xsl:apply-templates select="." mode="iframe-accessibility-attributes"/>
         </iframe>
     </div>
     <!-- possibly annotate with archive links -->
@@ -8153,6 +8150,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
                 <!-- Turn autoplay on, else two clicks needed -->
                 <iframe class="video" allowfullscreen="" src="{$source-url-autoplay-on}">
                     <xsl:apply-templates select="." mode="html-id-attribute"/>
+                    <xsl:apply-templates select="." mode="iframe-accessibility-attributes"/>
                     <xsl:apply-templates select="." mode="video-iframe-attributes">
                         <xsl:with-param name="autoplay" select="'true'"/>
                     </xsl:apply-templates>
@@ -8162,6 +8160,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <xsl:otherwise>
             <iframe class="video" allowfullscreen="" src="{$source-url}">
                 <xsl:apply-templates select="." mode="html-id-attribute"/>
+                <xsl:apply-templates select="." mode="iframe-accessibility-attributes"/>
                 <xsl:apply-templates select="." mode="video-iframe-attributes">
                     <xsl:with-param name="autoplay" select="$autoplay"/>
                 </xsl:apply-templates>
@@ -8276,6 +8275,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- into an iframe with width and height (todo)                        -->
 <xsl:template match="score[@musescoreuser and @musescore]">
     <xsl:element name="iframe">
+        <xsl:apply-templates select="." mode="iframe-accessibility-attributes"/>
         <xsl:attribute name="width">
             <xsl:text>100%</xsl:text>
         </xsl:attribute>
@@ -10449,25 +10449,60 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:apply-templates select="." mode="description"/>
 </xsl:template>
 
-<!-- Set the title attribute for accessibility purposes -->
-<!-- If there is a description but not a shortdescription, provide text and aria-describedby -->
-<xsl:template match="*" mode="iframe-accessibility-attributes">
-    <!-- title attribute for accessibility -->
-    <xsl:choose>
-        <xsl:when test="not(string(shortdescription) = '')">
-            <xsl:attribute name="title">
-                <xsl:apply-templates select="shortdescription" />
-            </xsl:attribute>
-        </xsl:when>
-        <xsl:when test="description">
-            <xsl:attribute name="title">
-                <xsl:text>described in detail following the image</xsl:text>
-            </xsl:attribute>
-            <xsl:attribute name="aria-describedby">
-                <xsl:apply-templates select="." mode="describedby-id"/>
-            </xsl:attribute>
-        </xsl:when>
-    </xsl:choose>
+<!-- Prefer the authored description or video title. A surrounding -->
+<!-- figure supplies a short, numbered name without its caption.   -->
+<xsl:template match="image|video|interactive" mode="iframe-accessibility-attributes">
+    <xsl:variable name="short-description">
+        <xsl:apply-templates select="shortdescription"/>
+    </xsl:variable>
+    <xsl:variable name="video-title">
+        <xsl:apply-templates select="self::video[title]" mode="title-plain"/>
+    </xsl:variable>
+    <xsl:attribute name="title">
+        <xsl:choose>
+            <xsl:when test="normalize-space($short-description)">
+                <xsl:value-of select="$short-description"/>
+            </xsl:when>
+            <xsl:when test="normalize-space($video-title)">
+                <xsl:value-of select="$video-title"/>
+            </xsl:when>
+            <xsl:when test="parent::figure">
+                <xsl:apply-templates select="parent::figure" mode="tooltip-text"/>
+            </xsl:when>
+            <xsl:otherwise>
+                <xsl:apply-templates select="." mode="type-name">
+                    <xsl:with-param name="string-id">
+                        <xsl:choose>
+                            <xsl:when test="self::image">figure</xsl:when>
+                            <xsl:when test="self::interactive">activity</xsl:when>
+                            <xsl:otherwise>video</xsl:otherwise>
+                        </xsl:choose>
+                    </xsl:with-param>
+                    <xsl:with-param name="fallback-to-english" select="true()"/>
+                </xsl:apply-templates>
+                <!-- Distinguish otherwise anonymous siblings. -->
+                <xsl:if test="../*[name() = name(current())][2]">
+                    <xsl:text> </xsl:text>
+                    <xsl:number/>
+                </xsl:if>
+            </xsl:otherwise>
+        </xsl:choose>
+    </xsl:attribute>
+    <xsl:if test="description and not(normalize-space($short-description))">
+        <xsl:attribute name="aria-describedby">
+            <xsl:apply-templates select="." mode="describedby-id"/>
+        </xsl:attribute>
+    </xsl:if>
+</xsl:template>
+
+<!-- A score takes the name of its figure, and an embedded -->
+<!-- problem takes the name of its enclosing exercise.     -->
+<xsl:template match="score|myopenmath|webwork-reps" mode="iframe-accessibility-attributes">
+    <xsl:attribute name="title">
+        <xsl:apply-templates select=".." mode="tooltip-text">
+            <xsl:with-param name="fallback-to-english" select="true()"/>
+        </xsl:apply-templates>
+    </xsl:attribute>
 </xsl:template>
 
 <!-- Attributes that are common to the iframe interactives -->
@@ -11513,6 +11548,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         </xsl:choose>
     </xsl:variable>
     <div id="{$inner-id}" class="exercise-wrapper">
+        <xsl:attribute name="data-iframe-title">
+            <xsl:apply-templates select=".." mode="tooltip-text">
+                <xsl:with-param name="fallback-to-english" select="true()"/>
+            </xsl:apply-templates>
+        </xsl:attribute>
         <xsl:attribute name="data-domain">
             <xsl:value-of select="$webwork-server"/>
         </xsl:attribute>
@@ -11659,7 +11699,9 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <xsl:variable name="local-design-width">
         <xsl:apply-templates select="." mode="get-design-width"/>
     </xsl:variable>
-    <iframe name="{concat(@assembly-id, '-ww-inner')}" width="{$local-design-width}" src="{$the-url}" data-seed="{static/@seed}"/>
+    <iframe name="{concat(@assembly-id, '-ww-inner')}" width="{$local-design-width}" src="{$the-url}" data-seed="{static/@seed}">
+        <xsl:apply-templates select="." mode="iframe-accessibility-attributes"/>
+    </iframe>
     <script>
         <xsl:text>iFrameResize({log:true,inPageLinks:true,resizeFrom:'child',checkOrigin:["</xsl:text>
         <xsl:value-of select="$webwork-server" />
@@ -11725,6 +11767,7 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <!-- fill whatever width is available in the containing div -->
         <iframe id="mom{$an-id}" style="position:absolute;z-index:1;object-fit: contain; width: 100%"
             frameborder="0" data-knowl-callback="sendResizeRequest">
+            <xsl:apply-templates select="." mode="iframe-accessibility-attributes"/>
             <xsl:attribute name="src">
                 <xsl:text>https://www.myopenmath.com/embedq2.php?id=</xsl:text>
                 <xsl:value-of select="@problem" />
@@ -14346,7 +14389,10 @@ TODO:
 <!-- Always leverage the PreTeXt title, e.g. -->
 <!-- don't use "caption", it could be BIG    -->
 <xsl:template match="*" mode="tooltip-text">
-    <xsl:apply-templates select="." mode="type-name" />
+    <xsl:param name="fallback-to-english" select="false()"/>
+    <xsl:apply-templates select="." mode="type-name">
+        <xsl:with-param name="fallback-to-english" select="$fallback-to-english"/>
+    </xsl:apply-templates>
     <xsl:variable name="num">
         <xsl:apply-templates select="." mode="number" />
     </xsl:variable>

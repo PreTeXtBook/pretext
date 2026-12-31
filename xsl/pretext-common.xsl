@@ -3196,6 +3196,7 @@ Book (with parts), "section" at level 3
 <!-- Template is intentionally modal.                           -->
 <xsl:template match="*" mode="type-name">
     <xsl:param name="string-id" select="''"/>
+    <xsl:param name="fallback-to-english" select="false()"/>
     <!-- The $string-id parameter allows for an override on        -->
     <!-- semi-automatic determination of the object being named    -->
     <!-- (see the modal "string-id" templates).  This is necessary -->
@@ -3256,18 +3257,12 @@ Book (with parts), "section" at level 3
             <xsl:when test="not($lookup = '')">
                 <xsl:value-of select="$lookup"/>
             </xsl:when>
-            <!-- substitute English since $lookup is empty     -->
-            <!-- NB: could test with an "or" for multiple      -->
-            <!-- exceptions and then get en-US version with a  -->
-            <!-- proper lookup as a single statement, but not  -->
-            <!-- bothering yet.                                -->
-            <!-- "Close" is on every knowl, too many warnings  -->
-            <xsl:when test="$str-id = 'close'">
-                <xsl:text>Close</xsl:text>
-            </xsl:when>
-            <!-- "Reveal" is on every knowl, too many warnings -->
-            <xsl:when test="$str-id = 'reveal'">
-                <xsl:text>Reveal</xsl:text>
+            <!-- Accessible names may request an English fallback. -->
+            <!-- "Close" and "Reveal" appear on every knowl.       -->
+            <xsl:when test="$fallback-to-english or ($str-id = 'close') or ($str-id = 'reveal')">
+                <xsl:for-each select="$localizations/locale[@language = 'en-US']">
+                    <xsl:value-of select="key('localization-key', $str-id)"/>
+                </xsl:for-each>
             </xsl:when>
             <!-- $lookup empty and not exceptional    -->
             <!-- echo the empty lookup as translation -->
