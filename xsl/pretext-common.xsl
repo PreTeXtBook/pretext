@@ -2098,7 +2098,7 @@ Book (with parts), "section" at level 3
         <xsl:when test="$the-format = 'yyyy/mm/dd'">
             <xsl:value-of select="translate($date, '-', '/')"/>
         </xsl:when>
-        <xsl:when test="$the-format = 'month-day-year'">
+        <xsl:when test="($the-format = 'month-day-year') or ($the-format = 'month-day') or ($the-format = 'weekday-month-day-year') or ($the-format = 'weekday-month-day') or ($the-format = 'weekday')">
             <xsl:variable name="ambient-language">
                 <xsl:apply-templates select="." mode="ambient-language"/>
             </xsl:variable>
@@ -2148,7 +2148,17 @@ Book (with parts), "section" at level 3
     <!-- A "for-each" changes the context to the one localization, -->
     <!-- so the key searches only the strings of that language     -->
     <xsl:for-each select="$localizations/locale[@language = $language]">
-        <xsl:variable name="form" select="string(key('localization-key', concat('date-', $format)))"/>
+        <xsl:variable name="form">
+            <xsl:choose>
+                <!-- the name of a day, on its own, needs no arranging -->
+                <xsl:when test="$format = 'weekday'">
+                    <xsl:text>{weekday}</xsl:text>
+                </xsl:when>
+                <xsl:otherwise>
+                    <xsl:value-of select="key('localization-key', concat('date-', $format))"/>
+                </xsl:otherwise>
+            </xsl:choose>
+        </xsl:variable>
         <xsl:variable name="month" select="string(key('localization-key', $month-identifier))"/>
         <xsl:variable name="weekday" select="string(key('localization-key', $weekday-identifier))"/>
         <xsl:choose>
