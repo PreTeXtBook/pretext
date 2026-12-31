@@ -281,4 +281,28 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <localization string-id='readability-assistive-technologies'>Hilfstechnologien</localization>
     <localization string-id='readability-expose-permalinks'>Zeige Permalinks an</localization>
     <localization string-id='reset-all'>Alles zurücksetzen</localization>
+    <!-- Dates: months, days of the week, and forms of a date -->
+    <!-- <localization string-id='january'>January</localization> -->
+    <!-- <localization string-id='february'>February</localization> -->
+    <!-- <localization string-id='march'>March</localization> -->
+    <!-- <localization string-id='april'>April</localization> -->
+    <!-- <localization string-id='may'>May</localization> -->
+    <!-- <localization string-id='june'>June</localization> -->
+    <!-- <localization string-id='july'>July</localization> -->
+    <!-- <localization string-id='august'>August</localization> -->
+    <!-- <localization string-id='september'>September</localization> -->
+    <!-- <localization string-id='october'>October</localization> -->
+    <!-- <localization string-id='november'>November</localization> -->
+    <!-- <localization string-id='december'>December</localization> -->
+    <!-- <localization string-id='sunday'>Sunday</localization> -->
+    <!-- <localization string-id='monday'>Monday</localization> -->
+    <!-- <localization string-id='tuesday'>Tuesday</localization> -->
+    <!-- <localization string-id='wednesday'>Wednesday</localization> -->
+    <!-- <localization string-id='thursday'>Thursday</localization> -->
+    <!-- <localization string-id='friday'>Friday</localization> -->
+    <!-- <localization string-id='saturday'>Saturday</localization> -->
+    <!-- <localization string-id='date-month-day-year'>{month} {day}, {year}</localization> -->
+    <!-- <localization string-id='date-month-day'>{month} {day}</localization> -->
+    <!-- <localization string-id='date-weekday-month-day-year'>{weekday}, {month} {day}, {year}</localization> -->
+    <!-- <localization string-id='date-weekday-month-day'>{weekday}, {month} {day}</localization> -->
 </locale>
