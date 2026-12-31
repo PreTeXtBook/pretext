@@ -1,9 +1,14 @@
+# pf_schema.rnc — canonical PreFigure schema (namespace-free).
+# When copying into another repository, record the commit hash here so future
+# resyncs can be scoped with: git diff <hash>..HEAD -- packages/prefig/resources/schema/pf_schema.rnc
+# Last updated: commit 52368f5 (2026-12-22)
 grammar {
 start = Diagram
 
 Diagram = element diagram {
     attribute dimensions {text},
     attribute margins {text}?,
+    attribute palette {text}?,
     (
         Annotations? &
         DefinitionElements* &
@@ -16,8 +21,9 @@ Diagram = element diagram {
 Caption = element caption {text}
 
 Annotations = element annotations {
-    (attribute text {text}, Annotation*) |
-    Annotation
+    attribute language {text}?,
+    ((attribute text {text}, Annotation*) |
+    Annotation)
 }
 
 AnnotationAttributes = 
@@ -47,6 +53,7 @@ DefinitionElements =
     Derivative |
     DE-Solution |
     Define-Shapes |
+    Define-Style |
     Read |
     Templates
 
@@ -74,6 +81,13 @@ DE-Solution = element de-solve {
 
 Define-Shapes = element define-shapes {
     ShapeElements+
+}
+
+# a named style carries any attributes it supplies to the elements
+# that apply it with @apply-styles
+Define-Style = element define-style {
+    attribute name {text},
+    attribute * - name {text}*
 }
 
 Read = element read {
@@ -112,6 +126,7 @@ Coordinates = element coordinates {
     attribute aspect-ratio {text}?,
     attribute preserve-y-range {"yes"|"no"}?,
     attribute scales {text}?,
+    attribute apply-styles {text}?,
     (
         DefinitionElements |
         GraphicalElements |
@@ -227,6 +242,7 @@ LabelText = (text | Math | Bold | Italic | Plain | Newline)+
 
 Label = element label {
     attribute at {text}?,
+    attribute apply-styles {text}?,
     attribute anchor {text},
     LabelAttributes,
     LabelText
@@ -234,12 +250,14 @@ Label = element label {
 
 XLabel = element xlabel {
     attribute at {text}?,
+    attribute apply-styles {text}?,
     LabelAttributes,
     LabelText
 }
 
 YLabel = element ylabel {
     attribute at {text}?,
+    attribute apply-styles {text}?,
     LabelAttributes,
     LabelText
 }
@@ -329,6 +347,7 @@ StrokeAttributes =
     attribute dash {text}?,
     attribute cliptobbox {"yes"|"no"}?,
     attribute outline {text}?,
+    attribute apply-styles {text}?,
     TactileStrokeAttributes?
 
 TactileStrokeAttributes =
@@ -379,6 +398,8 @@ GraphicalElements =
         Plot-DE-Solution |
         Point |
         Polygon |
+        Poset |
+        QR-Code |
         Rectangle |
         Riemann-Sum |
         Scatter |
@@ -485,6 +506,7 @@ Grid = element grid {
     attribute coordinates {text}?,
     attribute spacing-degrees {"yes"|"no"}?,
     attribute scales {"linear"|"semilogx"|"semilogy"|"loglog"}?,
+    attribute border {"yes"|"no"}?,
     StrokeAttributes,
     CommonAttributes
 }
@@ -492,6 +514,7 @@ Grid = element grid {
 Grid-Axes = element grid-axes {
     attribute at {text}?,
     attribute spacings {text}?,
+    attribute border {"yes"|"no"}?,
     attribute hspacing {text}?,
     attribute vspacing {text}?,
     attribute h-pi-format {"yes"|"no"}?,
@@ -629,6 +652,7 @@ Line = element line {
     attribute endpoints {text}?,
     attribute p1 {text}?,
     attribute p2 {text}?,
+    attribute extent {text}?,
     attribute endpoint-offsets {text}?,
     attribute tactile-endpoint-offsets {text}?,
     attribute infinite {"yes"|"no"}?,
@@ -642,6 +666,34 @@ Line = element line {
     CommonAttributes,
     LabelAttributes,
     LabelText?
+}
+
+NetworkNode = element node {
+    attribute at {text}?,
+    attribute p {text}?,
+    attribute edges {text}?,
+    attribute loop-orientation {text}?,
+    attribute style {text}?,
+    FillAttributes,
+    LabelAttributes,
+    LabelText?
+}
+
+NetworkEdge = element edge {
+    attribute at {text}?,
+    attribute vertices {text},
+    attribute weight {text}?,
+    attribute loop-scale {text}?,
+    attribute label-location {text}?,
+    attribute launch-angle {text}?,
+    StrokeAttributes,
+    LabelAttributes,
+    LabelText?
+}
+
+NetworkRepeat = element repeat {
+    attribute parameter {text},
+    (NetworkNode | NetworkEdge | NetworkRepeat)*
 }
 
 Network = element network {
@@ -677,29 +729,7 @@ Network = element network {
     attribute tactile-edge-spread {text}?,
     attribute labels {"yes"|"no"}?,
     attribute label-dictionary {text}?,
-    (
-        element node {
-            attribute at {text}?,
-            attribute p {text}?,
-            attribute edges {text}?,
-            attribute loop-orientation {text}?,
-            attribute style {text}?,
-            FillAttributes,
-            LabelAttributes,
-            LabelText?
-
-        }* &
-        element edge {
-            attribute at {text}?,
-            attribute vertices {text},
-            attribute weight {text}?,
-            attribute loop-scale {text}?,
-            attribute label-location {text}?,
-            StrokeAttributes,
-            LabelAttributes,
-            LabelText?
-        }*
-    ),
+    (NetworkNode | NetworkEdge | NetworkRepeat)*,
     CommonAttributes
 }
 
@@ -774,6 +804,52 @@ Polygon = element polygon {
     attribute arrow-angles {text}?,
     FillAttributes,
     CommonAttributes
+}
+
+Poset = element poset {
+    attribute covers {text},
+    attribute at {text}?,
+    attribute labels {text}?,
+    attribute locations {text}?,
+    attribute alignments {text}?,
+    attribute labeled {"yes"|"no"}?,
+    attribute centered-labels {"yes"|"no"}?,
+    attribute move-intersections {"yes"|"no"}?,
+    attribute show-coordinates {"yes"|"no"}?,
+    attribute node-size {text}?,
+    attribute node-style {text}?,
+    attribute node-stroke {text}?,
+    attribute node-fill {text}?,
+    attribute tactile-node-size {text}?,
+    attribute tactile-node-style {text}?,
+    attribute tactile-node-stroke {text}?,
+    attribute tactile-node-fill {text}?,
+    attribute edge-stroke {text}?,
+    attribute edge-thickness {text}?,
+    attribute edge-dash {text}?,
+    attribute tactile-edge-stroke {text}?,
+    attribute tactile-edge-thickness {text}?,
+    attribute tactile-edge-dash {text}?,
+    element node {
+        attribute at {text},
+        attribute p {text}?,
+        attribute style {text}?,
+        attribute size {text}?,
+        attribute tactile-style {text}?,
+        attribute tactile-size {text}?,
+        FillAttributes,
+        LabelAttributes,
+        LabelText?
+    }*,
+    CommonAttributes
+}
+
+QR-Code = element qr-code {
+    text,
+    attribute at {text}?,
+    attribute lower-left {text}?,
+    attribute center {text}?,
+    attribute dimensions {text}?
 }
 
 Rectangle = element rectangle {
