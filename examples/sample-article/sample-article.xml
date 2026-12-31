@@ -3686,6 +3686,78 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 
                 <p>Double backticks is a common <latex/> construction, which in <latex/>/PDF output <em>should not</em> become an opening quote-mark.  Also, a single backtick in HTML is a signal for MathJax to interpret ASCIIMath, and then a double backtick causes <q>random</q> pieces of mathematics on a page to not render at all.  So we have a quotation authored <latex/>-style: ``We have nothing to fear, but fear itself.''</p>
             </subsection>
+
+            <subsection xml:id="subsection-dates" label="subsection-dates">
+                <title>Dates</title>
+                <idx>date</idx>
+
+                <p>A <tag>today</tag> element is the date when a document is built, so every date here changes from one day to the next.  With no <attr>format</attr> attribute, the month, the day, and the year are written, as in <today/>.  <xref ref="table-date-formats"/> has every value of the <attr>format</attr> attribute.</p>
+
+                <table xml:id="table-date-formats">
+                    <title>Formats of a date</title>
+
+                    <tabular>
+                        <row header="yes" bottom="minor">
+                            <cell>Format</cell>
+                            <cell>Date</cell>
+                        </row>
+                        <row>
+                            <cell><c>month-day-year</c></cell>
+                            <cell><today format="month-day-year"/></cell>
+                        </row>
+                        <row>
+                            <cell><c>month-day</c></cell>
+                            <cell><today format="month-day"/></cell>
+                        </row>
+                        <row>
+                            <cell><c>weekday-month-day-year</c></cell>
+                            <cell><today format="weekday-month-day-year"/></cell>
+                        </row>
+                        <row>
+                            <cell><c>weekday-month-day</c></cell>
+                            <cell><today format="weekday-month-day"/></cell>
+                        </row>
+                        <row>
+                            <cell><c>weekday</c></cell>
+                            <cell><today format="weekday"/></cell>
+                        </row>
+                        <row>
+                            <cell><c>yyyy-mm-dd</c></cell>
+                            <cell><today format="yyyy-mm-dd"/></cell>
+                        </row>
+                        <row>
+                            <cell><c>yyyy/mm/dd</c></cell>
+                            <cell><today format="yyyy/mm/dd"/></cell>
+                        </row>
+                    </tabular>
+                </table>
+
+                <p>A date is written in the language of its surroundings.  A format such as <c>weekday-month-day</c> lists the parts of a date in the order English uses, and another language arranges the same parts in its own way.  Each of the following paragraphs has the default format, and then the <c>weekday-month-day</c> format.</p>
+
+                <paragraphs xml:lang="en-US">
+                    <title>English (United States)</title>
+
+                    <p><today/>; <today format="weekday-month-day"/></p>
+                </paragraphs>
+
+                <paragraphs xml:lang="fr-CA">
+                    <title>French (Canada)</title>
+
+                    <p><today/>; <today format="weekday-month-day"/></p>
+                </paragraphs>
+
+                <paragraphs xml:lang="de-DE">
+                    <title>German (Germany)</title>
+
+                    <p><today/>; <today format="weekday-month-day"/></p>
+                </paragraphs>
+
+                <paragraphs xml:lang="hu-HU">
+                    <title>Hungarian (Hungary)</title>
+
+                    <p><today/>; <today format="weekday-month-day"/></p>
+                </paragraphs>
+            </subsection>
         </section>
 
         <section xml:id="graphics" label="section-graphics">
