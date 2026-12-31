@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  pf_schema.rnc — canonical PreFigure schema (namespace-free).
+  When copying into another repository, record the commit hash here so future
+  resyncs can be scoped with: git diff <hash>..HEAD - - packages/prefig/resources/schema/pf_schema.rnc
+  Last updated: commit 52368f5 (2026-12-22)
+-->
 <grammar xmlns="http://relaxng.org/ns/structure/1.0">
   <start>
     <ref name="Diagram"/>
@@ -8,6 +14,9 @@
       <attribute name="dimensions"/>
       <optional>
         <attribute name="margins"/>
+      </optional>
+      <optional>
+        <attribute name="palette"/>
       </optional>
       <interleave>
         <optional>
@@ -35,6 +44,9 @@
   </define>
   <define name="Annotations">
     <element name="annotations">
+      <optional>
+        <attribute name="language"/>
+      </optional>
       <choice>
         <group>
           <attribute name="text"/>
@@ -102,6 +114,7 @@
       <ref name="Derivative"/>
       <ref name="DE-Solution"/>
       <ref name="Define-Shapes"/>
+      <ref name="Define-Style"/>
       <ref name="Read"/>
       <ref name="Templates"/>
     </choice>
@@ -153,6 +166,24 @@
       <oneOrMore>
         <ref name="ShapeElements"/>
       </oneOrMore>
+    </element>
+  </define>
+  <!--
+    a named style carries any attributes it supplies to the elements
+    that apply it with @apply-styles
+  -->
+  <define name="Define-Style">
+    <element name="define-style">
+      <attribute name="name"/>
+      <zeroOrMore>
+        <attribute>
+          <anyName>
+            <except>
+              <name ns="">name</name>
+            </except>
+          </anyName>
+        </attribute>
+      </zeroOrMore>
     </element>
   </define>
   <define name="Read">
@@ -228,6 +259,9 @@
       </optional>
       <optional>
         <attribute name="scales"/>
+      </optional>
+      <optional>
+        <attribute name="apply-styles"/>
       </optional>
       <zeroOrMore>
         <choice>
@@ -498,6 +532,9 @@
       <optional>
         <attribute name="at"/>
       </optional>
+      <optional>
+        <attribute name="apply-styles"/>
+      </optional>
       <attribute name="anchor"/>
       <ref name="LabelAttributes"/>
       <ref name="LabelText"/>
@@ -508,6 +545,9 @@
       <optional>
         <attribute name="at"/>
       </optional>
+      <optional>
+        <attribute name="apply-styles"/>
+      </optional>
       <ref name="LabelAttributes"/>
       <ref name="LabelText"/>
     </element>
@@ -516,6 +556,9 @@
     <element name="ylabel">
       <optional>
         <attribute name="at"/>
+      </optional>
+      <optional>
+        <attribute name="apply-styles"/>
       </optional>
       <ref name="LabelAttributes"/>
       <ref name="LabelText"/>
@@ -720,6 +763,9 @@
       <attribute name="outline"/>
     </optional>
     <optional>
+      <attribute name="apply-styles"/>
+    </optional>
+    <optional>
       <ref name="TactileStrokeAttributes"/>
     </optional>
   </define>
@@ -824,6 +870,8 @@
       <ref name="Plot-DE-Solution"/>
       <ref name="Point"/>
       <ref name="Polygon"/>
+      <ref name="Poset"/>
+      <ref name="QR-Code"/>
       <ref name="Rectangle"/>
       <ref name="Riemann-Sum"/>
       <ref name="Scatter"/>
@@ -1172,6 +1220,14 @@
           </choice>
         </attribute>
       </optional>
+      <optional>
+        <attribute name="border">
+          <choice>
+            <value>yes</value>
+            <value>no</value>
+          </choice>
+        </attribute>
+      </optional>
       <ref name="StrokeAttributes"/>
       <ref name="CommonAttributes"/>
     </element>
@@ -1183,6 +1239,14 @@
       </optional>
       <optional>
         <attribute name="spacings"/>
+      </optional>
+      <optional>
+        <attribute name="border">
+          <choice>
+            <value>yes</value>
+            <value>no</value>
+          </choice>
+        </attribute>
       </optional>
       <optional>
         <attribute name="hspacing"/>
@@ -1572,6 +1636,9 @@
         <attribute name="p2"/>
       </optional>
       <optional>
+        <attribute name="extent"/>
+      </optional>
+      <optional>
         <attribute name="endpoint-offsets"/>
       </optional>
       <optional>
@@ -1614,6 +1681,67 @@
       <optional>
         <ref name="LabelText"/>
       </optional>
+    </element>
+  </define>
+  <define name="NetworkNode">
+    <element name="node">
+      <optional>
+        <attribute name="at"/>
+      </optional>
+      <optional>
+        <attribute name="p"/>
+      </optional>
+      <optional>
+        <attribute name="edges"/>
+      </optional>
+      <optional>
+        <attribute name="loop-orientation"/>
+      </optional>
+      <optional>
+        <attribute name="style"/>
+      </optional>
+      <ref name="FillAttributes"/>
+      <ref name="LabelAttributes"/>
+      <optional>
+        <ref name="LabelText"/>
+      </optional>
+    </element>
+  </define>
+  <define name="NetworkEdge">
+    <element name="edge">
+      <optional>
+        <attribute name="at"/>
+      </optional>
+      <attribute name="vertices"/>
+      <optional>
+        <attribute name="weight"/>
+      </optional>
+      <optional>
+        <attribute name="loop-scale"/>
+      </optional>
+      <optional>
+        <attribute name="label-location"/>
+      </optional>
+      <optional>
+        <attribute name="launch-angle"/>
+      </optional>
+      <ref name="StrokeAttributes"/>
+      <ref name="LabelAttributes"/>
+      <optional>
+        <ref name="LabelText"/>
+      </optional>
+    </element>
+  </define>
+  <define name="NetworkRepeat">
+    <element name="repeat">
+      <attribute name="parameter"/>
+      <zeroOrMore>
+        <choice>
+          <ref name="NetworkNode"/>
+          <ref name="NetworkEdge"/>
+          <ref name="NetworkRepeat"/>
+        </choice>
+      </zeroOrMore>
     </element>
   </define>
   <define name="Network">
@@ -1734,54 +1862,13 @@
       <optional>
         <attribute name="label-dictionary"/>
       </optional>
-      <interleave>
-        <zeroOrMore>
-          <element name="node">
-            <optional>
-              <attribute name="at"/>
-            </optional>
-            <optional>
-              <attribute name="p"/>
-            </optional>
-            <optional>
-              <attribute name="edges"/>
-            </optional>
-            <optional>
-              <attribute name="loop-orientation"/>
-            </optional>
-            <optional>
-              <attribute name="style"/>
-            </optional>
-            <ref name="FillAttributes"/>
-            <ref name="LabelAttributes"/>
-            <optional>
-              <ref name="LabelText"/>
-            </optional>
-          </element>
-        </zeroOrMore>
-        <zeroOrMore>
-          <element name="edge">
-            <optional>
-              <attribute name="at"/>
-            </optional>
-            <attribute name="vertices"/>
-            <optional>
-              <attribute name="weight"/>
-            </optional>
-            <optional>
-              <attribute name="loop-scale"/>
-            </optional>
-            <optional>
-              <attribute name="label-location"/>
-            </optional>
-            <ref name="StrokeAttributes"/>
-            <ref name="LabelAttributes"/>
-            <optional>
-              <ref name="LabelText"/>
-            </optional>
-          </element>
-        </zeroOrMore>
-      </interleave>
+      <zeroOrMore>
+        <choice>
+          <ref name="NetworkNode"/>
+          <ref name="NetworkEdge"/>
+          <ref name="NetworkRepeat"/>
+        </choice>
+      </zeroOrMore>
       <ref name="CommonAttributes"/>
     </element>
   </define>
@@ -1983,6 +2070,140 @@
       </optional>
       <ref name="FillAttributes"/>
       <ref name="CommonAttributes"/>
+    </element>
+  </define>
+  <define name="Poset">
+    <element name="poset">
+      <attribute name="covers"/>
+      <optional>
+        <attribute name="at"/>
+      </optional>
+      <optional>
+        <attribute name="labels"/>
+      </optional>
+      <optional>
+        <attribute name="locations"/>
+      </optional>
+      <optional>
+        <attribute name="alignments"/>
+      </optional>
+      <optional>
+        <attribute name="labeled">
+          <choice>
+            <value>yes</value>
+            <value>no</value>
+          </choice>
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="centered-labels">
+          <choice>
+            <value>yes</value>
+            <value>no</value>
+          </choice>
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="move-intersections">
+          <choice>
+            <value>yes</value>
+            <value>no</value>
+          </choice>
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="show-coordinates">
+          <choice>
+            <value>yes</value>
+            <value>no</value>
+          </choice>
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="node-size"/>
+      </optional>
+      <optional>
+        <attribute name="node-style"/>
+      </optional>
+      <optional>
+        <attribute name="node-stroke"/>
+      </optional>
+      <optional>
+        <attribute name="node-fill"/>
+      </optional>
+      <optional>
+        <attribute name="tactile-node-size"/>
+      </optional>
+      <optional>
+        <attribute name="tactile-node-style"/>
+      </optional>
+      <optional>
+        <attribute name="tactile-node-stroke"/>
+      </optional>
+      <optional>
+        <attribute name="tactile-node-fill"/>
+      </optional>
+      <optional>
+        <attribute name="edge-stroke"/>
+      </optional>
+      <optional>
+        <attribute name="edge-thickness"/>
+      </optional>
+      <optional>
+        <attribute name="edge-dash"/>
+      </optional>
+      <optional>
+        <attribute name="tactile-edge-stroke"/>
+      </optional>
+      <optional>
+        <attribute name="tactile-edge-thickness"/>
+      </optional>
+      <optional>
+        <attribute name="tactile-edge-dash"/>
+      </optional>
+      <zeroOrMore>
+        <element name="node">
+          <attribute name="at"/>
+          <optional>
+            <attribute name="p"/>
+          </optional>
+          <optional>
+            <attribute name="style"/>
+          </optional>
+          <optional>
+            <attribute name="size"/>
+          </optional>
+          <optional>
+            <attribute name="tactile-style"/>
+          </optional>
+          <optional>
+            <attribute name="tactile-size"/>
+          </optional>
+          <ref name="FillAttributes"/>
+          <ref name="LabelAttributes"/>
+          <optional>
+            <ref name="LabelText"/>
+          </optional>
+        </element>
+      </zeroOrMore>
+      <ref name="CommonAttributes"/>
+    </element>
+  </define>
+  <define name="QR-Code">
+    <element name="qr-code">
+      <text/>
+      <optional>
+        <attribute name="at"/>
+      </optional>
+      <optional>
+        <attribute name="lower-left"/>
+      </optional>
+      <optional>
+        <attribute name="center"/>
+      </optional>
+      <optional>
+        <attribute name="dimensions"/>
+      </optional>
     </element>
   </define>
   <define name="Rectangle">

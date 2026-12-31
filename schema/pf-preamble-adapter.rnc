@@ -3,6 +3,18 @@
                 grammar {
                     include "pf_schema.rnc" {
                         start =
-                            ( GraphicalElements* & GroupElements* )
+                            ( GraphicalElements* & GroupElements* &
+                              Define-Style* & Define-Palette* & Palette? )
+                    }
+                    Define-Palette = element define-palette {
+                        attribute name {text},
+                        attribute extends {text}?,
+                        element color {
+                            attribute name {text},
+                            attribute value {text}
+                        }*
+                    }
+                    Palette = element palette {
+                        attribute name {text}
                     }
                 }
