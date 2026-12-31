@@ -2094,6 +2094,9 @@ Book (with parts), "section" at level 3
         </xsl:choose>
     </xsl:variable>
     <xsl:choose>
+        <xsl:when test="$the-format = 'yyyy-mm-dd'">
+            <xsl:value-of select="$date"/>
+        </xsl:when>
         <xsl:when test="$the-format = 'yyyy/mm/dd'">
             <xsl:value-of select="translate($date, '-', '/')"/>
         </xsl:when>
