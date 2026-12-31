@@ -2173,9 +2173,15 @@ Book (with parts), "section" at level 3
         </xsl:variable>
         <xsl:variable name="month" select="string(key('localization-key', $month-identifier))"/>
         <xsl:variable name="weekday" select="string(key('localization-key', $weekday-identifier))"/>
+        <!-- A period of a form, as in "6. Oktober", does not end -->
+        <!-- a sentence, which the LaTeX conversion must be told, -->
+        <!-- just as for the period of an abbreviation            -->
+        <xsl:variable name="period">
+            <xsl:call-template name="abbreviation-period"/>
+        </xsl:variable>
         <xsl:choose>
             <xsl:when test="not($form = '') and not(contains($format, 'month') and ($month = '')) and not(contains($format, 'weekday') and ($weekday = ''))">
-                <xsl:value-of select="str:replace(str:replace(str:replace(str:replace($form, '{weekday}', $weekday), '{month}', $month), '{day}', string(date:day-in-month($date))), '{year}', string(date:year($date)))"/>
+                <xsl:value-of select="str:replace(str:replace(str:replace(str:replace(str:replace($form, '.', $period), '{weekday}', $weekday), '{month}', $month), '{day}', string(date:day-in-month($date))), '{year}', string(date:year($date)))"/>
             </xsl:when>
             <!-- Each string the language lacks is a failed lookup, and   -->
             <!-- is reported as the "type-name" template reports one, for -->
