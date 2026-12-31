@@ -276,27 +276,29 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <localization string-id='readability-expose-permalinks'>Exposer les permaliens</localization>
     <localization string-id='reset-all'>Options par défaut</localization>
     <!-- Dates: months, days of the week, and forms of a date -->
-    <!-- <localization string-id='january'>January</localization> -->
-    <!-- <localization string-id='february'>February</localization> -->
-    <!-- <localization string-id='march'>March</localization> -->
-    <!-- <localization string-id='april'>April</localization> -->
-    <!-- <localization string-id='may'>May</localization> -->
-    <!-- <localization string-id='june'>June</localization> -->
-    <!-- <localization string-id='july'>July</localization> -->
-    <!-- <localization string-id='august'>August</localization> -->
-    <!-- <localization string-id='september'>September</localization> -->
-    <!-- <localization string-id='october'>October</localization> -->
-    <!-- <localization string-id='november'>November</localization> -->
-    <!-- <localization string-id='december'>December</localization> -->
-    <!-- <localization string-id='sunday'>Sunday</localization> -->
-    <!-- <localization string-id='monday'>Monday</localization> -->
-    <!-- <localization string-id='tuesday'>Tuesday</localization> -->
-    <!-- <localization string-id='wednesday'>Wednesday</localization> -->
-    <!-- <localization string-id='thursday'>Thursday</localization> -->
-    <!-- <localization string-id='friday'>Friday</localization> -->
-    <!-- <localization string-id='saturday'>Saturday</localization> -->
-    <!-- <localization string-id='date-month-day-year'>{month} {day}, {year}</localization> -->
-    <!-- <localization string-id='date-month-day'>{month} {day}</localization> -->
-    <!-- <localization string-id='date-weekday-month-day-year'>{weekday}, {month} {day}, {year}</localization> -->
-    <!-- <localization string-id='date-weekday-month-day'>{weekday}, {month} {day}</localization> -->
+    <!-- Names and forms are from the Unicode Common Locale Data Repository (CLDR), release 48 -->
+    <!-- The first day of a month is "1", as CLDR has it, where French usage prefers "1er" -->
+    <localization string-id='january'>janvier</localization>
+    <localization string-id='february'>février</localization>
+    <localization string-id='march'>mars</localization>
+    <localization string-id='april'>avril</localization>
+    <localization string-id='may'>mai</localization>
+    <localization string-id='june'>juin</localization>
+    <localization string-id='july'>juillet</localization>
+    <localization string-id='august'>août</localization>
+    <localization string-id='september'>septembre</localization>
+    <localization string-id='october'>octobre</localization>
+    <localization string-id='november'>novembre</localization>
+    <localization string-id='december'>décembre</localization>
+    <localization string-id='sunday'>dimanche</localization>
+    <localization string-id='monday'>lundi</localization>
+    <localization string-id='tuesday'>mardi</localization>
+    <localization string-id='wednesday'>mercredi</localization>
+    <localization string-id='thursday'>jeudi</localization>
+    <localization string-id='friday'>vendredi</localization>
+    <localization string-id='saturday'>samedi</localization>
+    <localization string-id='date-month-day-year'>{day} {month} {year}</localization>
+    <localization string-id='date-month-day'>{day} {month}</localization>
+    <localization string-id='date-weekday-month-day-year'>{weekday} {day} {month} {year}</localization>
+    <localization string-id='date-weekday-month-day'>{weekday} {day} {month}</localization>
 </locale>
