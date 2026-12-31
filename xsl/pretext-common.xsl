@@ -2060,32 +2060,120 @@ Book (with parts), "section" at level 3
 </xsl:template>
 
 <!-- Date and Time Functions -->
-<!-- http://stackoverflow.com/questions/1437995/how-to-convert-2009-09-18-to-18th-sept-in-xslt -->
-<!-- http://remysharp.com/2008/08/15/how-to-default-a-variable-in-xslt/ -->
+
+<!-- The date when the document is built -->
 <xsl:template match="today">
-    <xsl:variable name="format">
+    <xsl:call-template name="format-date">
+        <xsl:with-param name="date" select="substring(date:date-time(), 1, 10)"/>
+        <xsl:with-param name="format" select="@format"/>
+    </xsl:call-template>
+</xsl:template>
+
+<!-- A date is written in the language in force where it appears,  -->
+<!-- the "ambient language" of the context element.  If that       -->
+<!-- language cannot write the date, then English does, and the    -->
+<!-- warning on missing localizations lists what the language      -->
+<!-- lacks: a date is never a mix of two languages.                -->
+<!--                                                               -->
+<!-- $date is a valid date, written as "2026-10-06".  $format says -->
+<!-- which parts of the date are written, with the values the      -->
+<!-- "@format" of a "today" may have.  When it is empty the month, -->
+<!-- the day, and the year are written.  A format that is entirely -->
+<!-- numerals is the same in every language.                       -->
+<xsl:template name="format-date">
+    <xsl:param name="date"/>
+    <xsl:param name="format"/>
+
+    <xsl:variable name="the-format">
         <xsl:choose>
-            <xsl:when test="@format"><xsl:value-of select="@format" /></xsl:when>
-            <xsl:otherwise>month-day-year</xsl:otherwise>
+            <xsl:when test="string($format) = ''">
+                <xsl:text>month-day-year</xsl:text>
+            </xsl:when>
+            <xsl:otherwise>
+                <xsl:value-of select="$format"/>
+            </xsl:otherwise>
         </xsl:choose>
     </xsl:variable>
-    <xsl:variable name="datetime" select="substring(date:date-time(),1,10)" />
     <xsl:choose>
-        <xsl:when test="$format='month-day-year'">
-            <xsl:value-of select="date:month-name($datetime)" />
-            <xsl:text> </xsl:text>
-            <xsl:value-of select="date:day-in-month($datetime)" />
-            <xsl:text>, </xsl:text>
-            <xsl:value-of select="date:year($datetime)" />
+        <xsl:when test="$the-format = 'yyyy/mm/dd'">
+            <xsl:value-of select="translate($date, '-', '/')"/>
         </xsl:when>
-        <xsl:when test="$format='yyyy/mm/dd'">
-            <xsl:value-of select="substring($datetime, 1, 4)" />
-            <xsl:text>/</xsl:text>
-            <xsl:value-of select="substring($datetime, 6, 2)" />
-            <xsl:text>/</xsl:text>
-            <xsl:value-of select="substring($datetime, 9, 2)" />
+        <xsl:when test="$the-format = 'month-day-year'">
+            <xsl:variable name="ambient-language">
+                <xsl:apply-templates select="." mode="ambient-language"/>
+            </xsl:variable>
+            <xsl:variable name="ambient-date">
+                <xsl:call-template name="date-in-language">
+                    <xsl:with-param name="date" select="$date"/>
+                    <xsl:with-param name="format" select="$the-format"/>
+                    <xsl:with-param name="language" select="$ambient-language"/>
+                </xsl:call-template>
+            </xsl:variable>
+            <xsl:choose>
+                <xsl:when test="not($ambient-date = '')">
+                    <xsl:value-of select="$ambient-date"/>
+                </xsl:when>
+                <xsl:otherwise>
+                    <xsl:call-template name="date-in-language">
+                        <xsl:with-param name="date" select="$date"/>
+                        <xsl:with-param name="format" select="$the-format"/>
+                        <xsl:with-param name="language" select="'en-US'"/>
+                    </xsl:call-template>
+                </xsl:otherwise>
+            </xsl:choose>
         </xsl:when>
     </xsl:choose>
+</xsl:template>
+
+<!-- A date in one language, or nothing at all when the language  -->
+<!-- cannot write it.  A localization has a "form" for a format,  -->
+<!-- such as                                                      -->
+<!--                                                              -->
+<!--     {month} {day}, {year}                                    -->
+<!--                                                              -->
+<!-- which arranges and punctuates the parts of a date, since     -->
+<!-- languages do not agree on their order.  It also has the name -->
+<!-- of each month and of each day of the week, as written within -->
+<!-- a date.  A language cannot write a date when it lacks the    -->
+<!-- form, or lacks a name that the format calls for.             -->
+<xsl:template name="date-in-language">
+    <xsl:param name="date"/>
+    <xsl:param name="format"/>
+    <xsl:param name="language"/>
+
+    <!-- The English names of EXSLT, in lowercase, are the -->
+    <!-- identifiers of the names in a localization        -->
+    <xsl:variable name="month-identifier" select="translate(date:month-name($date), &UPPERCASE;, &LOWERCASE;)"/>
+    <xsl:variable name="weekday-identifier" select="translate(date:day-name($date), &UPPERCASE;, &LOWERCASE;)"/>
+    <!-- A "for-each" changes the context to the one localization, -->
+    <!-- so the key searches only the strings of that language     -->
+    <xsl:for-each select="$localizations/locale[@language = $language]">
+        <xsl:variable name="form" select="string(key('localization-key', concat('date-', $format)))"/>
+        <xsl:variable name="month" select="string(key('localization-key', $month-identifier))"/>
+        <xsl:variable name="weekday" select="string(key('localization-key', $weekday-identifier))"/>
+        <xsl:choose>
+            <xsl:when test="not($form = '') and not(contains($format, 'month') and ($month = '')) and not(contains($format, 'weekday') and ($weekday = ''))">
+                <xsl:value-of select="str:replace(str:replace(str:replace(str:replace($form, '{weekday}', $weekday), '{month}', $month), '{day}', string(date:day-in-month($date))), '{year}', string(date:year($date)))"/>
+            </xsl:when>
+            <!-- Each string the language lacks is a failed lookup, and   -->
+            <!-- is reported as the "type-name" template reports one, for -->
+            <!-- the Python library to count.  The ending is particular   -->
+            <!-- to a date, since no identifier in brackets stands in for -->
+            <!-- the string.  Keep the form of the message in step with   -->
+            <!-- the  _MISSING_LOCALIZATION  of  pretext/lib/common.py.   -->
+            <xsl:otherwise>
+                <xsl:if test="$form = ''">
+                    <xsl:message>PTX:LOCALIZATION: no "<xsl:value-of select="$language"/>" localization of "date-<xsl:value-of select="$format"/>", so a date is in English</xsl:message>
+                </xsl:if>
+                <xsl:if test="contains($format, 'month') and ($month = '')">
+                    <xsl:message>PTX:LOCALIZATION: no "<xsl:value-of select="$language"/>" localization of "<xsl:value-of select="$month-identifier"/>", so a date is in English</xsl:message>
+                </xsl:if>
+                <xsl:if test="contains($format, 'weekday') and ($weekday = '')">
+                    <xsl:message>PTX:LOCALIZATION: no "<xsl:value-of select="$language"/>" localization of "<xsl:value-of select="$weekday-identifier"/>", so a date is in English</xsl:message>
+                </xsl:if>
+            </xsl:otherwise>
+        </xsl:choose>
+    </xsl:for-each>
 </xsl:template>
 
 <!-- Could use a format to suppress/manipulate time zone -->
