@@ -68,6 +68,13 @@ $light-colors: map.merge(
   palette.$colors,
   (
     "block-head-color": black,
+    // A block born as a knowl is laid out open, as part of the page, so its
+    // content has no panel of its own, however deeply it is nested.
+    "knowl-background": transparent,
+    "knowl-nested-1-background": transparent,
+    "knowl-nested-2-background": transparent,
+    "knowl-nested-3-background": transparent,
+    "knowl-nested-4-background": transparent,
   )
 );
 
@@ -359,47 +366,11 @@ article.printout {
   }
 }
 
-// A list too tall to fit on one page is cut into one single-item list per row,
-// so that pagination has somewhere to break inside it (see
-// flattenOversizedListsIn()).  The pieces have to go on reading as the one list
-// they were, which means the space between two of them must be the space
-// between two items -- `li` carries that (`_lists.scss`) -- and not that plus a
-// list's own outer margins on top.  So the pieces give up their outer margins;
-// the first piece is left behind inside whatever held the list, where it keeps
-// the margins the original had.
-.onepage > .split-list {
-  // The gap between two items lives on the piece, not on the item inside it.
-  //
-  // `li` normally carries that spacing (see _lists.scss), but a margin on the
-  // item collapses straight out through the piece's border-free top edge: the
-  // space is there on screen, while the piece's offsetHeight does not include
-  // it.  Pagination measures rows with offsetHeight plus margins, so every
-  // piece then measured about 7px short -- nothing on its own, but once per
-  // item it put a whole page's budget out by well over an inch, which
-  // over-filled pages and left the footnote block below them hanging off the
-  // bottom of the sheet.
-  //
-  // Carried as a top margin rather than a bottom one so that it collapses with
-  // the piece before it to a single gap, which is exactly what the row
-  // measurement then counts once.
-  margin-top: 0.5em;
-  margin-bottom: 0;
-
-  // ...and not on the item, where it would be both invisible to that
-  // measurement and added on top of the gap above.  `:first-child` rather than
-  // `li` so that a description list's leading <dt> is covered too.
-  > :first-child {
-    margin-top: 0;
-  }
-}
-
-// The block a split list was cut out of keeps only the list's first piece, the
-// rest being rows outside it.  Any panel decoration it carries would then frame
-// one item out of many, reading as though the list stopped there, so drop it
-// and let the block's heading simply introduce the run of items that follows.
-// A block cut between its own blocks (see flattenOversizedBlocksIn()) is in the
-// same position, and so is each continuation copied from it.
-.onepage .split-block {
+// A long block with a page break inside it is in two parts, one before the break
+// and one after it (see cutBlock()).  Any panel decoration it carries would frame
+// each part by itself, reading as though the block stopped there, so drop it.
+.onepage .split-continued,
+.onepage .split-continuation {
   border: none;
   background: none;
 
@@ -409,18 +380,21 @@ article.printout {
   }
 }
 
-// A block too tall to fit on one page is cut between its blocks, and every
-// piece after the first is a row of its own: a copy of the block, holding
-// copies of whatever held that piece (see flattenOversizedBlocksIn()).  The
-// copies give up the margins and padding they have where they are cut, which
-// leaves the gap above a continuation to the margin of the first thing it
-// holds, as it was before the cut.
+// When a page ends inside a long block, the part after the break is a row of
+// its own: a copy of the block, holding copies of whatever held that part (see
+// cutBlock()).  The copies give up the margins and padding they have where they
+// are cut, which leaves the gap above a continuation to the margin of the first
+// thing it holds, as it was before the cut.
 //
-// That margin must stay inside the continuation, for the reason given for
-// `.split-list` above: one that collapsed out through the top edge would go
-// uncounted by the measurement of the row.  A flow root keeps it in.
-.onepage > .split-continuation {
-  display: flow-root;
+// That margin must stay inside the continuation: one that collapsed out through
+// the top edge would go uncounted by the measurement of the row.  An empty table
+// ahead of the contents keeps it in.  The margin at the bottom edge must not be
+// kept in as well, as a flow root would do, since pages are planned with the
+// height of the block before it is cut, which leaves that margin out (see
+// cutLongBlocksIn()).
+.onepage > .split-continuation::before {
+  content: "";
+  display: table;
 }
 
 // Footnotes
@@ -531,6 +505,11 @@ article.printout {
 
 .onepage article::after {
   all: unset;
+}
+
+// With no panel around it, the content of a knowl lines up with the page.
+.onepage article.knowl__content {
+  padding: 0;
 }
 
 .onepage > .para:first-child,
