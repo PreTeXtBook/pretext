@@ -446,4 +446,54 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <localization string-id='readability-assistive-technologies'>Assistive technologies</localization>
     <localization string-id='readability-expose-permalinks'>Expose permalinks</localization>
     <localization string-id='reset-all'>Reset All</localization>
+    <!-- Dates: months, days of the week, and forms of a date -->
+    <!-- A date is written in a language only when that language has   -->
+    <!-- the form requested, and the names that the form calls for.    -->
+    <!-- Otherwise the whole date is written in English, and a warning -->
+    <!-- says so: no date is ever a mix of two languages.  So          -->
+    <!-- translate the names and the forms together.                   -->
+    <!--                                                               -->
+    <!-- Give the name of a month, and of a day of the week, as it is  -->
+    <!-- written within a date.  That can differ from the name on its  -->
+    <!-- own: a month is in another case in Czech ("ledna"), carries a -->
+    <!-- preposition in Catalan ("de gener"), and is a numeral with a  -->
+    <!-- suffix in Chinese.  Capitalize a name only if the language    -->
+    <!-- does so in the middle of a sentence.                          -->
+    <localization string-id='january'>January</localization>
+    <localization string-id='february'>February</localization>
+    <localization string-id='march'>March</localization>
+    <localization string-id='april'>April</localization>
+    <localization string-id='may'>May</localization>
+    <localization string-id='june'>June</localization>
+    <localization string-id='july'>July</localization>
+    <localization string-id='august'>August</localization>
+    <localization string-id='september'>September</localization>
+    <localization string-id='october'>October</localization>
+    <localization string-id='november'>November</localization>
+    <localization string-id='december'>December</localization>
+    <localization string-id='sunday'>Sunday</localization>
+    <localization string-id='monday'>Monday</localization>
+    <localization string-id='tuesday'>Tuesday</localization>
+    <localization string-id='wednesday'>Wednesday</localization>
+    <localization string-id='thursday'>Thursday</localization>
+    <localization string-id='friday'>Friday</localization>
+    <localization string-id='saturday'>Saturday</localization>
+    <!-- A form arranges and punctuates the parts of a date.  Each of  -->
+    <!-- "{weekday}", "{month}", "{day}", and "{year}" marks the place -->
+    <!-- of a part: the two names above, and the day of the month and  -->
+    <!-- the year, each as a numeral.  Copy these markers              -->
+    <!-- exactly, braces included, and place them, and whatever goes   -->
+    <!-- between them, as the language does.  The string-id lists the  -->
+    <!-- parts of a form in the English order, and a translation uses  -->
+    <!-- the same parts in an order of its own.  The first form, in    -->
+    <!-- four languages:                                               -->
+    <!--                                                               -->
+    <!--     {month} {day}, {year}         July 20, 1969               -->
+    <!--     {day}. {month} {year}         20. Juli 1969               -->
+    <!--     {day} de {month} de {year}    20 de julio de 1969         -->
+    <!--     {year}. {month} {day}.        1969. július 20.            -->
+    <localization string-id='date-month-day-year'>{month} {day}, {year}</localization>
+    <localization string-id='date-month-day'>{month} {day}</localization>
+    <localization string-id='date-weekday-month-day-year'>{weekday}, {month} {day}, {year}</localization>
+    <localization string-id='date-weekday-month-day'>{weekday}, {month} {day}</localization>
 </locale>
