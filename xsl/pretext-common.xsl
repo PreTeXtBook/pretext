@@ -2281,7 +2281,7 @@ Book (with parts), "section" at level 3
 <!--   Realization: some content (title, introduction, conclusion), -->
 <!--                links/includes to children                      -->
 <!-- Leaf: structural node, at chunk-level or a leaf at smaller     -->
-<!--       level than chunk-level                                   -->
+<!--       level than chunk-level, and not within another chunk     -->
 <!--   Realization: a chunk will all content                        -->
 <!-- Neither: A structural node that is simply a (visual)           -->
 <!--          division of a chunk                                   -->
@@ -2320,8 +2320,11 @@ Book (with parts), "section" at level 3
     </xsl:choose>
 </xsl:template>
 
-<!-- A chunk node is at the chunk-level, -->
-<!-- or a leaf at a lesser level         -->
+<!-- A chunk node is at the chunk-level, or a leaf at a lesser   -->
+<!-- level.  The exception is a node whose parent is a chunk: a  -->
+<!-- leaf at a lesser level may end with specialized divisions,  -->
+<!-- and any of these at the chunk-level is a part of the chunk  -->
+<!-- made by its parent, and not another chunk.                  -->
 <xsl:template match="*" mode="is-chunk">
     <xsl:variable name="structural">
         <xsl:apply-templates select="." mode="is-structural" />
@@ -2334,7 +2337,10 @@ Book (with parts), "section" at level 3
             <xsl:variable name="leaf">
                 <xsl:apply-templates select="." mode="is-leaf" />
             </xsl:variable>
-            <xsl:value-of select="($chunk-level = $current-level) or ( ($leaf='true') and ($chunk-level > $current-level) )" />
+            <xsl:variable name="parent-chunk">
+                <xsl:apply-templates select="parent::*" mode="is-chunk" />
+            </xsl:variable>
+            <xsl:value-of select="not($parent-chunk = 'true') and (($chunk-level = $current-level) or ( ($leaf='true') and ($chunk-level > $current-level) ))" />
         </xsl:when>
         <xsl:when test="$structural='false'">
             <xsl:value-of select="$structural" />
