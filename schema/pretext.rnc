@@ -2042,7 +2042,13 @@
                 }
 
             Generator =
-                element today {empty} |
+                element today {
+                    attribute format {
+                        "month-day-year" | "month-day" |
+                        "weekday-month-day-year" | "weekday-month-day" |
+                        "weekday" | "yyyy-mm-dd" | "yyyy/mm/dd"
+                    }?
+                } |
                 element timeofday {empty} |
                 element tex {empty} |
                 element latex {empty} |
