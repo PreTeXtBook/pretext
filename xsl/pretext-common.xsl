@@ -3282,7 +3282,14 @@ Book (with parts), "section" at level 3
             <xsl:text>[</xsl:text>
             <xsl:value-of select="$str-id" />
             <xsl:text>]</xsl:text>
-            <xsl:message>PTX:WARNING: could not translate string with id "<xsl:value-of select="$str-id"/>" into language for code "<xsl:value-of select="$lang"/>"</xsl:message>
+            <!-- A conversion may look up the same missing name hundreds  -->
+            <!-- of times, so no warning is written here.  Each failed    -->
+            <!-- lookup is reported in a fixed form, which the Python     -->
+            <!-- library counts, in order to write one warning when the   -->
+            <!-- conversion ends: each identifier, and how many times the -->
+            <!-- identifier was needed.  Keep the form in step with the   -->
+            <!-- _MISSING_LOCALIZATION  of  pretext/lib/common.py.        -->
+            <xsl:message>PTX:LOCALIZATION: no "<xsl:value-of select="$lang"/>" localization of "<xsl:value-of select="$str-id"/>"</xsl:message>
         </xsl:otherwise>
     </xsl:choose>
 </xsl:template>
