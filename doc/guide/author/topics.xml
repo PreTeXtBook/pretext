@@ -5916,10 +5916,14 @@
             <cline>&lt;pretext xml:lang="hu-HU"/></cline>
           </cd>Then you can process your source as usual.  Be sure to check that the translations look appropriate in your output.</p>
 
-          <p>While processing your source, you may encounter warnings for missing translations, like this:<cd>
-            <cline>MBX:WARNING: could not translate string with id</cline>
-            <cline>"hypothesis" into language for code "pt-PT"</cline>
-          </cd>In this case, the localization stylesheet is missing a translation for this tag, and it will remain in <c>en-US</c>.  We welcome contributions to keep stylesheets fully complete; see <xref ref="contributing"/> for details.</p>
+          <p>A localization file may lack some of the names a conversion needs.  Where a missing name belongs, the output has the identifier of the name in brackets, such as <c>[hypothesis]</c>.  When the conversion ends, one warning for the language lists the identifier of each missing name, and the number of times the conversion needed the name:<cd>
+            <cline>3 names have no localization for the language "pt-PT".</cline>
+            <cline>The output has each name as an identifier in brackets, such as "[hypothesis]".</cline>
+            <cline>Each identifier, and the number of times this conversion needed the name:</cline>
+            <cline>    hypothesis       12</cline>
+            <cline>    observation       5</cline>
+            <cline>    insight           2</cline>
+          </cd>We welcome contributions to keep localization files complete; see <xref ref="contributing"/> for details.</p>
         </subsection>
 
         <subsection>
