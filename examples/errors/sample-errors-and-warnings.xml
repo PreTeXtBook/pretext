@@ -203,6 +203,8 @@ systems.
                 </tgroup>
             </table>
 
+            <p>A <c>today</c> element whose format is not a format of a date is written as if it had no format: <today format="day-month"/>.</p>
+
         </section>
 
         <section>
