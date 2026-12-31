@@ -2125,6 +2125,15 @@ Book (with parts), "section" at level 3
                 </xsl:otherwise>
             </xsl:choose>
         </xsl:when>
+        <!-- a date is still written, as if no format was requested -->
+        <xsl:otherwise>
+            <xsl:message>PTX:WARNING: "<xsl:value-of select="$the-format"/>" is not a format for a date, so the month, the day, and the year are written</xsl:message>
+            <xsl:apply-templates select="." mode="location-report"/>
+            <xsl:call-template name="format-date">
+                <xsl:with-param name="date" select="$date"/>
+                <xsl:with-param name="format" select="'month-day-year'"/>
+            </xsl:call-template>
+        </xsl:otherwise>
     </xsl:choose>
 </xsl:template>
 
