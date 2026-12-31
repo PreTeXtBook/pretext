@@ -387,10 +387,14 @@ article.printout {
 // thing it holds, as it was before the cut.
 //
 // That margin must stay inside the continuation: one that collapsed out through
-// the top edge would go uncounted by the measurement of the row.  A flow root
-// keeps it in.
-.onepage > .split-continuation {
-  display: flow-root;
+// the top edge would go uncounted by the measurement of the row.  An empty table
+// ahead of the contents keeps it in.  The margin at the bottom edge must not be
+// kept in as well, as a flow root would do, since pages are planned with the
+// height of the block before it is cut, which leaves that margin out (see
+// cutLongBlocksIn()).
+.onepage > .split-continuation::before {
+  content: "";
+  display: table;
 }
 
 // Footnotes

@@ -1386,15 +1386,19 @@ const BLOCK_BREAK_GAP_PAGES = 0.2;
 // would be drawn with a marker of its own.
 // A description list is cut ahead of a term, never between a term and its
 // description (see blockPiecesFrom()).
+// `.exercisegroup-exercises` and `.named-list-content` are wrappers inside an
+// exercise group and a named list, met only once that group or list is being cut
+// (see OVERSIZED_BLOCK_SELECTOR).  A wrapper may be shorter than a page when the
+// group or list around the wrapper is taller, so no height is asked of a wrapper.
 // Anything not named here or in OVERSIZED_BLOCK_SELECTOR -- a table, a figure, a
 // side-by-side, a display of mathematics -- is moved whole or not at all.
-const SPLITTABLE_BLOCK_SELECTOR = 'article, .born-hidden-knowl, .born-hidden-knowl > div, .solution-like, .knowl__content, .para.logical, ol, ul, dl';
+const SPLITTABLE_BLOCK_SELECTOR = 'article, .born-hidden-knowl, .born-hidden-knowl > div, .solution-like, .knowl__content, .para.logical, .exercisegroup-exercises, .named-list-content, ol, ul, dl';
 
 // More elements that are only a stack of other blocks, but which a reader takes
 // in as a unit: a quotation, a conclusion, a group of exercises, a named list.
 // A cut is made inside one of these only when it is taller than a page, since
 // whatever runs past the foot of a page is lost when it is printed.
-const OVERSIZED_BLOCK_SELECTOR = 'blockquote, .conclusion, .exercisegroup, .exercisegroup-exercises, figure.list, .named-list-content';
+const OVERSIZED_BLOCK_SELECTOR = 'blockquote, .conclusion, .exercisegroup, figure.list';
 
 // Whether a cut may be made inside `element`.  Must be called with `element`
 // shown, since it may measure.  A side-by-side panel is laid out against the
