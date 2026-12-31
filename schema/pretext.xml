@@ -4224,7 +4224,7 @@
             </code>
         </fragment>
 
-        <p>A <c>prefigure-preamble</c> in the <c>docinfo</c> carries <init>PreFigure</init> content (graphical and group elements) without an enclosing <c>diagram</c>.  Since the upstream start pattern is the <c>diagram</c> element, that content is not reachable through the <c>externalRef</c> above, which exposes only a grammar's start pattern.  A second adapter includes the same upstream grammar but overrides its <c>start</c> to expose exactly the drawing-content patterns, again reusing the upstream definitions verbatim.  Definition elements are deliberately omitted as diagram-specific, rather than preamble, material.</p>
+        <p>A <c>prefigure-preamble</c> in the <c>docinfo</c> carries <init>PreFigure</init> content for a publication file, without an enclosing <c>diagram</c>: graphical and group elements whose attributes serve as defaults, named styles (<c>define-style</c>), color palettes (<c>define-palette</c>), and a default palette (<c>palette</c>).  Since the upstream start pattern is the <c>diagram</c> element, that content is not reachable through the <c>externalRef</c> above, which exposes only a grammar's start pattern.  A second adapter includes the same upstream grammar but overrides its <c>start</c> to expose exactly these patterns, again reusing the upstream definitions verbatim.  The upstream schema describes diagrams rather than publication files, so it has no palette elements, and this adapter defines them.  Other definition elements are omitted as diagram-specific, rather than preamble, material.</p>
 
         <fragment filename="pf-preamble-adapter.rnc">
             <title>PreFigure Preamble Adapter</title>
@@ -4233,7 +4233,19 @@
                 grammar {
                     include "pf_schema.rnc" {
                         start =
-                            ( GraphicalElements* &amp; GroupElements* )
+                            ( GraphicalElements* &amp; GroupElements* &amp;
+                              Define-Style* &amp; Define-Palette* &amp; Palette? )
+                    }
+                    Define-Palette = element define-palette {
+                        attribute name {text},
+                        attribute extends {text}?,
+                        element color {
+                            attribute name {text},
+                            attribute value {text}
+                        }*
+                    }
+                    Palette = element palette {
+                        attribute name {text}
                     }
                 }
             </code>
