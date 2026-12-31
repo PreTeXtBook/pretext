@@ -1794,15 +1794,12 @@
       nextChild = nextChild.nextSibling;
       lastPage.appendChild(tempChild);
     }
-    const contentHeight = 1056 - (margins.top + margins.bottom);
     pages.forEach((page) => {
       flattenTasksIn(page);
       flattenIntroductionsIn(page);
       flattenSolutionsIn(page);
-      flattenOversizedListsIn(page, contentHeight);
-      flattenOversizedBlocksIn(page, contentHeight);
     });
-    console.log("Moved all content before the first page and after the last page into the respective pages, and split nested tasks, introductions, solutions, and oversized lists and blocks for independent repagination.");
+    console.log("Moved all content before the first page and after the last page into the respective pages, and split nested tasks, introductions, and solutions for independent repagination.");
     planPageGroups(margins);
   }
   function hasPageGroups() {
@@ -1855,6 +1852,7 @@
       appendPageContent(pages[i - 1], contentChildren);
       page.remove();
     }
+    printout.querySelectorAll(":scope > .onepage").forEach(joinBlocksIn);
   }
   function replanPageGroups(margins) {
     foldPageGroups(margins);
@@ -1882,15 +1880,14 @@
     measuringPage.style.height = "auto";
     printout.appendChild(measuringPage);
     rows.forEach((row) => measuringPage.appendChild(row));
-    const listsSplit = flattenOversizedListsIn(measuringPage, conservativeContentHeight);
-    const blocksSplit = flattenOversizedBlocksIn(measuringPage, conservativeContentHeight);
-    if (listsSplit || blocksSplit) {
+    const partHeights = cutLongBlocksIn(measuringPage, conservativeContentHeight);
+    if (partHeights.size > 0) {
       rows = [...measuringPage.children];
     }
     const footnoteMetrics = measureFootnotes(rows, measuringPage);
     let blockList = [];
     for (const row of rows) {
-      let blockHeight = getElementTotalHeight(row);
+      const blockHeight = partHeights.has(row) ? partHeights.get(row) : getElementTotalHeight(row);
       if (row.offsetHeight === 0 && !row.classList.contains("hidden")) {
         console.log("Skipping row with zero height:", row);
         continue;
@@ -1909,8 +1906,12 @@
         // Set by flattenSolutionsIn() on the rows split out of a single
         // exercise or task, so findPageBreaks() can tell which rows want
         // to stay together on one page.  Undefined for rows that were
-        // never split out of anything.
-        group: row.dataset.blockGroup,
+        // never split out of anything.  Every part of a block that has been
+        // cut belongs to the group the block does.
+        group: authoredElementOf(row).dataset.blockGroup,
+        // The block this row is part of, which is the row itself unless the
+        // block has been cut (see cutLongBlocksIn()).
+        block: authoredElementOf(row),
         // A row that *is* a hoisted workspace, as opposed to one that
         // merely contains a workspace nested inside it.  Such a row is
         // pure blank writing space, so it must never be what a page
@@ -1943,6 +1944,7 @@
       for (let j = start; j < end; j++) {
         pageDiv.appendChild(blockList[j].elem);
       }
+      joinBlocksIn(pageDiv);
       pages.push(pageDiv);
     }
     return pages;
@@ -1983,6 +1985,9 @@
     const pRect = layoutRect(page);
     const paddingBottom = parseFloat(getComputedStyle(page).paddingBottom) || 0;
     return pRect.bottom - paddingBottom;
+  }
+  function getPageContentTop(page) {
+    return layoutRect(page).top + (parseFloat(getComputedStyle(page).paddingTop) || 0);
   }
   function pageOverflows() {
     const pages = document.querySelectorAll(".onepage");
@@ -2042,6 +2047,7 @@
       }
       printout.removeChild(page);
     });
+    joinBlocksIn(printout);
   }
   function resetPrintoutPagination(margins) {
     unwrapOnepages();
@@ -2054,12 +2060,30 @@
   function isPageFurnitureEl(el2) {
     return el2.classList.contains("first-page-header") || el2.classList.contains("running-header") || isPageTailEl(el2);
   }
+  function rebuildPageFurniture() {
+    document.querySelectorAll(".printout > .onepage").forEach((page) => {
+      [...page.children].filter(isPageFurnitureEl).forEach((el2) => el2.remove());
+    });
+    addHeadersAndFootersToPrintout();
+  }
   function isLegalSplit(contentChildren, index) {
     const row = contentChildren[index];
     const prev = contentChildren[index - 1];
     const opensWithWorkspace = openingWorkspaceIndex(contentChildren, index) !== -1;
     const splitsGroup = !!(row.dataset.blockGroup && row.dataset.blockGroup === prev.dataset.blockGroup);
     return !opensWithWorkspace && !splitsGroup;
+  }
+  function cutRowToFit(page, row, contentBottom, pageHeight, { atLeastOne = false } = {}) {
+    const pieces = piecesOfRow(page, row, pageHeight);
+    let fitting = pieces.findIndex((piece) => piece.some((unit) => layoutRect(unit).bottom > contentBottom));
+    if (fitting === -1) {
+      fitting = pieces.length - 1;
+    }
+    if (fitting <= 0 && atLeastOne) {
+      fitting = 1;
+    }
+    if (fitting <= 0 || pieces.length < 2) return null;
+    return cutBlock(row, pieces[fitting][0]);
   }
   function addSpilloverPages(margins) {
     const printout = getPrintout();
@@ -2071,8 +2095,7 @@
     for (let i = 0; i < pages.length; i++) {
       const page = pages[i];
       const contentChildren = [...page.children].filter((c) => !isPageFurnitureEl(c));
-      const footnotes = [...page.children].find((c) => c.classList.contains("footnotes"));
-      const contentBottom = getPageContentBottom(page) - (footnotes ? getElementTotalHeight(footnotes) : 0);
+      const contentBottom = [...page.children].filter(isPageTailEl).reduce((bottom, el2) => bottom - getElementTotalHeight(el2), getPageContentBottom(page));
       let overflowStartIndex = -1;
       for (let j = 0; j < contentChildren.length; j++) {
         const r = layoutRect(contentChildren[j]);
@@ -2081,27 +2104,52 @@
           break;
         }
       }
-      if (overflowStartIndex === -1) continue;
-      if (overflowStartIndex === 0) {
-        if (contentChildren.length <= 1) continue;
-        overflowStartIndex = 1;
-        let opening = openingWorkspaceIndex(contentChildren, overflowStartIndex);
-        while (opening !== -1) {
-          overflowStartIndex = opening + 1;
-          opening = openingWorkspaceIndex(contentChildren, overflowStartIndex);
+      if (overflowStartIndex === -1) {
+        if (page.classList.contains("spillover")) {
+          takeRestOfBlock(page, pages[i + 1], contentBottom);
         }
-        if (overflowStartIndex >= contentChildren.length) continue;
+        continue;
+      }
+      const contentTop = [...page.children].filter((el2) => isPageFurnitureEl(el2) && !isPageTailEl(el2)).reduce((top, el2) => top + getElementTotalHeight(el2), getPageContentTop(page));
+      const pageHeight = contentBottom - contentTop;
+      const spillFrom = (continuation, index) => {
+        contentChildren.splice(index + 1, 0, continuation);
+        overflowStartIndex = index + 1;
+      };
+      if (overflowStartIndex === 0) {
+        const continuation = cutRowToFit(page, contentChildren[0], contentBottom, pageHeight, { atLeastOne: true });
+        if (continuation) {
+          spillFrom(continuation, 0);
+        } else {
+          if (contentChildren.length <= 1) continue;
+          overflowStartIndex = 1;
+          let opening = openingWorkspaceIndex(contentChildren, overflowStartIndex);
+          while (opening !== -1) {
+            overflowStartIndex = opening + 1;
+            opening = openingWorkspaceIndex(contentChildren, overflowStartIndex);
+          }
+          if (overflowStartIndex >= contentChildren.length) continue;
+        }
       } else {
-        let candidate = overflowStartIndex;
+        const firstOver = overflowStartIndex;
+        let candidate = firstOver;
         while (candidate > 0 && !isLegalSplit(contentChildren, candidate)) {
           candidate--;
         }
-        if (candidate > 0) {
+        const gap = candidate > 0 ? contentBottom - layoutRect(contentChildren[candidate]).top : Infinity;
+        const continuation = gap > BLOCK_BREAK_GAP_PAGES * pageHeight ? cutRowToFit(page, contentChildren[firstOver], contentBottom, pageHeight) : null;
+        if (continuation) {
+          spillFrom(continuation, firstOver);
+        } else if (candidate > 0) {
           overflowStartIndex = candidate;
         } else {
-          candidate = overflowStartIndex + 1;
+          candidate = firstOver + 1;
           while (candidate < contentChildren.length && !isLegalSplit(contentChildren, candidate)) {
             candidate++;
+          }
+          const groupHeight = contentChildren.slice(0, candidate).reduce((height, row) => height + getUnsqueezableHeight(row), 0);
+          if (groupHeight > pageHeight && openingWorkspaceIndex(contentChildren, firstOver) === -1) {
+            candidate = firstOver;
           }
           if (candidate >= contentChildren.length) {
             continue;
@@ -2118,13 +2166,29 @@
       }
       overflowElems.forEach((el2) => newPage.appendChild(el2));
       page.parentNode.insertBefore(newPage, page.nextSibling);
-      [...page.children].filter(isPageFurnitureEl).forEach((hf) => hf.remove());
+      rebuildPageFurniture();
       pages.splice(i + 1, 0, newPage);
     }
-    printout.querySelectorAll(":scope > .onepage").forEach((p) => {
-      [...p.children].filter(isPageFurnitureEl).forEach((hf) => hf.remove());
-    });
-    addHeadersAndFootersToPrintout();
+    rebuildPageFurniture();
+  }
+  var surrenderedParts = /* @__PURE__ */ new WeakMap();
+  function takeRestOfBlock(page, nextPage, contentBottom) {
+    if (!nextPage) return;
+    const part = [...page.children].filter((c) => !isPageFurnitureEl(c)).pop();
+    const nextRows = [...nextPage.children].filter((c) => !isPageFurnitureEl(c));
+    const rest = nextRows[0];
+    if (!rest || !isContinuationOf(rest, part)) return;
+    if (nextRows.length < 2 || !isLegalSplit(nextRows, 1)) return;
+    const group = authoredElementOf(rest).dataset.blockGroup;
+    if (group && nextRows[1].dataset.blockGroup === group) return;
+    if (layoutRect(part).bottom + getElementTotalHeight(rest) > contentBottom) return;
+    let first = rest;
+    while (authoredElements.has(first)) {
+      first = first.firstElementChild;
+    }
+    surrenderedParts.set(nextPage, first);
+    joinBlockParts(part, rest);
+    rebuildPageFurniture();
   }
   function appendPageContent(page, children2) {
     const tail = [...page.children].find(isPageTailEl);
@@ -2145,98 +2209,36 @@
       }
       page.remove();
     }
-    printout.querySelectorAll(":scope > .onepage").forEach((p) => {
-      [...p.children].filter(isPageFurnitureEl).forEach((hf) => hf.remove());
+    const plannedPages = [...printout.querySelectorAll(":scope > .onepage")];
+    plannedPages.forEach(joinBlocksIn);
+    plannedPages.forEach((page, i) => {
+      const first = surrenderedParts.get(page);
+      if (!first) return;
+      surrenderedParts.delete(page);
+      const row = [...plannedPages[i - 1].children].find((child) => child.contains(first));
+      page.prepend(cutBlock(row, first));
     });
-    addHeadersAndFootersToPrintout();
+    rebuildPageFurniture();
   }
-  function isListChunkStart(elem, list) {
-    return list.tagName === "DL" ? elem.tagName === "DT" : elem.tagName === "LI";
-  }
-  function isListEl(elem) {
-    return elem.tagName === "OL" || elem.tagName === "UL" || elem.tagName === "DL";
-  }
-  function splittableListsIn(row) {
-    const candidates = isListEl(row) ? [row] : [...row.querySelectorAll("ol, ul, dl")];
-    return candidates.filter(
-      (list) => !list.closest(".sidebyside") && !(list !== row && list.parentElement.closest("ol, ul, dl")) && ![...list.classList].some((cls) => /^cols\d+$/.test(cls))
-    );
-  }
-  function hoistListOut(container, child, list) {
-    const isRowItself = list === child;
-    const depthClass = isRowItself ? null : depthClassForRowOut(child);
-    const tail = [];
-    for (let node = list; node !== child; node = node.parentElement) {
-      for (let sib = node.nextElementSibling; sib; sib = sib.nextElementSibling) {
-        tail.push(sib);
-      }
-    }
-    const pieces = [];
-    let piece = null;
-    let itemNumber = parseInt(list.getAttribute("start"), 10) || 1;
-    for (const item of [...list.children]) {
-      if (isListChunkStart(item, list) || piece === null) {
-        piece = document.createElement(list.tagName);
-        piece.className = list.className;
-        piece.classList.add("split-list");
-        if (list.tagName === "OL") {
-          piece.setAttribute("start", String(itemNumber));
-        }
-        itemNumber++;
-        pieces.push(piece);
-      }
-      piece.appendChild(item);
-    }
-    if (pieces.length === 0) return;
-    list.parentNode.insertBefore(pieces[0], list);
-    list.remove();
-    if (!isRowItself) {
-      child.classList.add("split-block");
-    }
-    let anchor = isRowItself ? pieces[0] : child;
-    for (const row of [...pieces.slice(1), ...tail]) {
-      container.insertBefore(row, anchor.nextSibling);
-      if (depthClass) {
-        row.classList.add(depthClass);
-      }
-      anchor = row;
-    }
-  }
-  function flattenOversizedListsIn(container, pageHeight) {
-    let split = false;
-    for (const child of [...container.children]) {
-      if (getElementTotalHeight(child) <= pageHeight) continue;
-      const lists = splittableListsIn(child);
-      if (lists.length === 0) continue;
-      for (let i = lists.length - 1; i >= 0; i--) {
-        hoistListOut(container, child, lists[i]);
-      }
-      split = true;
-    }
-    return split;
-  }
-  var SPLITTABLE_BLOCK_SELECTOR = "article, .born-hidden-knowl, .born-hidden-knowl > div, .solution-like, .knowl__content, .para.logical, ol, ul, dl";
-  function isSplittableBlock(element) {
-    return element.matches(SPLITTABLE_BLOCK_SELECTOR) && !element.closest(".sidebyside") && ![...element.classList].some((className) => /^cols\d+$/.test(className)) && ![...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim() !== "");
+  var BLOCK_BREAK_GAP_PAGES = 0.2;
+  var SPLITTABLE_BLOCK_SELECTOR = "article, .born-hidden-knowl, .born-hidden-knowl > div, .solution-like, .knowl__content, .para.logical, .exercisegroup-exercises, .named-list-content, ol, ul, dl";
+  var OVERSIZED_BLOCK_SELECTOR = "blockquote, .conclusion, .exercisegroup, figure.list";
+  function isSplittableBlock(element, pageHeight) {
+    return (element.matches(SPLITTABLE_BLOCK_SELECTOR) || element.matches(OVERSIZED_BLOCK_SELECTOR) && getUnsqueezableHeight(element) > pageHeight) && !element.closest(".sidebyside") && ![...element.classList].some((className) => /^cols\d+$/.test(className)) && ![...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim() !== "");
   }
   function getUnsqueezableHeight(element) {
     return getElementTotalHeight(element) - getElemSqueezableHeight(element);
   }
-  function measureAsShown(row, measure) {
-    const solutionTypes = ".hint, .answer, .solution";
-    const hidden = row.matches(solutionTypes) ? [row, ...row.querySelectorAll(solutionTypes)].filter((element) => element.classList.contains("hidden")) : [];
-    hidden.forEach((element) => element.classList.remove("hidden"));
-    try {
-      return measure();
-    } finally {
-      hidden.forEach((element) => element.classList.add("hidden"));
-    }
+  function wholeBlockLimit(container, row, pageHeight) {
+    const group = row.classList.contains("solution-like") ? void 0 : row.dataset.blockGroup;
+    const hasWorkspace = workspaceDivsIn(row).length > 0 || group && [...container.children].some((other) => other.dataset.blockGroup === group && isWorkspaceRow(other));
+    return hasWorkspace ? pageHeight : BLOCK_BREAK_GAP_PAGES * pageHeight;
   }
-  function blockUnitsIn(element, pageHeight) {
+  function blockUnitsIn(element, limit, pageHeight) {
     const units = [];
     for (const child of element.children) {
-      if (getUnsqueezableHeight(child) > pageHeight && isSplittableBlock(child)) {
-        units.push(...blockUnitsIn(child, pageHeight));
+      if (getUnsqueezableHeight(child) > limit && isSplittableBlock(child, pageHeight)) {
+        units.push(...blockUnitsIn(child, limit, pageHeight));
       } else {
         units.push(child);
       }
@@ -2244,7 +2246,7 @@
     return units;
   }
   function isHeading(element) {
-    return /^H[1-6]$/.test(element.tagName) || element.classList.contains("heading");
+    return /^H[1-6]$/.test(element.tagName) || element.tagName === "FIGCAPTION" || element.classList.contains("heading");
   }
   function blockPiecesFrom(units) {
     const pieces = [];
@@ -2269,111 +2271,123 @@
     }
     return pieces;
   }
+  function piecesOfRow(container, row, pageHeight) {
+    if (!isSplittableBlock(row, pageHeight)) return [];
+    const limit = wholeBlockLimit(container, row, pageHeight);
+    if (getUnsqueezableHeight(row) <= limit) return [];
+    const pieces = blockPiecesFrom(blockUnitsIn(row, limit, pageHeight));
+    return pieces.length > 1 ? pieces : [];
+  }
+  var authoredElements = /* @__PURE__ */ new WeakMap();
+  function authoredElementOf(element) {
+    return authoredElements.get(element) || element;
+  }
+  var heldMargins = /* @__PURE__ */ new WeakMap();
   function partialCopyOf(element) {
     const copy = element.cloneNode(false);
     copy.removeAttribute("id");
     delete copy.dataset.blockGroup;
+    authoredElements.set(copy, authoredElementOf(element));
     return copy;
   }
-  function hoistBlockPiecesOut(container, row, pieces) {
-    row.classList.add("split-block");
-    const itemNumbers = /* @__PURE__ */ new Map();
-    const orderedLists = [...row.querySelectorAll("ol")];
-    if (row.tagName === "OL") {
-      orderedLists.push(row);
+  function cutBlock(row, unit) {
+    let first = unit;
+    while (first.parentElement !== row && !first.previousElementSibling) {
+      first = first.parentElement;
     }
-    for (const list of orderedLists) {
-      let itemNumber = parseInt(list.getAttribute("start"), 10) || 1;
-      for (const item of list.children) {
-        if (item.tagName === "LI") {
-          itemNumbers.set(item, itemNumber++);
-        }
+    const margins = [];
+    for (let element = first.parentElement; ; element = element.parentElement) {
+      for (const child of element.children) {
+        const style = getComputedStyle(child);
+        margins.push([child, "marginTop", style.marginTop], [child, "marginBottom", style.marginBottom]);
       }
+      if (element === row) break;
     }
-    const authoredMargins = /* @__PURE__ */ new Map();
-    for (const unit of pieces.flat()) {
-      const style = getComputedStyle(unit);
-      authoredMargins.set(unit, { top: style.marginTop, bottom: style.marginBottom });
-    }
-    const emptied = /* @__PURE__ */ new Set();
-    const lastPartOf = /* @__PURE__ */ new Map();
-    const firstCopyOf = /* @__PURE__ */ new Map();
-    const continuationOf = (element) => {
-      const previousPart = lastPartOf.get(element) || element;
-      const copy = partialCopyOf(previousPart);
-      previousPart.style.marginBottom = "0";
-      previousPart.style.paddingBottom = "0";
+    let continuation = null;
+    const cutElements = /* @__PURE__ */ new Set();
+    for (let element = first.parentElement, inner = first; ; inner = element, element = element.parentElement) {
+      const copy = partialCopyOf(element);
+      const moving = [];
+      for (let node = continuation ? inner.nextSibling : inner; node; node = node.nextSibling) {
+        moving.push(node);
+      }
+      if (element.tagName === "OL") {
+        const itemsBefore = [...element.children].filter((item) => item.tagName === "LI" && !moving.includes(item)).length;
+        copy.setAttribute("start", String((parseInt(element.getAttribute("start"), 10) || 1) + itemsBefore));
+      }
+      if (continuation) copy.appendChild(continuation);
+      copy.append(...moving);
+      element.style.marginBottom = "0";
+      element.style.paddingBottom = "0";
       copy.style.marginTop = "0";
       copy.style.paddingTop = "0";
-      lastPartOf.set(element, copy);
-      if (!firstCopyOf.has(element)) {
-        firstCopyOf.set(element, copy);
+      cutElements.add(element);
+      continuation = copy;
+      if (element === row) break;
+    }
+    row.classList.add("split-continued");
+    continuation.classList.add("split-continuation");
+    row.after(continuation);
+    const held = [];
+    for (const [element, property, authored] of margins) {
+      if (cutElements.has(element)) continue;
+      if (getComputedStyle(element)[property] !== authored) {
+        held.push([element, property, element.style[property]]);
+        element.style[property] = authored;
       }
-      return copy;
+    }
+    heldMargins.set(continuation, held);
+    return continuation;
+  }
+  function isContinuationOf(row, previous) {
+    return !!previous && row.classList.contains("split-continuation") && authoredElementOf(row) === authoredElementOf(previous);
+  }
+  function joinBlockParts(part, continuation) {
+    const join = (before, after) => {
+      const last = before.lastElementChild;
+      const first = after.firstElementChild;
+      if (last && first && authoredElements.has(first) && authoredElementOf(first) === authoredElementOf(last)) {
+        join(last, first);
+      }
+      before.append(...after.childNodes);
+      before.style.marginBottom = after.style.marginBottom;
+      before.style.paddingBottom = after.style.paddingBottom;
+      after.remove();
     };
-    let anchor = row;
-    for (const piece of pieces.slice(1)) {
-      const copies = /* @__PURE__ */ new Map();
-      const continuation = continuationOf(row);
-      continuation.classList.add("split-continuation");
-      copies.set(row, continuation);
-      const copyOf = (element) => {
-        if (!copies.has(element)) {
-          const copy = continuationOf(element);
-          copyOf(element.parentElement).appendChild(copy);
-          copies.set(element, copy);
-        }
-        return copies.get(element);
-      };
-      for (const unit of piece) {
-        const parent = unit.parentElement;
-        copyOf(parent).appendChild(unit);
-        emptied.add(parent);
-      }
-      for (const copy of copies.values()) {
-        const firstItem = copy.firstElementChild;
-        if (copy.tagName === "OL" && firstItem && itemNumbers.has(firstItem)) {
-          copy.setAttribute("start", String(itemNumbers.get(firstItem)));
-        }
-      }
-      container.insertBefore(continuation, anchor.nextSibling);
-      anchor = continuation;
+    join(part, continuation);
+    for (const [element, property, value] of heldMargins.get(continuation) || []) {
+      element.style[property] = value;
     }
-    for (const element of emptied) {
-      let node = element;
-      while (node && node !== row && node.parentElement && node.children.length === 0 && node.textContent.trim() === "") {
-        const parent = node.parentElement;
-        node.remove();
-        if (firstCopyOf.has(node)) {
-          firstCopyOf.get(node).style.marginTop = node.style.marginTop;
-          firstCopyOf.get(node).style.paddingTop = node.style.paddingTop;
-        }
-        node = parent;
-      }
+    if (!continuation.classList.contains("split-continued")) {
+      part.classList.remove("split-continued");
     }
-    for (const [unit, authored] of authoredMargins) {
-      const style = getComputedStyle(unit);
-      if (style.marginTop !== authored.top) {
-        unit.style.marginTop = authored.top;
-      }
-      if (style.marginBottom !== authored.bottom) {
-        unit.style.marginBottom = authored.bottom;
+  }
+  function joinBlocksIn(container) {
+    let previous = null;
+    for (const row of [...container.children]) {
+      if (isContinuationOf(row, previous)) {
+        joinBlockParts(previous, row);
+      } else {
+        previous = row;
       }
     }
   }
-  function flattenOversizedBlocksIn(container, pageHeight) {
-    let split = false;
+  function cutLongBlocksIn(container, pageHeight) {
+    const heights = /* @__PURE__ */ new Map();
     for (const child of [...container.children]) {
-      if (!isSplittableBlock(child)) continue;
-      const pieces = measureAsShown(child, () => {
-        if (getUnsqueezableHeight(child) <= pageHeight) return [];
-        return blockPiecesFrom(blockUnitsIn(child, pageHeight));
+      const pieces = piecesOfRow(container, child, pageHeight);
+      if (pieces.length === 0) continue;
+      const total = getElementTotalHeight(child);
+      const top = layoutRect(child).top - parseFloat(getComputedStyle(child).marginTop);
+      const feet = pieces.map((piece) => Math.max(...piece.map((unit) => layoutRect(unit).bottom)) - top);
+      feet[feet.length - 1] = total;
+      let part = child;
+      pieces.forEach((piece, i) => {
+        if (i > 0) part = cutBlock(part, piece[0]);
+        heights.set(part, feet[i] - (i > 0 ? feet[i - 1] : 0));
       });
-      if (pieces.length < 2) continue;
-      hoistBlockPiecesOut(container, child, pieces);
-      split = true;
     }
-    return split;
+    return heights;
   }
   function footnoteDetailsIn(root) {
     return [...root.querySelectorAll("details.ptx-footnote")].filter((fn) => !fn.closest(".hidden"));
@@ -2661,6 +2675,8 @@
   }
   var GROUP_BREAK_PENALTY_PAGES = 1;
   var SQUEEZE_COST_SCALE = 0.25;
+  var LEAST_WORKSPACE_SHARE = 0.5;
+  var SCANT_WORKSPACE_GAP_PAGES = 0.5;
   var DEAD_SPACE_EXPONENT = 0.75;
   function anySolutionShown() {
     const printout = getPrintout();
@@ -2671,14 +2687,14 @@
     if (isLastPage) return 0;
     return pageHeight ** 2 * (slack / pageHeight) ** DEAD_SPACE_EXPONENT;
   }
-  function pageCost({ pageHeight, naturalHeight, workspaceHeight, squeezableHeight, splitsGroup, allowSqueeze, squeezeIsForced, isLastPage }) {
-    const groupPenalty = splitsGroup ? GROUP_BREAK_PENALTY_PAGES * pageHeight ** 2 : 0;
+  function pageCost({ pageHeight, naturalHeight, workspaceHeight, squeezableHeight, splitsGroup, splitsBlock, allowSqueeze, squeezeIsForced, isLastPage }) {
+    const breakPenalty = splitsBlock ? deadSpaceCost(BLOCK_BREAK_GAP_PAGES * pageHeight, pageHeight, false) : splitsGroup ? GROUP_BREAK_PENALTY_PAGES * pageHeight ** 2 : 0;
     if (naturalHeight <= pageHeight) {
       const slack = pageHeight - naturalHeight;
       if (workspaceHeight > 0) {
-        return slack ** 2 + groupPenalty;
+        return slack ** 2 + breakPenalty;
       }
-      return deadSpaceCost(slack, pageHeight, isLastPage) + groupPenalty;
+      return deadSpaceCost(slack, pageHeight, isLastPage) + breakPenalty;
     }
     if (!allowSqueeze && !squeezeIsForced) {
       return Infinity;
@@ -2687,7 +2703,8 @@
     if (squeeze > squeezableHeight) {
       return Infinity;
     }
-    return SQUEEZE_COST_SCALE * squeeze ** 2 + groupPenalty;
+    const scantPenalty = squeeze > (1 - LEAST_WORKSPACE_SHARE) * squeezableHeight ? deadSpaceCost(SCANT_WORKSPACE_GAP_PAGES * pageHeight, pageHeight, false) : 0;
+    return SQUEEZE_COST_SCALE * squeeze ** 2 + scantPenalty + breakPenalty;
   }
   function findPageBreaks(rows, pageHeight, { allowSqueeze = false, footnoteChrome = 0, pageCount } = {}) {
     console.log("*** Finding page breaks for", rows.length, "rows with page height:", pageHeight);
@@ -2762,6 +2779,7 @@
             workspaceHeight: cumulativeWorkspaceHeight,
             squeezableHeight: cumulativeSqueezableHeight,
             splitsGroup: !!(next && rows[j].group && rows[j].group === next.group),
+            splitsBlock: !!(next && rows[j].block === next.block),
             allowSqueeze,
             squeezeIsForced: tallestRow > pageHeight,
             isLastPage: j === rows.length - 1
@@ -2974,7 +2992,7 @@
     return solutionTypeHiddenByDefault(solutionType);
   }
   async function rewriteSolutions() {
-    var born_hidden_knowls = document.querySelectorAll(".printout details:not(.ptx-footnote)");
+    const born_hidden_knowls = [...document.querySelectorAll(".printout details:not(.ptx-footnote)")].reverse();
     born_hidden_knowls.forEach(function(detail) {
       const summary = detail.querySelector("summary");
       const content2 = detail.innerHTML.replace(summary.outerHTML, "");
@@ -3054,9 +3072,7 @@
           adjustWorkspaceOrRepaginate({ paperSize, margins, fullRecompute: false });
         });
       } else {
-        if (printTextChanged()) {
-          collapseSpilloverPages(margins);
-        }
+        collapseSpilloverPages(margins);
         adjustWorkspaceOrRepaginate({ paperSize, margins, fullRecompute: false });
         await pollUntilSettled(() => {
           if (pageOverflows()) {
