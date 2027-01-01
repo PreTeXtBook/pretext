@@ -303,6 +303,25 @@ export function numberWantsPause(el) {
     return !!next && !next.matches(".period");
 }
 
+// A name of a markup language as PreTeXt writes it in inline code: an
+// element as its tag, "<image>" or the empty "<image/>", and an attribute
+// behind its sign, "@width".  The name is captured.
+const MARKUP_NAME_RE = /^(?:<([\p{L}_][\p{L}\p{N}._:-]*)\s*\/?>|@([\p{L}_][\p{L}\p{N}._:-]*))$/u;
+
+/**
+ * The name inside a tag, or an attribute, that is the whole of a piece of
+ * inline code, with where the name starts, or null when the code is anything
+ * else.
+ *
+ * A voice reads the brackets of a tag as the signs they also are, "less
+ * than image greater than", and the sign of an attribute as "at".  A person
+ * reading aloud says the name.
+ */
+export function markupName(code) {
+    const found = MARKUP_NAME_RE.exec(code);
+    return found ? { name: found[1] || found[2], offset: 1 } : null;
+}
+
 function isElementVisible(el) {
     if (typeof el.checkVisibility === "function") {
         return el.checkVisibility();
@@ -794,6 +813,28 @@ export async function collect(root, opts = {}) {
                 current.tokens.push({ kind: "text", value: ".", node: null, el });
             }
             return;
+        }
+
+        // Inline code that is one tag, or one attribute, is spoken as its name.
+        // The token keeps the node, and where the name starts in it, so the
+        // highlight falls on the name.
+        if (el.matches("code.code-inline") && el.childNodes.length === 1) {
+            const node = el.firstChild;
+            const tag = node.nodeType === Node.TEXT_NODE && markupName(node.nodeValue);
+            if (tag) {
+                ensureBlock(blockEl, ctx);
+                const previous = current.tokens[current.tokens.length - 1];
+                if (previous && previous.node && visiblyApart(previous.node, node)) {
+                    wordBreak();
+                }
+                current.tokens.push({
+                    kind: "text",
+                    value: tag.name,
+                    node,
+                    offset: tag.offset,
+                });
+                return;
+            }
         }
 
         // A line break parts the words on either side of it.

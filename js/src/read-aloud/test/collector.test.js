@@ -18,6 +18,7 @@ import assert from "node:assert/strict";
 import {
     isEmptyOfContent,
     listItemMarker,
+    markupName,
     numberWantsPause,
     readingOrder,
     runestoneKind,
@@ -196,4 +197,27 @@ test("a number that already ends, or ends the heading, gains nothing", () => {
     assert.equal(numberWantsPause(codenumber("4.16", span("period"))), false);
     assert.equal(numberWantsPause(codenumber("4.16", null)), false);
     assert.equal(numberWantsPause(codenumber("A.", span("space", span("title")))), false);
+});
+
+// markupName finds the element or attribute a piece of inline code names, so
+// that its signs are not read out: "less than", "greater than", "at".
+test("a tag is spoken as the name of its element", () => {
+    assert.deepEqual(markupName("<image>"), { name: "image", offset: 1 });
+    assert.deepEqual(markupName("<xi:include/>"), { name: "xi:include", offset: 1 });
+    assert.deepEqual(markupName("<short-description />"), { name: "short-description", offset: 1 });
+});
+
+test("code that is not one whole tag is read as it is written", () => {
+    assert.equal(markupName("a < b"), null);
+    assert.equal(markupName("</p>"), null);
+    assert.equal(markupName('<p xml:id="a">'), null);
+    assert.equal(markupName("<p> and <li>"), null);
+    assert.equal(markupName("<>"), null);
+});
+
+test("an attribute is spoken as its name", () => {
+    assert.deepEqual(markupName("@width"), { name: "width", offset: 1 });
+    assert.deepEqual(markupName("@xml:id"), { name: "xml:id", offset: 1 });
+    assert.equal(markupName("user@example.org"), null);
+    assert.equal(markupName("@"), null);
 });

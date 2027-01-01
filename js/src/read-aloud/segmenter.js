@@ -7,7 +7,9 @@
  * INPUT — blocks, as produced by collector.js:
  *   Block: { el?, tokens: Token[] }
  *   Token:
- *     { kind: "text",     value, node? }          one token per DOM text node;
+ *     { kind: "text",     value, node?, offset? } one token per DOM text node;
+ *                                                 `value` is the text of the
+ *                                                 node from `offset` on;
  *                                                 with no node, text that the
  *                                                 collector supplied itself
  *     { kind: "math",     speech, display, el? }  speech text from MathJax
