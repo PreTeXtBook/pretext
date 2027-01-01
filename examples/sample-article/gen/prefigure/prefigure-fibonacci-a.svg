@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" id="prefigure-fibonacci-a-figure" width="200" height="200" viewBox="0 0 200 200">
   <defs>
-    <clipPath id="prefigure-fibonacci-a-clipPath-0">
+    <clipPath id="prefigure-fibonacci-a-__clipPath-0">
       <rect x="0.0" y="0.0" width="200.0" height="200.0"/>
     </clipPath>
-    <clipPath id="prefigure-fibonacci-a-clipPath-1">
+    <clipPath id="prefigure-fibonacci-a-__clipPath-1">
       <rect x="0.0" y="0.0" width="200.0" height="200.0"/>
     </clipPath>
     <marker id="prefigure-fibonacci-a-arrow-head-end-2_None_24_60-black" markerWidth="9.0" markerHeight="8.0" markerUnits="userSpaceOnUse" orient="auto-start-reverse" refX="6.5" refY="4.0">
@@ -13,18 +13,18 @@
       <path d="M 11.8 7.8 L 2.8 11.8 A 2 2 0 0 1 0.0 10.0 L 0.0 2.0 A 2 2 0 0 1 2.8 0.2 L 11.8 4.2 A 2 2 0 0 1 11.8 7.8 Z" fill="white" stroke="none"/>
     </marker>
   </defs>
-  <g id="prefigure-fibonacci-a-group-0">
-    <path id="prefigure-fibonacci-a-path-0" d="M 25.0 66.7 L 105.9 66.7 L 105.9 50.0 L 25.0 50.0 Z" stroke="black" stroke-width="2" fill="blue"/>
-    <g id="prefigure-fibonacci-a-label-0" transform="translate(65.5,46.0) translate(-6.2,-12.4)">
-      <g id="prefigure-fibonacci-a-g-0">
-        <svg xmlns:xlink="http://www.w3.org/1999/xlink" style="vertical-align: 0.000px" width="12.328px" height="12.360px" role="img" focusable="false" viewBox="0 -683 681 683" x="0.0" y="0.0">
+  <g id="prefigure-fibonacci-a-top-L">
+    <path id="prefigure-fibonacci-a-__path-0" d="M 25.0 66.7 L 105.9 66.7 L 105.9 50.0 L 25.0 50.0 Z" stroke="black" stroke-width="2" fill="blue"/>
+    <g id="prefigure-fibonacci-a-__label-0" transform="translate(65.5,46.0) translate(-6.2,-12.4)">
+      <g id="prefigure-fibonacci-a-__g-0">
+        <svg xmlns:xlink="http://www.w3.org/1999/xlink" style="vertical-align: 0.000px" width="12.328px" height="12.384px" role="img" focusable="false" viewBox="0 -684 681 684" x="0.0" y="0.0">
           <defs>
-            <path id="prefigure-fibonacci-a-MJX-2-TEX-I-1D43F" d="M228 637Q194 637 192 641Q191 643 191 649Q191 673 202 682Q204 683 217 683Q271 680 344 680Q485 680 506 683H518Q524 677 524 674T522 656Q517 641 513 637H475Q406 636 394 628Q387 624 380 600T313 336Q297 271 279 198T252 88L243 52Q243 48 252 48T311 46H328Q360 46 379 47T428 54T478 72T522 106T564 161Q580 191 594 228T611 270Q616 273 628 273H641Q647 264 647 262T627 203T583 83T557 9Q555 4 553 3T537 0T494 -1Q483 -1 418 -1T294 0H116Q32 0 32 10Q32 17 34 24Q39 43 44 45Q48 46 59 46H65Q92 46 125 49Q139 52 144 61Q147 65 216 339T285 628Q285 635 228 637Z"/>
+            <path id="prefigure-fibonacci-a-MJX-2-NCM-I-1D43F" d="M520 667C520 678 513 683 500 683L354 680L223 683C208 684 200 676 200 659C200 652 203 647 209 646C218 645 226 644 231 644C262 643 279 641 284 640C289 639 292 636 292 631C292 629 291 623 288 613L156 82C150 60 140 47 125 42C119 40 101 39 70 39C49 39 39 31 39 15C39 5 49 0 70 0L527 0C552 0 554 0 561 19L639 233C642 240 643 245 643 248C643 258 638 263 627 263C617 263 612 254 607 240C588 191 570 154 555 131C518 75 455 39 363 39L270 39C259 39 252 39 249 40C242 40 239 42 239 45C239 47 241 54 244 67L377 601C383 624 396 637 415 642C421 643 442 644 478 644C506 644 520 644 520 667Z"/>
           </defs>
           <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)">
             <g data-mml-node="math">
-              <g data-mml-node="mi" data-semantic-type="identifier" data-semantic-role="latinletter" data-semantic-font="italic" data-semantic-annotation="clearspeak:simple" data-semantic-id="0" data-semantic-speech="upper L">
-                <use data-c="1D43F" xlink:href="#prefigure-fibonacci-a-MJX-2-TEX-I-1D43F"/>
+              <g data-mml-node="mi" data-semantic-type="identifier" data-semantic-role="latinletter" data-semantic-font="italic" data-semantic-annotation="clearspeak:simple;nemeth:number;depth:1" data-semantic-id="0" data-semantic-attributes="latex:L" data-semantic-speech="upper L">
+                <use data-c="1D43F" xlink:href="#prefigure-fibonacci-a-MJX-2-NCM-I-1D43F"/>
               </g>
             </g>
           </g>
@@ -32,18 +32,18 @@
       </g>
     </g>
   </g>
-  <g id="prefigure-fibonacci-a-group-1">
-    <path id="prefigure-fibonacci-a-path-1" d="M 125.0 66.7 L 175.0 66.7 L 175.0 50.0 L 125.0 50.0 Z" stroke="black" stroke-width="2" fill="red"/>
-    <g id="prefigure-fibonacci-a-label-1" transform="translate(150.0,46.0) translate(-5.8,-13.2)">
-      <g id="prefigure-fibonacci-a-g-1">
+  <g id="prefigure-fibonacci-a-top-S">
+    <path id="prefigure-fibonacci-a-__path-1" d="M 125.0 66.7 L 175.0 66.7 L 175.0 50.0 L 125.0 50.0 Z" stroke="black" stroke-width="2" fill="red"/>
+    <g id="prefigure-fibonacci-a-__label-1" transform="translate(150.0,46.0) translate(-5.8,-13.2)">
+      <g id="prefigure-fibonacci-a-__g-1">
         <svg xmlns:xlink="http://www.w3.org/1999/xlink" style="vertical-align: -0.400px" width="11.672px" height="13.160px" role="img" focusable="false" viewBox="0 -705 645 727" x="0.0" y="0.0">
           <defs>
-            <path id="prefigure-fibonacci-a-MJX-3-TEX-I-1D446" d="M308 24Q367 24 416 76T466 197Q466 260 414 284Q308 311 278 321T236 341Q176 383 176 462Q176 523 208 573T273 648Q302 673 343 688T407 704H418H425Q521 704 564 640Q565 640 577 653T603 682T623 704Q624 704 627 704T632 705Q645 705 645 698T617 577T585 459T569 456Q549 456 549 465Q549 471 550 475Q550 478 551 494T553 520Q553 554 544 579T526 616T501 641Q465 662 419 662Q362 662 313 616T263 510Q263 480 278 458T319 427Q323 425 389 408T456 390Q490 379 522 342T554 242Q554 216 546 186Q541 164 528 137T492 78T426 18T332 -20Q320 -22 298 -22Q199 -22 144 33L134 44L106 13Q83 -14 78 -18T65 -22Q52 -22 52 -14Q52 -11 110 221Q112 227 130 227H143Q149 221 149 216Q149 214 148 207T144 186T142 153Q144 114 160 87T203 47T255 29T308 24Z"/>
+            <path id="prefigure-fibonacci-a-MJX-3-NCM-I-1D446" d="M133 157C133 181 136 201 141 217C141 227 136 232 125 232C120 232 116 230 114 228C109 223 52 8 52-8C52-17 57-22 67-22C72-22 79-17 88-6L133 47C168 1 224-22 300-22C366-22 424 5 476 58C528 111 554 170 554 236C554 283 538 323 505 355C490 368 470 379 445 388C422 393 400 399 378 405L312 423C279 432 254 469 254 509C254 552 271 589 306 621C341 653 380 669 423 669C515 669 561 619 561 520C561 502 557 482 557 465L557 462C560 455 565 451 573 451C582 451 588 459 592 474L645 691C645 700 640 705 630 705C625 705 618 700 609 689L566 637C538 682 491 705 424 705C361 705 304 681 254 634C202 586 176 531 176 468C176 396 223 339 282 323L387 296C441 281 475 262 475 195C475 149 457 108 422 72C387 36 347 17 302 17C204 17 133 60 133 157Z"/>
           </defs>
           <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)">
             <g data-mml-node="math">
-              <g data-mml-node="mi" data-semantic-type="identifier" data-semantic-role="latinletter" data-semantic-font="italic" data-semantic-annotation="clearspeak:simple" data-semantic-id="0" data-semantic-speech="upper S">
-                <use data-c="1D446" xlink:href="#prefigure-fibonacci-a-MJX-3-TEX-I-1D446"/>
+              <g data-mml-node="mi" data-semantic-type="identifier" data-semantic-role="latinletter" data-semantic-font="italic" data-semantic-annotation="clearspeak:simple;nemeth:number;depth:1" data-semantic-id="0" data-semantic-attributes="latex:S" data-semantic-speech="upper S">
+                <use data-c="1D446" xlink:href="#prefigure-fibonacci-a-MJX-3-NCM-I-1D446"/>
               </g>
             </g>
           </g>
@@ -51,19 +51,19 @@
       </g>
     </g>
   </g>
-  <g id="prefigure-fibonacci-a-group-2">
-    <g id="prefigure-fibonacci-a-group-3">
-      <path id="prefigure-fibonacci-a-path-2" d="M 25.0 133.3 L 75.0 133.3 L 75.0 116.7 L 25.0 116.7 Z" stroke="black" stroke-width="2" fill="blue"/>
-      <g id="prefigure-fibonacci-a-label-2" transform="translate(50.0,137.3) translate(-6.2,-0.0)">
-        <g id="prefigure-fibonacci-a-g-2">
-          <svg xmlns:xlink="http://www.w3.org/1999/xlink" style="vertical-align: 0.000px" width="12.328px" height="12.360px" role="img" focusable="false" viewBox="0 -683 681 683" x="0.0" y="0.0">
+  <g id="prefigure-fibonacci-a-bottom-L">
+    <g id="prefigure-fibonacci-a-bottom-LL">
+      <path id="prefigure-fibonacci-a-__path-2" d="M 25.0 133.3 L 75.0 133.3 L 75.0 116.7 L 25.0 116.7 Z" stroke="black" stroke-width="2" fill="blue"/>
+      <g id="prefigure-fibonacci-a-__label-2" transform="translate(50.0,137.3) translate(-6.2,-0.0)">
+        <g id="prefigure-fibonacci-a-__g-2">
+          <svg xmlns:xlink="http://www.w3.org/1999/xlink" style="vertical-align: 0.000px" width="12.328px" height="12.384px" role="img" focusable="false" viewBox="0 -684 681 684" x="0.0" y="0.0">
             <defs>
-              <path id="prefigure-fibonacci-a-MJX-4-TEX-I-1D43F" d="M228 637Q194 637 192 641Q191 643 191 649Q191 673 202 682Q204 683 217 683Q271 680 344 680Q485 680 506 683H518Q524 677 524 674T522 656Q517 641 513 637H475Q406 636 394 628Q387 624 380 600T313 336Q297 271 279 198T252 88L243 52Q243 48 252 48T311 46H328Q360 46 379 47T428 54T478 72T522 106T564 161Q580 191 594 228T611 270Q616 273 628 273H641Q647 264 647 262T627 203T583 83T557 9Q555 4 553 3T537 0T494 -1Q483 -1 418 -1T294 0H116Q32 0 32 10Q32 17 34 24Q39 43 44 45Q48 46 59 46H65Q92 46 125 49Q139 52 144 61Q147 65 216 339T285 628Q285 635 228 637Z"/>
+              <path id="prefigure-fibonacci-a-MJX-4-NCM-I-1D43F" d="M520 667C520 678 513 683 500 683L354 680L223 683C208 684 200 676 200 659C200 652 203 647 209 646C218 645 226 644 231 644C262 643 279 641 284 640C289 639 292 636 292 631C292 629 291 623 288 613L156 82C150 60 140 47 125 42C119 40 101 39 70 39C49 39 39 31 39 15C39 5 49 0 70 0L527 0C552 0 554 0 561 19L639 233C642 240 643 245 643 248C643 258 638 263 627 263C617 263 612 254 607 240C588 191 570 154 555 131C518 75 455 39 363 39L270 39C259 39 252 39 249 40C242 40 239 42 239 45C239 47 241 54 244 67L377 601C383 624 396 637 415 642C421 643 442 644 478 644C506 644 520 644 520 667Z"/>
             </defs>
             <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)">
               <g data-mml-node="math">
-                <g data-mml-node="mi" data-semantic-type="identifier" data-semantic-role="latinletter" data-semantic-font="italic" data-semantic-annotation="clearspeak:simple" data-semantic-id="0" data-semantic-speech="upper L">
-                  <use data-c="1D43F" xlink:href="#prefigure-fibonacci-a-MJX-4-TEX-I-1D43F"/>
+                <g data-mml-node="mi" data-semantic-type="identifier" data-semantic-role="latinletter" data-semantic-font="italic" data-semantic-annotation="clearspeak:simple;nemeth:number;depth:1" data-semantic-id="0" data-semantic-attributes="latex:L" data-semantic-speech="upper L">
+                  <use data-c="1D43F" xlink:href="#prefigure-fibonacci-a-MJX-4-NCM-I-1D43F"/>
                 </g>
               </g>
             </g>
@@ -71,18 +71,18 @@
         </g>
       </g>
     </g>
-    <g id="prefigure-fibonacci-a-group-4">
-      <path id="prefigure-fibonacci-a-path-3" d="M 75.0 133.3 L 105.9 133.3 L 105.9 116.7 L 75.0 116.7 Z" stroke="black" stroke-width="2" fill="red"/>
-      <g id="prefigure-fibonacci-a-label-3" transform="translate(90.5,137.3) translate(-5.8,-0.0)">
-        <g id="prefigure-fibonacci-a-g-3">
+    <g id="prefigure-fibonacci-a-bottom-LS">
+      <path id="prefigure-fibonacci-a-__path-3" d="M 75.0 133.3 L 105.9 133.3 L 105.9 116.7 L 75.0 116.7 Z" stroke="black" stroke-width="2" fill="red"/>
+      <g id="prefigure-fibonacci-a-__label-3" transform="translate(90.5,137.3) translate(-5.8,-0.0)">
+        <g id="prefigure-fibonacci-a-__g-3">
           <svg xmlns:xlink="http://www.w3.org/1999/xlink" style="vertical-align: -0.400px" width="11.672px" height="13.160px" role="img" focusable="false" viewBox="0 -705 645 727" x="0.0" y="0.0">
             <defs>
-              <path id="prefigure-fibonacci-a-MJX-5-TEX-I-1D446" d="M308 24Q367 24 416 76T466 197Q466 260 414 284Q308 311 278 321T236 341Q176 383 176 462Q176 523 208 573T273 648Q302 673 343 688T407 704H418H425Q521 704 564 640Q565 640 577 653T603 682T623 704Q624 704 627 704T632 705Q645 705 645 698T617 577T585 459T569 456Q549 456 549 465Q549 471 550 475Q550 478 551 494T553 520Q553 554 544 579T526 616T501 641Q465 662 419 662Q362 662 313 616T263 510Q263 480 278 458T319 427Q323 425 389 408T456 390Q490 379 522 342T554 242Q554 216 546 186Q541 164 528 137T492 78T426 18T332 -20Q320 -22 298 -22Q199 -22 144 33L134 44L106 13Q83 -14 78 -18T65 -22Q52 -22 52 -14Q52 -11 110 221Q112 227 130 227H143Q149 221 149 216Q149 214 148 207T144 186T142 153Q144 114 160 87T203 47T255 29T308 24Z"/>
+              <path id="prefigure-fibonacci-a-MJX-5-NCM-I-1D446" d="M133 157C133 181 136 201 141 217C141 227 136 232 125 232C120 232 116 230 114 228C109 223 52 8 52-8C52-17 57-22 67-22C72-22 79-17 88-6L133 47C168 1 224-22 300-22C366-22 424 5 476 58C528 111 554 170 554 236C554 283 538 323 505 355C490 368 470 379 445 388C422 393 400 399 378 405L312 423C279 432 254 469 254 509C254 552 271 589 306 621C341 653 380 669 423 669C515 669 561 619 561 520C561 502 557 482 557 465L557 462C560 455 565 451 573 451C582 451 588 459 592 474L645 691C645 700 640 705 630 705C625 705 618 700 609 689L566 637C538 682 491 705 424 705C361 705 304 681 254 634C202 586 176 531 176 468C176 396 223 339 282 323L387 296C441 281 475 262 475 195C475 149 457 108 422 72C387 36 347 17 302 17C204 17 133 60 133 157Z"/>
             </defs>
             <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)">
               <g data-mml-node="math">
-                <g data-mml-node="mi" data-semantic-type="identifier" data-semantic-role="latinletter" data-semantic-font="italic" data-semantic-annotation="clearspeak:simple" data-semantic-id="0" data-semantic-speech="upper S">
-                  <use data-c="1D446" xlink:href="#prefigure-fibonacci-a-MJX-5-TEX-I-1D446"/>
+                <g data-mml-node="mi" data-semantic-type="identifier" data-semantic-role="latinletter" data-semantic-font="italic" data-semantic-annotation="clearspeak:simple;nemeth:number;depth:1" data-semantic-id="0" data-semantic-attributes="latex:S" data-semantic-speech="upper S">
+                  <use data-c="1D446" xlink:href="#prefigure-fibonacci-a-MJX-5-NCM-I-1D446"/>
                 </g>
               </g>
             </g>
@@ -91,19 +91,19 @@
       </g>
     </g>
   </g>
-  <g id="prefigure-fibonacci-a-group-5">
-    <g id="prefigure-fibonacci-a-group-6">
-      <path id="prefigure-fibonacci-a-path-4" d="M 125.0 133.3 L 175.0 133.3 L 175.0 116.7 L 125.0 116.7 Z" stroke="black" stroke-width="2" fill="blue"/>
-      <g id="prefigure-fibonacci-a-label-4" transform="translate(150.0,137.3) translate(-6.2,-0.0)">
-        <g id="prefigure-fibonacci-a-g-4">
-          <svg xmlns:xlink="http://www.w3.org/1999/xlink" style="vertical-align: 0.000px" width="12.328px" height="12.360px" role="img" focusable="false" viewBox="0 -683 681 683" x="0.0" y="0.0">
+  <g id="prefigure-fibonacci-a-bottom-S">
+    <g id="prefigure-fibonacci-a-bottom-SL">
+      <path id="prefigure-fibonacci-a-__path-4" d="M 125.0 133.3 L 175.0 133.3 L 175.0 116.7 L 125.0 116.7 Z" stroke="black" stroke-width="2" fill="blue"/>
+      <g id="prefigure-fibonacci-a-__label-4" transform="translate(150.0,137.3) translate(-6.2,-0.0)">
+        <g id="prefigure-fibonacci-a-__g-4">
+          <svg xmlns:xlink="http://www.w3.org/1999/xlink" style="vertical-align: 0.000px" width="12.328px" height="12.384px" role="img" focusable="false" viewBox="0 -684 681 684" x="0.0" y="0.0">
             <defs>
-              <path id="prefigure-fibonacci-a-MJX-6-TEX-I-1D43F" d="M228 637Q194 637 192 641Q191 643 191 649Q191 673 202 682Q204 683 217 683Q271 680 344 680Q485 680 506 683H518Q524 677 524 674T522 656Q517 641 513 637H475Q406 636 394 628Q387 624 380 600T313 336Q297 271 279 198T252 88L243 52Q243 48 252 48T311 46H328Q360 46 379 47T428 54T478 72T522 106T564 161Q580 191 594 228T611 270Q616 273 628 273H641Q647 264 647 262T627 203T583 83T557 9Q555 4 553 3T537 0T494 -1Q483 -1 418 -1T294 0H116Q32 0 32 10Q32 17 34 24Q39 43 44 45Q48 46 59 46H65Q92 46 125 49Q139 52 144 61Q147 65 216 339T285 628Q285 635 228 637Z"/>
+              <path id="prefigure-fibonacci-a-MJX-6-NCM-I-1D43F" d="M520 667C520 678 513 683 500 683L354 680L223 683C208 684 200 676 200 659C200 652 203 647 209 646C218 645 226 644 231 644C262 643 279 641 284 640C289 639 292 636 292 631C292 629 291 623 288 613L156 82C150 60 140 47 125 42C119 40 101 39 70 39C49 39 39 31 39 15C39 5 49 0 70 0L527 0C552 0 554 0 561 19L639 233C642 240 643 245 643 248C643 258 638 263 627 263C617 263 612 254 607 240C588 191 570 154 555 131C518 75 455 39 363 39L270 39C259 39 252 39 249 40C242 40 239 42 239 45C239 47 241 54 244 67L377 601C383 624 396 637 415 642C421 643 442 644 478 644C506 644 520 644 520 667Z"/>
             </defs>
             <g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)">
               <g data-mml-node="math">
-                <g data-mml-node="mi" data-semantic-type="identifier" data-semantic-role="latinletter" data-semantic-font="italic" data-semantic-annotation="clearspeak:simple" data-semantic-id="0" data-semantic-speech="upper L">
-                  <use data-c="1D43F" xlink:href="#prefigure-fibonacci-a-MJX-6-TEX-I-1D43F"/>
+                <g data-mml-node="mi" data-semantic-type="identifier" data-semantic-role="latinletter" data-semantic-font="italic" data-semantic-annotation="clearspeak:simple;nemeth:number;depth:1" data-semantic-id="0" data-semantic-attributes="latex:L" data-semantic-speech="upper L">
+                  <use data-c="1D43F" xlink:href="#prefigure-fibonacci-a-MJX-6-NCM-I-1D43F"/>
                 </g>
               </g>
             </g>
