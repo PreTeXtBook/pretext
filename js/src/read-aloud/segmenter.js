@@ -7,7 +7,9 @@
  * INPUT — blocks, as produced by collector.js:
  *   Block: { el?, tokens: Token[] }
  *   Token:
- *     { kind: "text",     value, node? }          one token per DOM text node
+ *     { kind: "text",     value, node? }          one token per DOM text node;
+ *                                                 with no node, text that the
+ *                                                 collector supplied itself
  *     { kind: "math",     speech, display, el? }  speech text from MathJax
  *     { kind: "announce", stringId, el? }         "Table. Skipping." etc.
  *
@@ -106,12 +108,14 @@ export function sentenceBoundaries(text, locale) {
 
 // Insert a joining space between two concatenated parts unless the next part
 // begins with punctuation that should hug the previous word (e.g. the "."
-// after inline math in "\(f(x)\).").
+// after inline math in "\(f(x)\)."), or the previous part ends with a bracket
+// that opens onto the next.
 function needsJoinSpace(prev, next) {
     if (prev === "" || next === "") return false;
     if (/\s$/.test(prev)) return false;
     if (/^\s/.test(next)) return false;
     if (/^[.,;:!?…)\]}%]/.test(next)) return false;
+    if (/[(\[{]$/.test(prev)) return false;
     return true;
 }
 
@@ -119,19 +123,40 @@ function needsJoinSpace(prev, next) {
  * Flatten a run of text/math tokens into one combined string plus spans.
  * Each span records which slice of the combined string came from which token
  * (and, for text tokens, the offset map back into the original value).
+ *
+ * Two text nodes of the document that meet are joined as the document has
+ * them: with a space where white space stands between them, and with none
+ * where it does not.  A word is often several nodes, as the logo "LaTeX" is,
+ * or a bracket that hugs an emphasized term, and a space put between those
+ * is heard.  Everything else is set off by a space, unless punctuation
+ * hugs it: speech for mathematics, text the collector supplied (alt text, a
+ * marker), and text nodes the collector found apart on the page, which it
+ * records as a token of white space that has no node.
  */
 function flattenRun(run) {
     let combined = "";
     const spans = [];
+    // Since the previous part: whether it came from a text node, and whether
+    // the document's white space, or the collector's, has gone by.
+    let previousFromDocument = false;
+    let spaceSince = false;
+    let breakSince = false;
     for (const { token, tokenIndex } of run) {
-        let part, map = null;
-        if (token.kind === "text") {
-            ({ text: part, map } = collapseWhitespace(token.value));
-        } else {
-            ({ text: part } = collapseWhitespace(token.speech || ""));
+        const raw = token.kind === "text" ? token.value : token.speech || "";
+        const fromDocument = token.kind === "text" && token.node != null;
+        const { text: part, map } = collapseWhitespace(raw);
+        if (part === "") {
+            if (raw !== "" && fromDocument) spaceSince = true;
+            if (raw !== "" && !fromDocument) breakSince = true;
+            continue;
         }
-        if (part === "") continue;
-        if (needsJoinSpace(combined, part)) {
+        // White space of the document always stands.  Without it, two text
+        // nodes that meet are one word, and anything else is set off.
+        const documentSpace = spaceSince || (fromDocument && /^\s/.test(raw));
+        const joined = fromDocument && previousFromDocument && !breakSince;
+        const joinSpace =
+            documentSpace || (!joined && needsJoinSpace(combined, part));
+        if (combined !== "" && joinSpace) {
             combined += " ";
         }
         spans.push({
@@ -139,9 +164,12 @@ function flattenRun(run) {
             end: combined.length + part.length,
             tokenIndex,
             kind: token.kind,
-            map,
+            map: token.kind === "text" ? map : null,
         });
         combined += part;
+        previousFromDocument = fromDocument;
+        spaceSince = /\s$/.test(raw);
+        breakSince = false;
     }
     return { combined, spans };
 }

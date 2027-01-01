@@ -465,3 +465,39 @@ test("math with empty speech is dropped rather than spoken as garbage", () => {
     assert.equal(plan.length, 1);
     assert.equal(plan[0].text, "Before after.");
 });
+
+//------------------------------------------------------------------
+// Text nodes that meet
+
+// A text token as the collector makes it from a node of the document.
+const node = (value) => ({ kind: "text", value, node: {} });
+// The collector's own record of a break between words.
+const wordBreak = () => ({ kind: "text", value: " ", node: null });
+
+test("text nodes that meet inside a word are joined without a space", () => {
+    const plan = buildPlan([
+        block(node("For "), node("L"), node("a"), node("T"), node("e"), node("X"), node(", see ("), node("edges"), node(").")),
+    ]);
+    assert.equal(plan[0].text, "For LaTeX, see (edges).");
+});
+
+test("text nodes with white space between them stay apart", () => {
+    const plan = buildPlan([
+        block(node("Theorem"), node(" "), node("2.1"), node(" (Newton)")),
+    ]);
+    assert.equal(plan[0].text, "Theorem 2.1 (Newton)");
+});
+
+test("text nodes found apart on the page are set off, but not from punctuation", () => {
+    const plan = buildPlan([
+        block(node("Keywords"), wordBreak(), node("samples ("), wordBreak(), node("code"), wordBreak(), node(").")),
+    ]);
+    assert.equal(plan[0].text, "Keywords samples (code).");
+});
+
+test("white space of the document stands beside a bracket", () => {
+    const plan = buildPlan([
+        block(node("brackets ("), wordBreak(), node("["), wordBreak(), node(" and "), wordBreak(), node("]"), wordBreak(), node(") are")),
+    ]);
+    assert.equal(plan[0].text, "brackets ([ and ]) are");
+});

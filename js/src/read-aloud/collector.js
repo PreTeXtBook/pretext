@@ -239,6 +239,51 @@ export function listItemMarker(el) {
     return `${alphabetic ? alphabeticMarker(ordinal) : ordinal}.`;
 }
 
+// Whether an element that is none of the known containers is laid out on
+// lines of its own, as a line of a poem or of an address is.  PreTeXt has
+// more kinds of element than a list of selectors will keep up with, so the
+// layout is asked.
+function isLaidOutAsBlock(el) {
+    const display = getComputedStyle(el).display;
+    return display !== "contents" && !display.startsWith("inline");
+}
+
+// The box of one character of a text node: its last, or its first.
+function characterBox(node, last) {
+    const offset = last ? node.length - 1 : 0;
+    const range = document.createRange();
+    range.setStart(node, offset);
+    range.setEnd(node, offset + 1);
+    return range.getBoundingClientRect();
+}
+
+/**
+ * Whether two text nodes that meet with no white space between them are
+ * nonetheless apart on the page, so that their words are two words.
+ *
+ * Markup alone cannot say.  The letters of the logo "LaTeX" are five nodes
+ * of one word, while a run-in title and the sentence after it are two nodes
+ * parted only by a margin, or by a space that the stylesheet generates.  So
+ * the page is asked: the nodes are apart when a gap shows between the last
+ * character of one and the first of the next, or when they are on different
+ * lines.  Text that is not displayed, inside a closed knowl, has no place
+ * on the page to measure and is taken to be joined.
+ */
+function visiblyApart(previous, next) {
+    if (!previous.length || !next.length) return false;
+    // Hidden text can still have boxes, but they say nothing of the page.
+    if (!isElementVisible(previous.parentElement)) return false;
+    if (!isElementVisible(next.parentElement)) return false;
+    const before = characterBox(previous, true);
+    const after = characterBox(next, false);
+    if (!before.height || !after.height) return false;
+    if (after.top >= before.bottom || before.top >= after.bottom) return true;
+    // A tenth of the line is wider than any kerning and narrower than a
+    // thin space.
+    const gap = after.left - before.right;
+    return gap > 0.1 * Math.min(before.height, after.height);
+}
+
 function isElementVisible(el) {
     if (typeof el.checkVisibility === "function") {
         return el.checkVisibility();
@@ -534,8 +579,16 @@ export async function collect(root, opts = {}) {
         }
         current = null;
     };
+    // Punctuation alone says nothing: the period that follows a footnote
+    // mark at the end of a sentence is a block to itself once the footnote
+    // has been taken out of the sentence around it.
     const isSpeakable = (t) =>
-        t.kind !== "text" || t.value.trim() !== "";
+        t.kind !== "text" || /[^\s\p{P}]/u.test(t.value);
+
+    // A break between words that no white space in the document records.
+    const wordBreak = () => {
+        if (current) current.tokens.push({ kind: "text", value: " ", node: null });
+    };
 
     const ensureBlock = (el, ctx) => {
         if (!current) {
@@ -555,6 +608,14 @@ export async function collect(root, opts = {}) {
         if (node.nodeType === Node.TEXT_NODE) {
             if (node.nodeValue.trim() !== "") {
                 ensureBlock(blockEl, ctx);
+                const previous = current.tokens[current.tokens.length - 1];
+                if (previous && previous.node && visiblyApart(previous.node, node)) {
+                    wordBreak();
+                }
+                current.tokens.push({ kind: "text", value: node.nodeValue, node });
+            } else if (current) {
+                // White space between two elements is the only record that
+                // their words are apart, so it is kept for the segmenter.
                 current.tokens.push({ kind: "text", value: node.nodeValue, node });
             }
             return;
@@ -688,7 +749,13 @@ export async function collect(root, opts = {}) {
             return;
         }
 
-        if (el.matches(HEADING_SELECTOR) || el.matches(CONTAINER_SELECTOR)) {
+        // A container read block by block, whether one PreTeXt is known to
+        // write or one that is simply laid out on lines of its own.
+        if (
+            el.matches(HEADING_SELECTOR) ||
+            el.matches(CONTAINER_SELECTOR) ||
+            isLaidOutAsBlock(el)
+        ) {
             flush();
             const marker = listItemMarker(el);
             if (marker) {
@@ -700,7 +767,13 @@ export async function collect(root, opts = {}) {
             return;
         }
 
-        // Anything else is treated as inline: descend with the same block.
+        // A line break parts the words on either side of it.
+        if (el.tagName === "BR") {
+            wordBreak();
+            return;
+        }
+
+        // Anything else is inline: descend with the same block.
         for (const child of el.childNodes) visit(child, blockEl, ctx);
     };
 
