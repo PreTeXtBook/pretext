@@ -1,43 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <grammar ns="https://prefigure.org" xmlns="http://relaxng.org/ns/structure/1.0">
-  <include href="pf_schema.rng">
+  <include href="pf_publication.rng">
     <start>
-      <interleave>
-        <zeroOrMore>
-          <ref name="GraphicalElements"/>
-        </zeroOrMore>
-        <zeroOrMore>
-          <ref name="GroupElements"/>
-        </zeroOrMore>
-        <zeroOrMore>
-          <ref name="Define-Style"/>
-        </zeroOrMore>
-        <zeroOrMore>
-          <ref name="Define-Palette"/>
-        </zeroOrMore>
-        <optional>
-          <ref name="Palette"/>
-        </optional>
-      </interleave>
+      <ref name="PublicationContent"/>
     </start>
+    <define name="Macros">
+      <notAllowed/>
+    </define>
+    <define name="Directories">
+      <notAllowed/>
+    </define>
   </include>
-  <define name="Define-Palette">
-    <element name="define-palette">
-      <attribute name="name"/>
-      <optional>
-        <attribute name="extends"/>
-      </optional>
-      <zeroOrMore>
-        <element name="color">
-          <attribute name="name"/>
-          <attribute name="value"/>
-        </element>
-      </zeroOrMore>
-    </element>
-  </define>
-  <define name="Palette">
-    <element name="palette">
-      <attribute name="name"/>
-    </element>
-  </define>
 </grammar>
