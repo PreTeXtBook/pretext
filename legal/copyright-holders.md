@@ -77,6 +77,7 @@ These notices are not altered at all, years included.
 |---|---|---|
 | 31 | `doc/guide/basics/*.ptx` | Left deliberately: the Basics Reference shows each file in full as a listing. `basics-part.xml`, which includes them, carries the notice. |
 | 1 | `xsl/support/play-button/README.md` | Left deliberately: it states that its content does not meet the threshold of originality for copyright protection. |
+| 4 | `schema/pf_schema.rnc`, `schema/pf_schema.rng`, `schema/pf_publication.rnc`, `schema/pf_publication.rng` | Left deliberately: verbatim copies of the PreFigure project's schemas, which carry no notice upstream, so that a resync is a straight copy. |
 
 ## Permissions
 
