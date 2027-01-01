@@ -249,13 +249,16 @@ class _GeneratedReferencesResolver(ET.Resolver):
 
 # A stylesheet reports each failed lookup of a localized name, such as
 # the name of a "theorem", with one message of this form: the token, the
-# code of the language, and the identifier of the name.  The one source is
-# the "type-name" template of  xsl/pretext-common.xsl.  A conversion can
-# make the same failed lookup hundreds of times, so  xsltproc()  counts
-# the messages of this form, and reports each name once, with the count
-# for the name, when the conversion ends.
+# code of the language, and the identifier of the name.  The message for a
+# name that is part of a date has an ending, since the output then has the
+# entire date in English, and no identifier in brackets.  The two sources
+# are the "type-name" and "date-in-language" templates of
+# xsl/pretext-common.xsl.  A conversion can make the same failed lookup
+# hundreds of times, so  xsltproc()  counts the messages of this form, and
+# reports each name once, with the count for the name, when the conversion
+# ends.
 _MISSING_LOCALIZATION = re.compile(
-    r'\s*PTX:LOCALIZATION: no "([^"]*)" localization of "([^"]*)"\s*$'
+    r'\s*PTX:LOCALIZATION: no "([^"]*)" localization of "([^"]*)"(, so a date is in English)?\s*$'
 )
 
 
@@ -263,28 +266,33 @@ def _report_missing_localizations(lookups):
     """
     Log one warning for each language that lacks names a conversion needed.
 
-    lookups - a collections.Counter of failed lookups, each key a pair:
-              the code of a language, and the identifier of a name
+    lookups - a collections.Counter of failed lookups, each key a triple:
+              the code of a language, the identifier of a name, and the
+              ending of the message, which is None unless the name is
+              part of a date
     """
-    for language in sorted(set(code for (code, _) in lookups)):
+    for language in sorted(set(code for (code, _, _) in lookups)):
         # the name needed most often is first, and names
         # needed equally often are in alphabetical order
         names = sorted(
-            [(name, count) for ((code, name), count) in lookups.items() if code == language],
-            key=lambda pair: (-pair[1], pair[0]),
+            [(name, count, ending) for ((code, name, ending), count) in lookups.items() if code == language],
+            key=lambda entry: (-entry[1], entry[0]),
         )
         if len(names) == 1:
             summary = '1 name has no localization for the language "{}".'.format(language)
         else:
             summary = '{} names have no localization for the language "{}".'.format(len(names), language)
-        msg = [
-            summary,
-            'The output has each name as an identifier in brackets, such as "[{}]".'.format(names[0][0]),
-            "Each identifier, and the number of times this conversion needed the name:",
-        ]
-        width = max(len(name) for (name, _) in names)
-        for (name, count) in names:
-            msg.append("    {}  {:>6}".format(name.ljust(width), count))
+        msg = [summary]
+        bracketed = [name for (name, _, ending) in names if not ending]
+        if bracketed:
+            msg.append('The output has each name as an identifier in brackets, such as "[{}]".'.format(bracketed[0]))
+        if len(bracketed) < len(names):
+            msg.append('A name marked "date" is part of a date, and the output has the entire date in English.')
+        msg.append("Each identifier, and the number of times this conversion needed the name:")
+        width = max(len(name) for (name, _, _) in names)
+        for (name, count, ending) in names:
+            mark = "  date" if ending else ""
+            msg.append("    {}  {:>6}{}".format(name.ljust(width), count, mark))
         log.warning("\n".join(msg))
 
 
