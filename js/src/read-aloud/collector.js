@@ -284,8 +284,32 @@ const BLANK_CELL_RE = /(\d\s?:)[\s,]+blank\b[\s,]*(?=\S)/g;
 // of day.  A period makes the label a statement of its own, "Row 1. 1, 2."
 const LABEL_COLON_RE = /(\p{Lu}\p{L}*\s\d+)\s?:/gu;
 
+// SRE marks a variable as a character to be named, which only its SSML
+// records.  Read as plain text, the variable "a" is the article, "uh plus
+// b", and in other languages "y" is the word for "and".  A voice names a
+// capital standing alone, and SRE announces a true capital in words where
+// it matters, so nothing is lost by it.
+const CHARACTER_RE =
+    /<say-as\b[^>]*\binterpret-as="character"[^>]*>\s*(\p{L})\s*<\/say-as>/gu;
+
+// SRE does not mark every variable, the first entry of a row of a matrix
+// for one, so an "a" standing alone is taken for the variable wherever it
+// is.  In the languages SRE speaks, a lone "a" that is a word is said as
+// the letter is, all but the English article, which SRE's own phrases
+// never use.
+const LONE_A_RE = /(?<![\p{L}\p{N}'’-])a(?![\p{L}\p{N}'’-])/gu;
+
+// A voice takes an "A" for the article when the next word could follow
+// one, capital or not: "A squared" is read as "uh squared", though "A
+// equals" is read rightly.  Joined to that word by a hyphen, as the letter
+// of "A-frame" is, it is always named, and no pause is heard.
+const A_BEFORE_WORD_RE = /(?<![\p{L}\p{N}'’-])A\s+(?=[\p{L}\p{N}])/gu;
+
 export function cleanMathSpeech(value) {
     if (!value) return null;
+    value = value
+        .replace(CHARACTER_RE, (match, letter) => letter.toUpperCase())
+        .replace(LONE_A_RE, "A");
     const paused = value.replace(BREAK_RE, (match, milliseconds) =>
         ` ${breakPunctuation(Number(milliseconds))} `
     );
@@ -304,7 +328,8 @@ export function cleanMathSpeech(value) {
         // A pause before anything is said, or after everything, is no pause.
         .replace(/^[.;,\s]+|[.;,\s]+$/g, "")
         .replace(SINGLE_LINE_RE, "")
-        .replace(LABEL_COLON_RE, "$1.");
+        .replace(LABEL_COLON_RE, "$1.")
+        .replace(A_BEFORE_WORD_RE, "A-");
     return (
         speech.replace(
             TRAILING_PUNCTUATION_RE,

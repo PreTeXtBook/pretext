@@ -312,7 +312,7 @@ test("trailing math region marker is stripped", () => {
 });
 
 test("cleanup leaves ordinary speech untouched", () => {
-    assert.equal(cleanMathSpeech("a squared plus b squared"), "a squared plus b squared");
+    assert.equal(cleanMathSpeech("x squared plus y squared"), "x squared plus y squared");
     // "mathematics" must not be mistaken for the marker
     assert.equal(cleanMathSpeech("the set of all mathematics"), "the set of all mathematics");
 });
@@ -335,7 +335,25 @@ test("SSML markup is reduced to the text it wraps and its pauses", () => {
         '<say-as interpret-as="character">x</say-as> <break time="250ms"/> ' +
         '<mark name="4"/> equals <mark name="5"/> ' +
         '<say-as interpret-as="character">x</say-as> <mark name="6"/> squared';
-    assert.equal(cleanMathSpeech(ssml), "f of x, equals x squared");
+    assert.equal(cleanMathSpeech(ssml), "F of X, equals X squared");
+});
+
+test("a variable is named, and not read as a word", () => {
+    assert.equal(
+        cleanMathSpeech(
+            '<say-as interpret-as="character">a</say-as> plus ' +
+            '<say-as interpret-as="character">b</say-as>'
+        ),
+        "A-plus B"
+    );
+    // A capital is the same trouble, and the hyphen the same cure.
+    assert.equal(cleanMathSpeech("A equals B"), "A-equals B");
+    // Nothing to join to: the letter ends the speech, or a pause follows it.
+    assert.equal(cleanMathSpeech("negative a"), "negative A");
+    assert.equal(cleanMathSpeech('a <break time="250ms"/> b'), "A, b");
+    // An unmarked "a" is the variable too; other letters need no help.
+    assert.equal(cleanMathSpeech("Row 1: a plus 1 b"), "Row 1. A-plus 1 b");
+    assert.equal(cleanMathSpeech("alpha plus a-b"), "alpha plus a-b");
 });
 
 test("markup-only speech yields null rather than an empty utterance", () => {
@@ -369,7 +387,7 @@ test("a numbered label is set off from what precedes it", () => {
     // No break at all ahead of "Row 2:", so the plain rendering runs on.
     assert.equal(
         cleanMathSpeech("the 2 by 2 matrix Row 1: a b Row 2: c d"),
-        "the 2 by 2 matrix. Row 1. a b. Row 2. c d"
+        "the 2 by 2 matrix. Row 1. A-b. Row 2. c d"
     );
 });
 
@@ -400,7 +418,7 @@ test("a spoken comma inside an expression becomes a pause", () => {
 test("the number of an equation is spoken as it is printed", () => {
     assert.equal(
         cleanMathSpeech("a squared equals c squared Label, open paren, 7.5, close paren"),
-        "a squared equals c squared (7.5)"
+        "A-squared equals c squared (7.5)"
     );
     // The period PreTeXt absorbed still ends the equation, ahead of the number.
     assert.equal(
@@ -420,7 +438,7 @@ test("a display of one line is not announced as lines", () => {
     );
     assert.equal(
         cleanMathSpeech("2 lines Line 1: A equals B Line 2: blank equals C"),
-        "2 lines. Line 1. A equals B. Line 2. equals C"
+        "2 lines. Line 1. A-equals B. Line 2. equals C"
     );
 });
 
