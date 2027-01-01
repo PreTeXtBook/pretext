@@ -77,10 +77,12 @@ export function collapseWhitespace(value) {
 //     period ("e.g.", "i.e.", "a.m.", "U.S.").  These need a shape rule
 //     rather than a word list because the piece before the final period is
 //     itself a lone letter, so no whitespace precedes it.
+//   - a lone capital, the initial of a name: "Conrey, J. B. and D. W. Farmer".
 // The abbreviation may be preceded by an opening bracket or quote as well as
-// by whitespace, so that "(e.g. Theorem 3.2)" is also handled.
+// by whitespace, so that "(e.g. Theorem 3.2)" is also handled, or by a dash,
+// as in the attribution of a quotation, "―Dr. Seuss".
 const ABBREVIATION_RE =
-    /(?:^|[\s(\[{"'“‘])(?:Dr|Mr|Mrs|Ms|Prof|St|Mt|Fig|Eq|Ex|Sec|Ch|Thm|Cor|Lem|Def|Rem|Prop|vs|cf|No|Vol|pp?|ed|eds|etc|al|Ph\.D|(?:[A-Za-z]\.)+[A-Za-z])\.\s*$/;
+    /(?:^|[\s(\[{"'“‘―—–-])(?:Dr|Mr|Mrs|Ms|Prof|St|Mt|Fig|Eq|Ex|Sec|Ch|Thm|Cor|Lem|Def|Rem|Prop|vs|cf|No|no|Vol|vol|pp?|ed|eds|etc|al|Ph\.D|[A-Z]|(?:[A-Za-z]\.)+[A-Za-z])\.\s*$/;
 
 /**
  * Return sentence-start boundaries (indices > 0) for `text`.
@@ -103,7 +105,20 @@ export function sentenceBoundaries(text, locale) {
             boundaries.push(m.index + m[0].length);
         }
     }
-    return boundaries.filter((b) => !ABBREVIATION_RE.test(text.slice(0, b)));
+    return boundaries
+        .map((b) => afterClosingMarks(text, b))
+        .filter((b) => b < text.length)
+        .filter((b) => !ABBREVIATION_RE.test(text.slice(0, b)));
+}
+
+// French sets a space inside its quotation marks, « comme ça », and a
+// sentence that ends inside them is cut ahead of the closing mark, which
+// then opens the next sentence.  A closing mark belongs to what it closes.
+const CLOSING_MARKS_RE = /^[»”’)\]]+\s*/;
+
+function afterClosingMarks(text, boundary) {
+    const marks = CLOSING_MARKS_RE.exec(text.slice(boundary));
+    return marks ? boundary + marks[0].length : boundary;
 }
 
 // Insert a joining space between two concatenated parts unless the next part

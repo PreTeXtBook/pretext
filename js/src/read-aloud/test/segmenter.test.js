@@ -87,6 +87,31 @@ test("the read-aloud demo abbreviation sentence stays whole", () => {
     assert.equal(plan[0].text, sentence);
 });
 
+test("the initials of a name do not split sentences", () => {
+    const plan = buildPlan([
+        block(text("Conrey, J. B. and D. W. Farmer, Mean values, Journal 24 no. 1 (1993). Next entry.")),
+    ]);
+    assert.deepEqual(
+        plan.map((u) => u.text),
+        ["Conrey, J. B. and D. W. Farmer, Mean values, Journal 24 no. 1 (1993).", "Next entry."]
+    );
+});
+
+test("an abbreviation after a dash does not split the sentence", () => {
+    const plan = buildPlan([block(text("―Dr. Seuss"))]);
+    assert.equal(plan.length, 1);
+});
+
+test("a closing quotation mark stays with the sentence it closes", () => {
+    const plan = buildPlan([
+        block(text("« La liberté commence où l’ignorance finit. » Ensuite, autre chose.")),
+    ], { locale: "fr" });
+    assert.deepEqual(
+        plan.map((u) => u.text),
+        ["« La liberté commence où l’ignorance finit. »", "Ensuite, autre chose."]
+    );
+});
+
 test("suppression does not swallow ordinary sentence ends", () => {
     // A single letter plus period is an ordinary end, not an initialism.
     const plan = buildPlan(
