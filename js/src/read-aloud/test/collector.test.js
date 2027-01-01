@@ -18,6 +18,7 @@ import assert from "node:assert/strict";
 import {
     isEmptyOfContent,
     listItemMarker,
+    numberWantsPause,
     readingOrder,
     runestoneKind,
 } from "../collector.js";
@@ -175,4 +176,24 @@ test("only an item of an ordered list has a marker to announce", () => {
     // An ordered list PreTeXt did not number, such as the search results.
     assert.equal(listItemMarker(orderedList("ptx-search-results", 1).children[0]), null);
     assert.equal(listItemMarker({ tagName: "DIV", parentElement: null }), null);
+});
+
+// numberWantsPause decides whether a heading's number is set off from what
+// follows it.  The siblings are as PreTeXt writes a heading.
+const span = (cls, next = null) => ({
+    matches: (sel) => sel === `.${cls}`,
+    nextElementSibling: next,
+});
+const codenumber = (text, next) => ({ textContent: text, nextElementSibling: next });
+
+test("a number followed by a title is set off from it", () => {
+    assert.equal(numberWantsPause(codenumber("4.1", span("space", span("title")))), true);
+    // A theorem with no title, but a creator.
+    assert.equal(numberWantsPause(codenumber("4.1", span("space", span("attribution")))), true);
+});
+
+test("a number that already ends, or ends the heading, gains nothing", () => {
+    assert.equal(numberWantsPause(codenumber("4.16", span("period"))), false);
+    assert.equal(numberWantsPause(codenumber("4.16", null)), false);
+    assert.equal(numberWantsPause(codenumber("A.", span("space", span("title")))), false);
 });

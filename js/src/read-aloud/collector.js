@@ -288,6 +288,21 @@ function visiblyApart(previous, next) {
     return gap > 0.1 * Math.min(before.height, after.height);
 }
 
+/**
+ * Whether the number in a heading wants a pause put after it.
+ *
+ * A heading is set as "4.1 Second Version" with only a space, and a change
+ * of type, between the number and the title, so a voice runs the two
+ * together.  Where PreTeXt ends the number with a period of its own, as in
+ * "Checkpoint 4.16.", or nothing follows the number, there is nothing to add.
+ */
+export function numberWantsPause(el) {
+    if (/^$|[.,;:]$/.test(el.textContent.trim())) return false;
+    let next = el.nextElementSibling;
+    while (next && next.matches(".space")) next = next.nextElementSibling;
+    return !!next && !next.matches(".period");
+}
+
 function isElementVisible(el) {
     if (typeof el.checkVisibility === "function") {
         return el.checkVisibility();
@@ -768,6 +783,16 @@ export async function collect(root, opts = {}) {
             }
             for (const child of readingOrder(el)) visit(child, el, ctx);
             flush();
+            return;
+        }
+
+        // The number of a heading, and the pause that sets it off from the
+        // title: a period, as PreTeXt itself ends a number with no title.
+        if (el.matches(".codenumber")) {
+            for (const child of el.childNodes) visit(child, blockEl, ctx);
+            if (current && numberWantsPause(el)) {
+                current.tokens.push({ kind: "text", value: ".", node: null, el });
+            }
             return;
         }
 
