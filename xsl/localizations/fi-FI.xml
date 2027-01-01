@@ -274,4 +274,30 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <!-- <localization string-id='readability-assistive-technologies'>Assistive technologies</localization> -->
     <!-- <localization string-id='readability-expose-permalinks'>Expose permalinks</localization> -->
     <!-- <localization string-id='reset-all'>Reset All</localization> -->
+    <!-- Dates: months, days of the week, and forms of a date -->
+    <!-- Names and forms are from the Unicode Common Locale Data Repository (CLDR), release 48 -->
+    <!-- A day of the week is in the nominative, as CLDR has it in a full date -->
+    <localization string-id='january'>tammikuuta</localization>
+    <localization string-id='february'>helmikuuta</localization>
+    <localization string-id='march'>maaliskuuta</localization>
+    <localization string-id='april'>huhtikuuta</localization>
+    <localization string-id='may'>toukokuuta</localization>
+    <localization string-id='june'>kesäkuuta</localization>
+    <localization string-id='july'>heinäkuuta</localization>
+    <localization string-id='august'>elokuuta</localization>
+    <localization string-id='september'>syyskuuta</localization>
+    <localization string-id='october'>lokakuuta</localization>
+    <localization string-id='november'>marraskuuta</localization>
+    <localization string-id='december'>joulukuuta</localization>
+    <localization string-id='sunday'>sunnuntai</localization>
+    <localization string-id='monday'>maanantai</localization>
+    <localization string-id='tuesday'>tiistai</localization>
+    <localization string-id='wednesday'>keskiviikko</localization>
+    <localization string-id='thursday'>torstai</localization>
+    <localization string-id='friday'>perjantai</localization>
+    <localization string-id='saturday'>lauantai</localization>
+    <localization string-id='date-month-day-year'>{day}. {month} {year}</localization>
+    <localization string-id='date-month-day'>{day}. {month}</localization>
+    <localization string-id='date-weekday-month-day-year'>{weekday} {day}. {month} {year}</localization>
+    <localization string-id='date-weekday-month-day'>{weekday} {day}. {month}</localization>
 </locale>

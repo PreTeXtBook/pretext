@@ -279,4 +279,29 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <!-- <localization string-id='readability-assistive-technologies'>Assistive technologies</localization> -->
     <!-- <localization string-id='readability-expose-permalinks'>Expose permalinks</localization> -->
     <!-- <localization string-id='reset-all'>Reset All</localization> -->
+    <!-- Dates: months, days of the week, and forms of a date -->
+    <!-- Names and forms are from the Unicode Common Locale Data Repository (CLDR), release 48 -->
+    <localization string-id='january'>január</localization>
+    <localization string-id='february'>február</localization>
+    <localization string-id='march'>március</localization>
+    <localization string-id='april'>április</localization>
+    <localization string-id='may'>május</localization>
+    <localization string-id='june'>június</localization>
+    <localization string-id='july'>július</localization>
+    <localization string-id='august'>augusztus</localization>
+    <localization string-id='september'>szeptember</localization>
+    <localization string-id='october'>október</localization>
+    <localization string-id='november'>november</localization>
+    <localization string-id='december'>december</localization>
+    <localization string-id='sunday'>vasárnap</localization>
+    <localization string-id='monday'>hétfő</localization>
+    <localization string-id='tuesday'>kedd</localization>
+    <localization string-id='wednesday'>szerda</localization>
+    <localization string-id='thursday'>csütörtök</localization>
+    <localization string-id='friday'>péntek</localization>
+    <localization string-id='saturday'>szombat</localization>
+    <localization string-id='date-month-day-year'>{year}. {month} {day}.</localization>
+    <localization string-id='date-month-day'>{month} {day}.</localization>
+    <localization string-id='date-weekday-month-day-year'>{year}. {month} {day}., {weekday}</localization>
+    <localization string-id='date-weekday-month-day'>{month} {day}., {weekday}</localization>
 </locale>

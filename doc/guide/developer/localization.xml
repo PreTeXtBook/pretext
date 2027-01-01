@@ -20,6 +20,8 @@
 
         <li>When we add new features, sometimes new translations are needed.  We appreciate maintainers who regularly come back to add in more.  But anybody can hop in and add new translations to an existing file.  We try to be careful to have all the <q>missing</q> translations commented-out so it is easy to see what needs work.</li>
 
+        <li>A date needs the names of the months and of the days of the week, and for each of four formats it also needs a <term>form</term>, which arranges and punctuates the parts of a date as your language does.  A date is written in your language only once the form, and the names the form uses, are all present (<xref ref="topic-localization-dates"/>), so translate them together.  The <c>en-US</c> file explains how a form is written.</li>
+
         <li>Explore the files in <c>xsl/localizations</c>, including the <c>README</c> file, which should provide you enough to get started.</li>
     </ul></p>
 

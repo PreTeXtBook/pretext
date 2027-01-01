@@ -5300,7 +5300,19 @@
   <define name="Generator">
     <choice>
       <element name="today">
-        <empty/>
+        <optional>
+          <attribute name="format">
+            <choice>
+              <value>month-day-year</value>
+              <value>month-day</value>
+              <value>weekday-month-day-year</value>
+              <value>weekday-month-day</value>
+              <value>weekday</value>
+              <value>yyyy-mm-dd</value>
+              <value>yyyy/mm/dd</value>
+            </choice>
+          </attribute>
+        </optional>
       </element>
       <element name="timeofday">
         <empty/>

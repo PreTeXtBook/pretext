@@ -763,12 +763,20 @@
 
         <p>There are empty elements to generate certain items, like the date, or names of commonly referenced tools, such as <pretext/> itself.  These include some common <term>Latin abbreviations</term>, for the purpose of handling the periods properly in conversions to <latex/>.</p>
 
+        <p>The date of a <tag>today</tag> is written in the language of its surroundings.  A <attr>format</attr> attribute says which parts of the date are written, and whether as names or as numerals.  A value such as <c>month-day-year</c> lists the parts in the order English uses, and another language arranges the same parts in its own way.</p>
+
         <!-- webwork, latex will need work -->
         <fragment xml:id="generator">
             <title>Text generators</title>
             <code>
             Generator =
-                element today {empty} |
+                element today {
+                    attribute format {
+                        "month-day-year" | "month-day" |
+                        "weekday-month-day-year" | "weekday-month-day" |
+                        "weekday" | "yyyy-mm-dd" | "yyyy/mm/dd"
+                    }?
+                } |
                 element timeofday {empty} |
                 element tex {empty} |
                 element latex {empty} |

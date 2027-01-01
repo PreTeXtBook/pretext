@@ -287,4 +287,29 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <!-- <localization string-id='readability-assistive-technologies'>Assistive technologies</localization> -->
     <!-- <localization string-id='readability-expose-permalinks'>Expose permalinks</localization> -->
     <!-- <localization string-id='reset-all'>Reset All</localization> -->
+    <!-- Dates: months, days of the week, and forms of a date -->
+    <!-- Names and forms are from the Unicode Common Locale Data Repository (CLDR), release 48 -->
+    <localization string-id='january'>janeiro</localization>
+    <localization string-id='february'>fevereiro</localization>
+    <localization string-id='march'>março</localization>
+    <localization string-id='april'>abril</localization>
+    <localization string-id='may'>maio</localization>
+    <localization string-id='june'>junho</localization>
+    <localization string-id='july'>julho</localization>
+    <localization string-id='august'>agosto</localization>
+    <localization string-id='september'>setembro</localization>
+    <localization string-id='october'>outubro</localization>
+    <localization string-id='november'>novembro</localization>
+    <localization string-id='december'>dezembro</localization>
+    <localization string-id='sunday'>domingo</localization>
+    <localization string-id='monday'>segunda-feira</localization>
+    <localization string-id='tuesday'>terça-feira</localization>
+    <localization string-id='wednesday'>quarta-feira</localization>
+    <localization string-id='thursday'>quinta-feira</localization>
+    <localization string-id='friday'>sexta-feira</localization>
+    <localization string-id='saturday'>sábado</localization>
+    <localization string-id='date-month-day-year'>{day} de {month} de {year}</localization>
+    <localization string-id='date-month-day'>{day} de {month}</localization>
+    <localization string-id='date-weekday-month-day-year'>{weekday}, {day} de {month} de {year}</localization>
+    <localization string-id='date-weekday-month-day'>{weekday}, {day} de {month}</localization>
 </locale>

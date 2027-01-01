@@ -279,4 +279,29 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <!-- <localization string-id='readability-assistive-technologies'>Assistive technologies</localization> -->
     <!-- <localization string-id='readability-expose-permalinks'>Expose permalinks</localization> -->
     <!-- <localization string-id='reset-all'>Reset All</localization> -->
+    <!-- Dates: months, days of the week, and forms of a date -->
+    <!-- Names and forms are from the Unicode Common Locale Data Repository (CLDR), release 48 -->
+    <localization string-id='january'>ledna</localization>
+    <localization string-id='february'>února</localization>
+    <localization string-id='march'>března</localization>
+    <localization string-id='april'>dubna</localization>
+    <localization string-id='may'>května</localization>
+    <localization string-id='june'>června</localization>
+    <localization string-id='july'>července</localization>
+    <localization string-id='august'>srpna</localization>
+    <localization string-id='september'>září</localization>
+    <localization string-id='october'>října</localization>
+    <localization string-id='november'>listopadu</localization>
+    <localization string-id='december'>prosince</localization>
+    <localization string-id='sunday'>neděle</localization>
+    <localization string-id='monday'>pondělí</localization>
+    <localization string-id='tuesday'>úterý</localization>
+    <localization string-id='wednesday'>středa</localization>
+    <localization string-id='thursday'>čtvrtek</localization>
+    <localization string-id='friday'>pátek</localization>
+    <localization string-id='saturday'>sobota</localization>
+    <localization string-id='date-month-day-year'>{day}. {month} {year}</localization>
+    <localization string-id='date-month-day'>{day}. {month}</localization>
+    <localization string-id='date-weekday-month-day-year'>{weekday} {day}. {month} {year}</localization>
+    <localization string-id='date-weekday-month-day'>{weekday} {day}. {month}</localization>
 </locale>

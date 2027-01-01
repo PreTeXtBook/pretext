@@ -772,9 +772,50 @@
 
                 <!-- <title>Generators</title> -->
 
-            <paragraphs>
+            <paragraphs xml:id="topic-today">
                 <title><tage>today</tage>, <tage>timeofday</tage>, <today />, <timeofday /></title>
+                <idx>date</idx>
+
                 <p>Values at the time of <init>XML</init> processing.  Useful for marking drafts or other frequently revised material such as online versions.</p>
+
+                <p>A <tag>today</tag> may have a <attr>format</attr> attribute, which says which parts of the date are written, and whether as names or as numerals.  With no <attr>format</attr> attribute the value is <c>month-day-year</c>.  Each example in the table is the date when this Guide was produced.</p>
+
+                <tabular>
+                    <row bottom="medium">
+                        <cell>Value of <attr>format</attr></cell>
+                        <cell>Example</cell>
+                    </row>
+                    <row>
+                        <cell><c>month-day-year</c></cell>
+                        <cell><today format="month-day-year"/></cell>
+                    </row>
+                    <row>
+                        <cell><c>month-day</c></cell>
+                        <cell><today format="month-day"/></cell>
+                    </row>
+                    <row>
+                        <cell><c>weekday-month-day-year</c></cell>
+                        <cell><today format="weekday-month-day-year"/></cell>
+                    </row>
+                    <row>
+                        <cell><c>weekday-month-day</c></cell>
+                        <cell><today format="weekday-month-day"/></cell>
+                    </row>
+                    <row>
+                        <cell><c>weekday</c></cell>
+                        <cell><today format="weekday"/></cell>
+                    </row>
+                    <row>
+                        <cell><c>yyyy-mm-dd</c></cell>
+                        <cell><today format="yyyy-mm-dd"/></cell>
+                    </row>
+                    <row>
+                        <cell><c>yyyy/mm/dd</c></cell>
+                        <cell><today format="yyyy/mm/dd"/></cell>
+                    </row>
+                </tabular>
+
+                <p>A value such as <c>weekday-month-day</c> lists the parts of a date in the order that English uses.  A date is written in the language of its surroundings, and each language arranges and punctuates the same parts in its own way (<xref ref="topic-localization-dates"/>).  The two values that are entirely numerals are the same in every language.</p>
             </paragraphs>
 
             <paragraphs>
@@ -5923,7 +5964,7 @@
             <cline>    hypothesis       12</cline>
             <cline>    observation       5</cline>
             <cline>    insight           2</cline>
-          </cd>We welcome contributions to keep localization files complete; see <xref ref="contributing"/> for details.</p>
+          </cd>A date never has an identifier in brackets, as <xref ref="topic-localization-dates"/> explains.  We welcome contributions to keep localization files complete; see <xref ref="contributing"/> for details.</p>
         </subsection>
 
         <subsection>
@@ -5932,6 +5973,15 @@
           <p>As of the start of 2023, we are improving support to allow for <em>parts</em> of a document to be in different languages.  Much as you place an <attr>xml:lang</attr> attribute on the overall <tag>pretext</tag> element, you can place this attribute, <em>with a different supported language</em> onto any element, and all of the content within that element should react according to the new language.  A division would be most natural, but perhaps also a block or a paragraph?  Development continues, and in particular not every part of an <init>HTML</init> page always reacts.</p>
 
           <p>An <attr>xml:lang</attr> attribute also declares which language the content is written in, and in <init>HTML</init> and <init>EPUB</init> output each page, and each passage in a language different from the language around the passage, carries that language, so a screen reader reads every part of a page in the right language.  Any language code serves this purpose, including the code of a language with no localization file, such as <c>el</c> (Modern Greek).  Inside a passage in a language with no localization, each name <pretext/> supplies, such as <q>Theorem</q>, is in the language of the closest enclosing element whose language has a localization file, or else in American English, and a heading marks the name with the language of the name.</p>
+        </subsection>
+
+        <subsection xml:id="topic-localization-dates" label="topic-localization-dates">
+          <title>Dates</title>
+          <idx><h>localization</h><h>dates</h></idx>
+
+          <p><xref ref="topic-today" text="custom">The date of a <tag>today</tag> element</xref> is written in the language in force where the date appears.  Languages differ in more than the names of the months and of the days of the week: the order of the parts of a date differs, and so does the punctuation between them.  With the default format, the sixth day of October is <q>October 6, 2026</q> in American English, <q>6 octobre 2026</q> in French, <q>6. Oktober 2026</q> in German, and <q>2026. október 6.</q> in Hungarian.</p>
+
+          <p>So a localization file has the names, as they are written within a date, and it also has an arrangement of the parts, for each of the four formats that write the name of a month.  When the localization file of a language lacks a name or an arrangement that a date needs, the entire date is written in American English, so a date is never a mixture of two languages.  The warning on missing names then lists the identifier of each missing name or arrangement, such as <c>october</c> or <c>date-month-day-year</c>, with the mark <c>date</c>.</p>
         </subsection>
     </section>
 

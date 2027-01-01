@@ -58,7 +58,7 @@
 
         <p>The Python layer reads the leading token of each stylesheet message and re-emits it at the corresponding severity.  A message whose token is malformed<mdash/>a stray space, the wrong case<mdash/>is itself reported as a bug, so an authoring slip is surfaced rather than silently demoted.</p>
 
-        <p>A <c>PTX:LOCALIZATION</c> message is not re-emitted, since one conversion can make the same failed lookup hundreds of times.  The Python layer counts the messages, and when the conversion ends, logs one warning for each language: the identifier of each missing name, with the number of failed lookups of the name.</p>
+        <p>A <c>PTX:LOCALIZATION</c> message is not re-emitted, since one conversion can make the same failed lookup hundreds of times.  The Python layer counts the messages, and when the conversion ends, logs one warning for each language: the identifier of each missing name, with the number of failed lookups of the name.  A message about a name in a date ends with <c>, so a date is in English</c>, and the warning marks the name with <c>date</c>.</p>
     </section>
 
     <section xml:id="messaging-consumers" label="messaging-consumers">

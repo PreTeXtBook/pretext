@@ -274,4 +274,29 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <!-- <localization string-id='readability-assistive-technologies'>Assistive technologies</localization> -->
     <!-- <localization string-id='readability-expose-permalinks'>Expose permalinks</localization> -->
     <!-- <localization string-id='reset-all'>Reset All</localization> -->
+    <!-- Dates: months, days of the week, and forms of a date -->
+    <!-- Names and forms are from the Unicode Common Locale Data Repository (CLDR), release 48 -->
+    <localization string-id='january'>januari</localization>
+    <localization string-id='february'>februari</localization>
+    <localization string-id='march'>maart</localization>
+    <localization string-id='april'>april</localization>
+    <localization string-id='may'>mei</localization>
+    <localization string-id='june'>juni</localization>
+    <localization string-id='july'>juli</localization>
+    <localization string-id='august'>augustus</localization>
+    <localization string-id='september'>september</localization>
+    <localization string-id='october'>oktober</localization>
+    <localization string-id='november'>november</localization>
+    <localization string-id='december'>december</localization>
+    <localization string-id='sunday'>zondag</localization>
+    <localization string-id='monday'>maandag</localization>
+    <localization string-id='tuesday'>dinsdag</localization>
+    <localization string-id='wednesday'>woensdag</localization>
+    <localization string-id='thursday'>donderdag</localization>
+    <localization string-id='friday'>vrijdag</localization>
+    <localization string-id='saturday'>zaterdag</localization>
+    <localization string-id='date-month-day-year'>{day} {month} {year}</localization>
+    <localization string-id='date-month-day'>{day} {month}</localization>
+    <localization string-id='date-weekday-month-day-year'>{weekday} {day} {month} {year}</localization>
+    <localization string-id='date-weekday-month-day'>{weekday} {day} {month}</localization>
 </locale>

@@ -272,4 +272,29 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <localization string-id='readability-assistive-technologies'>Tecnologie assistive</localization>
     <localization string-id='readability-expose-permalinks'>Mostra i permalink</localization>
     <localization string-id='reset-all'>Ripristina tutte</localization>
+    <!-- Dates: months, days of the week, and forms of a date -->
+    <!-- Names and forms are from the Unicode Common Locale Data Repository (CLDR), release 48 -->
+    <localization string-id='january'>gennaio</localization>
+    <localization string-id='february'>febbraio</localization>
+    <localization string-id='march'>marzo</localization>
+    <localization string-id='april'>aprile</localization>
+    <localization string-id='may'>maggio</localization>
+    <localization string-id='june'>giugno</localization>
+    <localization string-id='july'>luglio</localization>
+    <localization string-id='august'>agosto</localization>
+    <localization string-id='september'>settembre</localization>
+    <localization string-id='october'>ottobre</localization>
+    <localization string-id='november'>novembre</localization>
+    <localization string-id='december'>dicembre</localization>
+    <localization string-id='sunday'>domenica</localization>
+    <localization string-id='monday'>lunedì</localization>
+    <localization string-id='tuesday'>martedì</localization>
+    <localization string-id='wednesday'>mercoledì</localization>
+    <localization string-id='thursday'>giovedì</localization>
+    <localization string-id='friday'>venerdì</localization>
+    <localization string-id='saturday'>sabato</localization>
+    <localization string-id='date-month-day-year'>{day} {month} {year}</localization>
+    <localization string-id='date-month-day'>{day} {month}</localization>
+    <localization string-id='date-weekday-month-day-year'>{weekday} {day} {month} {year}</localization>
+    <localization string-id='date-weekday-month-day'>{weekday} {day} {month}</localization>
 </locale>
