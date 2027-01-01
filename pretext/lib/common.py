@@ -118,6 +118,7 @@ _XSL_MESSAGE_LEVELS = {
     'FALLBACK':  FALLBACK_LEVEL,
     'WARNING':   WARNING_LEVEL,
     'DEPRECATE': WARNING_LEVEL,
+    'LOCALIZATION': WARNING_LEVEL,
     'INFO':      INFO_LEVEL,
     'DEBUG':     DEBUG_LEVEL,
 }
@@ -246,6 +247,47 @@ class _GeneratedReferencesResolver(ET.Resolver):
         return self.resolve_string("<missing-generated-file/>", context)
 
 
+# A stylesheet reports each failed lookup of a localized name, such as
+# the name of a "theorem", with one message of this form: the token, the
+# code of the language, and the identifier of the name.  The one source is
+# the "type-name" template of  xsl/pretext-common.xsl.  A conversion can
+# make the same failed lookup hundreds of times, so  xsltproc()  counts
+# the messages of this form, and reports each name once, with the count
+# for the name, when the conversion ends.
+_MISSING_LOCALIZATION = re.compile(
+    r'\s*PTX:LOCALIZATION: no "([^"]*)" localization of "([^"]*)"\s*$'
+)
+
+
+def _report_missing_localizations(lookups):
+    """
+    Log one warning for each language that lacks names a conversion needed.
+
+    lookups - a collections.Counter of failed lookups, each key a pair:
+              the code of a language, and the identifier of a name
+    """
+    for language in sorted(set(code for (code, _) in lookups)):
+        # the name needed most often is first, and names
+        # needed equally often are in alphabetical order
+        names = sorted(
+            [(name, count) for ((code, name), count) in lookups.items() if code == language],
+            key=lambda pair: (-pair[1], pair[0]),
+        )
+        if len(names) == 1:
+            summary = '1 name has no localization for the language "{}".'.format(language)
+        else:
+            summary = '{} names have no localization for the language "{}".'.format(len(names), language)
+        msg = [
+            summary,
+            'The output has each name as an identifier in brackets, such as "[{}]".'.format(names[0][0]),
+            "Each identifier, and the number of times this conversion needed the name:",
+        ]
+        width = max(len(name) for (name, _) in names)
+        for (name, count) in names:
+            msg.append("    {}  {:>6}".format(name.ljust(width), count))
+        log.warning("\n".join(msg))
+
+
 # Pythonic replacement for xsltproc executable
 def xsltproc(xsl, xml, result, output_dir=None, stringparams={}):
     """
@@ -278,6 +320,7 @@ def xsltproc(xsl, xml, result, output_dir=None, stringparams={}):
     return value may be useful to consumers of this module (and that
     is the intent).  Normally the return value is ignored.
     """
+    import collections  # Counter()
     import threading  # Thread()
 
     log.info("XSL conversion of {} by {}".format(xml, xsl))
@@ -335,27 +378,37 @@ def xsltproc(xsl, xml, result, output_dir=None, stringparams={}):
         except Exception as e:
             texc = e
 
+    # failed lookups of localized names, counted
+    # by language and by identifier of the name
+    missing_localizations = collections.Counter()
     try:
         parse_t = threading.Thread(target=transform)
         parse_t.start()
         still_alive = True
         start = 0
+        relayed = False
         while still_alive:
             parse_t.join(0.5)  # Wait 0.5 seconds for thread to complete
             still_alive = parse_t.is_alive()
 
             end = len(xslt.error_log)
 
-            # if there are any messages and we are just
-            # starting out, produce an explanatory line
-            # start will be reset to non-zero, so this is
-            # one-time only, and never if there are no messages
-            if (start == 0) and (end > 0):
-                log.info("messages from the log for XSL processing (prefaced with a *):")
             # print out any unprinted messages from error_log
             for line in xslt.error_log[start:end]:
+                # a failed lookup of a localized name is
+                # counted, and reported once the loop ends
+                failed_lookup = _MISSING_LOCALIZATION.match(line.message)
+                if failed_lookup:
+                    missing_localizations[failed_lookup.groups()] += 1
+                    continue
+                # before the first message that is printed,
+                # and one-time only, produce an explanatory line
+                if not relayed:
+                    log.info("messages from the log for XSL processing (prefaced with a *):")
+                    relayed = True
                 log_relayed_message(line.message, prefix="* ")
             start = end
+        _report_missing_localizations(missing_localizations)
         if texc is None:
             log.info("successful application of {}".format(xsl))
         else:

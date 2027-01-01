@@ -3247,42 +3247,24 @@ Book (with parts), "section" at level 3
             </xsl:otherwise>
         </xsl:choose>
     </xsl:variable>
-    <!-- Exceptions to failed lookups                     -->
-    <!-- Some un-implemented translations are ubiquitous, -->
-    <!-- so we recognize failure and fallback to English  -->
-    <xsl:variable name="translation">
-        <xsl:choose>
-            <!-- $lookup is good, echo it -->
-            <xsl:when test="not($lookup = '')">
-                <xsl:value-of select="$lookup"/>
-            </xsl:when>
-            <!-- substitute English since $lookup is empty     -->
-            <!-- NB: could test with an "or" for multiple      -->
-            <!-- exceptions and then get en-US version with a  -->
-            <!-- proper lookup as a single statement, but not  -->
-            <!-- bothering yet.                                -->
-            <!-- "Close" is on every knowl, too many warnings  -->
-            <xsl:when test="$str-id = 'close'">
-                <xsl:text>Close</xsl:text>
-            </xsl:when>
-            <!-- "Reveal" is on every knowl, too many warnings -->
-            <xsl:when test="$str-id = 'reveal'">
-                <xsl:text>Reveal</xsl:text>
-            </xsl:when>
-            <!-- $lookup empty and not exceptional    -->
-            <!-- echo the empty lookup as translation -->
-            <xsl:otherwise/>
-        </xsl:choose>
-    </xsl:variable>
+    <!-- A failed lookup is an empty string, and then the -->
+    <!-- identifier, in brackets, stands in for the name. -->
     <xsl:choose>
-        <xsl:when test="$translation != ''">
-            <xsl:value-of select="$translation" />
+        <xsl:when test="not($lookup = '')">
+            <xsl:value-of select="$lookup"/>
         </xsl:when>
         <xsl:otherwise>
             <xsl:text>[</xsl:text>
             <xsl:value-of select="$str-id" />
             <xsl:text>]</xsl:text>
-            <xsl:message>PTX:WARNING: could not translate string with id "<xsl:value-of select="$str-id"/>" into language for code "<xsl:value-of select="$lang"/>"</xsl:message>
+            <!-- A conversion may look up the same missing name hundreds  -->
+            <!-- of times, so no warning is written here.  Each failed    -->
+            <!-- lookup is reported in a fixed form, which the Python     -->
+            <!-- library counts, in order to write one warning when the   -->
+            <!-- conversion ends: each identifier, and how many times the -->
+            <!-- identifier was needed.  Keep the form in step with the   -->
+            <!-- _MISSING_LOCALIZATION  of  pretext/lib/common.py.        -->
+            <xsl:message>PTX:LOCALIZATION: no "<xsl:value-of select="$lang"/>" localization of "<xsl:value-of select="$str-id"/>"</xsl:message>
         </xsl:otherwise>
     </xsl:choose>
 </xsl:template>

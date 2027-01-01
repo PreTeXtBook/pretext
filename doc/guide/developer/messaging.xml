@@ -54,9 +54,11 @@
     <section xml:id="messaging-xsl" label="messaging-xsl">
         <title>Emitting a Message from a Stylesheet</title>
 
-        <p>An <tag>xsl:message</tag> begins with the token that names its severity: <c>PTX:DEBUG</c>, <c>PTX:INFO</c>, <c>PTX:FALLBACK</c>, <c>PTX:WARNING</c>, <c>PTX:ERROR</c>, <c>PTX:BUG</c>, or <c>PTX:FATAL</c>.  A fatal message additionally carries <c>terminate="yes"</c>.  Deprecations are the one exception: they are emitted through a shared template and carry <c>PTX:DEPRECATE</c>, which is treated as a warning.</p>
+        <p>An <tag>xsl:message</tag> begins with the token that names its severity: <c>PTX:DEBUG</c>, <c>PTX:INFO</c>, <c>PTX:FALLBACK</c>, <c>PTX:WARNING</c>, <c>PTX:ERROR</c>, <c>PTX:BUG</c>, or <c>PTX:FATAL</c>.  A fatal message additionally carries <c>terminate="yes"</c>.  Two kinds of message carry a token that is not a severity, and each is treated as a warning.  Deprecations are emitted through a shared template and carry <c>PTX:DEPRECATE</c>.  A failed lookup of a localized name, such as the name of a <tag>theorem</tag>, carries <c>PTX:LOCALIZATION</c>.</p>
 
         <p>The Python layer reads the leading token of each stylesheet message and re-emits it at the corresponding severity.  A message whose token is malformed<mdash/>a stray space, the wrong case<mdash/>is itself reported as a bug, so an authoring slip is surfaced rather than silently demoted.</p>
+
+        <p>A <c>PTX:LOCALIZATION</c> message is not re-emitted, since one conversion can make the same failed lookup hundreds of times.  The Python layer counts the messages, and when the conversion ends, logs one warning for each language: the identifier of each missing name, with the number of failed lookups of the name.</p>
     </section>
 
     <section xml:id="messaging-consumers" label="messaging-consumers">
