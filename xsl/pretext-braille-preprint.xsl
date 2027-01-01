@@ -719,14 +719,35 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- ###################### -->
 
 <!-- A special division: "paragraphs" -->
+<!-- [BANA-2016, 4.8.1] the title is a paragraph heading: it starts -->
+<!-- in cell 3 and the emphasis follows print (bold, as in LaTeX    -->
+<!-- and HTML), with no additional emphasis.  When text follows,    -->
+<!-- the title runs in on the same line, so it is a "runin"         -->
+<!-- absorbed by the first segment.  Otherwise (a list, a           -->
+<!-- sidebyside, ...) the title is a segment of its own, so it is   -->
+<!-- not absorbed into a segment that is not text.                  -->
 <xsl:template match="paragraphs">
-    <!-- Should be run-in with automatic space afterward -->
     <xsl:if test="title">
-        <segment lines-before="1">
-            <xsl:apply-templates select="." mode="title-full"/>
-        </segment>
+        <xsl:choose>
+            <!-- run in only when the first child after the title -->
+            <!-- and any index entries is a "p" opening with text -->
+            <xsl:when test="*[not(self::title) and not(self::idx)][1][self::p and node()[1][self::text() and normalize-space(.) != '']]">
+                <runin indentation="2" lines-before="1" separator="&#x20;">
+                    <bold>
+                        <xsl:apply-templates select="." mode="title-full"/>
+                    </bold>
+                </runin>
+            </xsl:when>
+            <xsl:otherwise>
+                <segment indentation="2" lines-before="1">
+                    <bold>
+                        <xsl:apply-templates select="." mode="title-full"/>
+                    </bold>
+                </segment>
+            </xsl:otherwise>
+        </xsl:choose>
     </xsl:if>
-    <xsl:apply-templates select="*"/>
+    <xsl:apply-templates select="*[not(self::title)]"/>
 </xsl:template>
 
 <!-- Very lightweight, title is optional,    -->
