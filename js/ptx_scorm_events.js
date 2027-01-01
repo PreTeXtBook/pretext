@@ -42,6 +42,7 @@
  *   - unittest (ActiveCode tests)     → "performance"
  *   - shortanswer / journal           → "long-fill-in" (no automatic score;
  *                                       recorded as neutral result)
+ *   - myopenmath                      → "other" (see Section 16)
  *
  * HOW TO INCLUDE
  * --------------
@@ -412,6 +413,8 @@
                 ans = '';  // too big for suspend_data; survives in localStorage
             }
             slim.answers[divId] = { answer: ans, correct: a.correct, percent: a.percent };
+            // MyOpenMath: the seed is what lets another device show the same version
+            if (a.seed !== undefined) slim.answers[divId].seed = a.seed;
         });
         var json = JSON.stringify(slim);
         if (json.length > SUSPEND_TOTAL_LIMIT) {
@@ -640,6 +643,9 @@
         // event="SPLICE.sendEvent" (notification only, no score).  Only the former
         // should be recorded; the latter has no score and is silently ignored.
         'SPLICE.reportScoreAndState': 'other',     // JSON response — see "splice" note above
+        // A MyOpenMath answer can be a list (one entry per part), so like the
+        // SPLICE responses it is recorded as a free characterstring.
+        myopenmath:                'other',        // MyOpenMath problem (see Section 16)
     };
 
 
@@ -674,6 +680,7 @@
         '[data-component="webwork"]',
         '[data-component="splice"]',       // SPLICE protocol iframe activities
         '[data-component="doenet"]',       // DoenetActivity (SCORM/Runestone builds)
+        'iframe[data-myopenmath-src]',     // MyOpenMath problem (SCORM builds)
     ];
 
     /**
@@ -905,6 +912,23 @@
 
         _state.iCount++;   // advance to the next available interaction slot
 
+        // ── c2) Best score ────────────────────────────────────────────────────
+        //
+        // The interaction record above always shows what the learner just did.
+        // The credit for the question is normally that same score, so a changed
+        // answer replaces the earlier one.  An event with keepBest set instead
+        // never lowers the credit already earned: a MyOpenMath problem offers
+        // "Try a similar question", and a miss on the new version should not
+        // take away the points for the old one.
+        var credited = score;
+        if (ev.keepBest && score !== null) {
+            var bestEntry = _state.answers[ev.div_id || 'unknown'];
+            if (bestEntry && typeof bestEntry.percent === 'number' &&
+                bestEntry.percent > score) {
+                credited = bestEntry.percent;
+            }
+        }
+
         // ── d) Update the running score ───────────────────────────────────────
         //
         // Short-answer / journal questions have no automatic score (score === null).
@@ -929,7 +953,7 @@
                 _state.graded  -= 1;
             }
 
-            _state.correct += score;    // accumulate fractional points
+            _state.correct += credited; // accumulate fractional points
             _state.graded  += 1;        // one more question has been answered
 
             // Use page total as denominator; fall back to answered count if needed
@@ -971,9 +995,13 @@
         // that collection at the start of each new attempt — suspend_data persists.
         _state.answers[ev.div_id || 'unknown'] = {
             answer:  response,
-            correct: score === null ? null : (score >= 1.0),
-            percent: score
+            correct: credited === null ? null : (credited >= 1.0),
+            percent: credited
         };
+        // MyOpenMath: the seed of the version the learner answered (Section 16)
+        if (ev.seed !== undefined) {
+            _state.answers[ev.div_id || 'unknown'].seed = ev.seed;
+        }
 
         // For DoenetActivity: persist the full Doenet state blob so we can send
         // it back via SPLICE.getState.response when the iframe reloads.
@@ -1007,6 +1035,7 @@
             : 'n/a';
         console.log('[PTX-SCORM] ' + ev.event + ' "' + (ev.div_id || '?') +
                     '" → ' + result +
+                    (credited !== score ? ' (best kept: ' + credited + ')' : '') +
                     '  Score: ' + pctLabel +
                     '  (' + _state.iCount + ' total interactions)');
 
@@ -1082,6 +1111,7 @@
         countPageQuestions();
         var restoreMap = loadRestoreData();
         installRestoreHook(restoreMap);
+        initMyOpenMath();
         requestParentResize();
         installWeBWorKSrcdocIntercept();
         installWeBWorKFetchIntercept();
@@ -1229,6 +1259,11 @@
 
     window.addEventListener('message', function (event) {
         var data = event.data;
+        // MyOpenMath sends its messages as JSON strings (Section 16)
+        if (typeof data === 'string') {
+            handleMyOpenMathMessage(event);
+            return;
+        }
         if (!data || typeof data !== 'object') return;
 
         // ── SPLICE.getState — Doenet requests its saved state when the iframe loads ──
@@ -2421,5 +2456,282 @@
     // event.persisted === true means the page is going into the back-forward cache
     // (not destroyed), so we skip Terminate() in that case.
     window.addEventListener('pagehide', function (event) { handlePageExit(event.persisted); });
+
+
+    // ═══════════════════════════════════════════════════════════════════════
+    // SECTION 16 — MYOPENMATH PROBLEMS
+    // ═══════════════════════════════════════════════════════════════════════
+    //
+    // A MyOpenMath problem lives in a cross-origin <iframe> served by
+    // embedq2.php in its "practice mode", which needs no account or key.
+    // In a SCORM build the XSL writes the address of the problem into
+    // data-myopenmath-src and leaves src empty, so that this script decides
+    // how each problem is loaded.
+    //
+    // WHAT MYOPENMATH PROVIDES
+    //   • After every submission the frame posts a JSON *string*:
+    //       { subject: "lti.ext.imathas.result", jwt: "...", frame_id: "..." }
+    //     The payload of that token holds
+    //       score   — [0, 1] for the whole problem
+    //       raw     — per-part scores
+    //       allans  — whether every part has been attempted
+    //       state   — a second token, signed by the MyOpenMath server, that
+    //                 holds the seed, the learner's answers and the settings
+    //   • Posting that state token back to embedq2.php as the form field
+    //     "state" redisplays the problem: same seed, answers filled in,
+    //     score markers shown.  (Undocumented, but it is how the frame itself
+    //     carries state from one submission to the next.)
+    //   • A "seed" parameter in the address fixes the version of a problem.
+    //
+    // WHAT WE DO
+    //   • Saved state on this device → load the frame by submitting a hidden
+    //     form that targets it.  The state token is too big for suspend_data
+    //     (about 750 characters for a one-part problem), so like Doenet state
+    //     it is kept in localStorage.
+    //   • No saved state → load with a seed: the one recorded in suspend_data
+    //     with the learner's last submission (so another device shows the same
+    //     version, though not the answers), or else one computed from the
+    //     learner and the problem (so a reload before the first submission
+    //     does not change the version).
+    //   • Each result message is recorded through recordInteraction().
+    //
+    // The score cannot be verified here: in practice mode the result token is
+    // signed with an empty secret.  That is the same trust as every other
+    // exercise type in a SCORM package, where the score is computed in the
+    // learner's browser.
+
+    var MOM_SELECTOR = 'iframe[data-myopenmath-src]';
+    // After a frame restored from saved state finishes loading, how long to
+    // wait for a sign of life before falling back to a fresh load.
+    var MOM_RESTORE_GRACE_MS = 4000;
+    var _momStates = {};       // divId → state token
+    var _momFrameCount = 0;    // for unique frame names (form targets)
+
+    function saveMyOpenMathState(divId, state) {
+        if (!divId || typeof state !== 'string') return;
+        _momStates[divId] = state;
+        try {
+            localStorage.setItem(lsKey() + '|myopenmath|' + divId, state);
+        } catch (e) {}
+    }
+
+    function loadMyOpenMathState(divId) {
+        if (_momStates[divId]) return _momStates[divId];
+        try {
+            var raw = localStorage.getItem(lsKey() + '|myopenmath|' + divId);
+            if (raw) {
+                _momStates[divId] = raw;
+                return raw;
+            }
+        } catch (e) {}
+        return null;
+    }
+
+    // The middle segment of a token is base64url-encoded UTF-8 JSON.
+    function decodeTokenPayload(token) {
+        var body = String(token).split('.')[1] || '';
+        body = body.replace(/-/g, '+').replace(/_/g, '/');
+        while (body.length % 4) body += '=';
+        var bytes = atob(body);
+        var escaped = '';
+        for (var i = 0; i < bytes.length; i++) {
+            escaped += '%' + ('00' + bytes.charCodeAt(i).toString(16)).slice(-2);
+        }
+        return JSON.parse(decodeURIComponent(escaped));
+    }
+
+    // The state keys its entries by an internal question number ("5" for
+    // seeds, "6" for answers).  There is one question, so take the only value.
+    function onlyValue(collection) {
+        if (!collection || typeof collection !== 'object') return undefined;
+        var keys = Object.keys(collection);
+        return keys.length ? collection[keys[0]] : undefined;
+    }
+
+    // A seed in 1..9999 that is always the same for this learner and problem.
+    function computeMyOpenMathSeed(divId) {
+        var text = (_learnerId || 'anon') + ':' + divId;
+        var hash = 0;
+        for (var i = 0; i < text.length; i++) {
+            hash = (hash * 31 + text.charCodeAt(i)) >>> 0;
+        }
+        return (hash % 9999) + 1;
+    }
+
+    // Load a problem with no saved answers, in a version fixed by a seed.
+    function loadMyOpenMathFresh(iframe) {
+        var address = iframe.getAttribute('data-myopenmath-src');
+        var divId = iframe.id;
+        var saved = _state.answers[divId];
+        // an author's own seed, in the "params" of the problem, is respected
+        if (!/[?&]seed=/.test(address)) {
+            var seed = (saved && typeof saved.seed === 'number')
+                ? saved.seed
+                : computeMyOpenMathSeed(divId);
+            address += '&seed=' + seed;
+        }
+        // A score is on record but the answers are not on this device: say so,
+        // since the problem itself will look untouched.
+        if (saved && typeof saved.percent === 'number' && iframe.parentNode &&
+            iframe.parentNode.parentNode) {
+            var holder = document.createElement('div');
+            holder.className = 'ptx-scorm-myopenmath-badge';
+            iframe.parentNode.parentNode.insertBefore(holder, iframe.parentNode);
+            addDoenetBadge(holder, saved);
+        }
+        console.log('[PTX-SCORM] MyOpenMath "' + divId + '": loading with a seed');
+        iframe.src = address;
+    }
+
+    // Load a problem as the learner left it, by posting the saved state.
+    function loadMyOpenMathRestored(iframe, state) {
+        var divId = iframe.id;
+        _momFrameCount++;
+        // A form finds its target by the name of the frame's window.  Chrome
+        // fixes that name when the frame is created, so setting the attribute
+        // is not enough; the frame is still empty, and so same-origin, which
+        // lets the name of the window be set directly.
+        iframe.name = 'ptx-myopenmath-' + _momFrameCount;
+        try {
+            iframe.contentWindow.name = iframe.name;
+        } catch (e) {
+            loadMyOpenMathFresh(iframe);
+            return;
+        }
+        iframe._ptxMyOpenMathAlive = false;
+
+        // embedq2.php shows only an error message when it rejects a state
+        // (for example after its signing secret changes), and a cross-origin
+        // frame cannot be inspected.  A problem that loads always posts a
+        // resize message, so silence after the load means the restore failed.
+        iframe.addEventListener('load', function onLoad() {
+            iframe.removeEventListener('load', onLoad);
+            setTimeout(function () {
+                if (iframe._ptxMyOpenMathAlive) return;
+                console.warn('[PTX-SCORM] MyOpenMath "' + divId +
+                             '": saved state was not accepted; loading fresh.');
+                loadMyOpenMathFresh(iframe);
+            }, MOM_RESTORE_GRACE_MS);
+        });
+
+        var form = document.createElement('form');
+        form.method = 'post';
+        form.action = iframe.getAttribute('data-myopenmath-src');
+        form.target = iframe.name;
+        form.style.display = 'none';
+        var field = document.createElement('input');
+        field.type = 'hidden';
+        field.name = 'state';
+        field.value = state;
+        form.appendChild(field);
+        document.body.appendChild(form);
+        console.log('[PTX-SCORM] MyOpenMath "' + divId + '": restoring saved state');
+        form.submit();
+        document.body.removeChild(form);
+    }
+
+    function loadMyOpenMath(iframe) {
+        if (iframe.getAttribute('data-myopenmath-loaded')) return;
+        iframe.setAttribute('data-myopenmath-loaded', 'yes');
+        var state = loadMyOpenMathState(iframe.id);
+        if (state) {
+            loadMyOpenMathRestored(iframe, state);
+        } else {
+            loadMyOpenMathFresh(iframe);
+        }
+    }
+
+    /**
+     * Load every MyOpenMath problem on the page, and any that arrive later
+     * (the content of a knowl is added to the page when it is opened).
+     * Called at DOMContentLoaded after loadRestoreData(), since the key for
+     * localStorage and the computed seed both depend on the learner.
+     */
+    function initMyOpenMath() {
+        var frames = document.querySelectorAll(MOM_SELECTOR);
+        for (var i = 0; i < frames.length; i++) loadMyOpenMath(frames[i]);
+
+        if (typeof MutationObserver === 'undefined') return;
+        new MutationObserver(function (mutations) {
+            mutations.forEach(function (mutation) {
+                for (var j = 0; j < mutation.addedNodes.length; j++) {
+                    var node = mutation.addedNodes[j];
+                    if (node.nodeType !== 1) continue;
+                    if (node.matches(MOM_SELECTOR)) loadMyOpenMath(node);
+                    var inside = node.querySelectorAll(MOM_SELECTOR);
+                    for (var k = 0; k < inside.length; k++) loadMyOpenMath(inside[k]);
+                }
+            });
+        }).observe(document.body, { childList: true, subtree: true });
+    }
+
+    /**
+     * Handle a string message.  Only one from a MyOpenMath frame of this page,
+     * and from the origin that frame was loaded from, is considered.
+     */
+    function handleMyOpenMathMessage(event) {
+        var iframe = null;
+        var frames = document.querySelectorAll(MOM_SELECTOR);
+        for (var i = 0; i < frames.length; i++) {
+            if (frames[i].contentWindow === event.source) {
+                iframe = frames[i];
+                break;
+            }
+        }
+        if (!iframe) return;
+        var expectedOrigin;
+        try {
+            expectedOrigin = new URL(iframe.getAttribute('data-myopenmath-src')).origin;
+        } catch (e) {
+            return;
+        }
+        if (event.origin !== expectedOrigin) return;
+
+        // any message (resize requests included) shows the problem loaded
+        iframe._ptxMyOpenMathAlive = true;
+
+        if (event.data.indexOf('lti.ext.imathas.result') === -1) return;
+        var result, state = {};
+        try {
+            var message = JSON.parse(event.data);
+            if (message.subject !== 'lti.ext.imathas.result') return;
+            result = decodeTokenPayload(message.jwt);
+            if (typeof result.state === 'string') {
+                state = decodeTokenPayload(result.state);
+            }
+        } catch (e) {
+            console.warn('[PTX-SCORM] MyOpenMath: could not read a result message:', e);
+            return;
+        }
+        if (typeof result.score !== 'number') return;
+
+        var divId = iframe.id;
+        if (typeof result.state === 'string') {
+            saveMyOpenMathState(divId, result.state);
+        }
+        // the problem now shows the learner's work, so a reminder is not needed
+        var wrapper = iframe.parentNode;
+        var badge = wrapper && wrapper.previousElementSibling;
+        if (badge && badge.className === 'ptx-scorm-myopenmath-badge') {
+            badge.parentNode.removeChild(badge);
+        }
+
+        // The server adds 10000 to the seed of a practice-mode problem;
+        // the "seed" parameter takes the part below that.
+        var seed = onlyValue(state.seeds);
+        var answer = onlyValue(state.stuanswers);
+        try {
+            recordInteraction({
+                event:   'myopenmath',
+                div_id:  divId,
+                answer:  (answer === undefined || answer === null) ? '' : answer,
+                percent: Math.max(0, Math.min(1, result.score)),
+                keepBest: true,
+                seed:    (typeof seed === 'number') ? (seed % 10000) : undefined
+            });
+        } catch (err) {
+            console.error('[PTX-SCORM] Error recording MyOpenMath result:', err);
+        }
+    }
 
 })();  // end IIFE — no symbols leak into the global scope
