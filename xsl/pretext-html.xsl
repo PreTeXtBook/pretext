@@ -11725,7 +11725,21 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
         <!-- fill whatever width is available in the containing div -->
         <iframe id="mom{$an-id}" style="position:absolute;z-index:1;object-fit: contain; width: 100%"
             frameborder="0" data-knowl-callback="sendResizeRequest">
-            <xsl:attribute name="src">
+            <!-- In a SCORM package the address is only recorded, since  -->
+            <!-- ptx_scorm_events.js decides how the problem is loaded:  -->
+            <!-- with the state a reader saved earlier, or else with a   -->
+            <!-- seed that gives this reader the same version each visit -->
+            <xsl:variable name="address-attribute">
+                <xsl:choose>
+                    <xsl:when test="$b-host-scorm">
+                        <xsl:text>data-myopenmath-src</xsl:text>
+                    </xsl:when>
+                    <xsl:otherwise>
+                        <xsl:text>src</xsl:text>
+                    </xsl:otherwise>
+                </xsl:choose>
+            </xsl:variable>
+            <xsl:attribute name="{$address-attribute}">
                 <xsl:text>https://www.myopenmath.com/embedq2.php?id=</xsl:text>
                 <xsl:value-of select="@problem" />
                 <!-- can't disable escaping text of an attribute -->
