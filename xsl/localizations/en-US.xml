@@ -459,6 +459,14 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
     <!-- preposition in Catalan ("de gener"), and is a numeral with a  -->
     <!-- suffix in Chinese.  Capitalize a name only if the language    -->
     <!-- does so in the middle of a sentence.                          -->
+    <!--                                                               -->
+    <!-- Every translation of a name or a form is from the Unicode     -->
+    <!-- Common Locale Data Repository (CLDR), cldr.unicode.org.  Use  -->
+    <!-- CLDR for a new language too, and name the release in a        -->
+    <!-- comment, as the other files do, with any difference from      -->
+    <!-- CLDR.  The license is LICENSE-Unicode.txt, in this directory. -->
+    <!-- Then correct the number of files that have names from CLDR,   -->
+    <!-- in legal/copyright-holders.md.                                -->
     <localization string-id='january'>January</localization>
     <localization string-id='february'>February</localization>
     <localization string-id='march'>March</localization>

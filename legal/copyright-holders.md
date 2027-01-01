@@ -42,7 +42,7 @@ repository.  The list of holders is not changed.
 |---|---|---|---|
 | Beezer, David Farmer, Alex Jordan, Mitchel T. Keller | 6 | `doc/guide/` — `COPYING`, `guide.xml`, `guideinfo.xml`, front and back matter | as-is |
 | Beezer, Michael Gage, Geoff Goehle, Alex Jordan | 7 | WeBWorK support — `xsl/extract-pg.xsl`, `xsl/pretext-ww-problem-sets.xsl`, `examples/webwork/` | as-is |
-| Beezer, David Farmer, Alex Jordan | 5 | `doc/guide/developer/` | as-is |
+| Beezer, David Farmer, Alex Jordan | 6 | `doc/guide/developer/` | as-is |
 | Oscar Levin, Andrew Rechnitzer, Steven Clontz, Beezer | 1 | `xsl/pretext-beamer.xsl` | as-is |
 | Andrew Rechnitzer, Steven Clontz, Beezer | 1 | `xsl/pretext-revealjs.xsl` | as-is |
 | Beezer, Alex Jordan | 1 | `xsl/pretext-merge.xsl` | as-is |
@@ -68,6 +68,7 @@ These notices are not altered at all, years included.
 | three.js authors | 1 | `examples/sample-article/media/code/threejs/splines.js` | as-is — the full MIT license text is inline |
 | STIX Fonts Project Authors, Adobe Systems, Elsevier, MicroPress | 1 | `fonts/LICENSE-STIX.txt` — one upstream license naming all four | as-is |
 | The Inconsolata Project Authors | 1 | `fonts/LICENSE-Inconsolata.txt` | as-is |
+| Unicode, Inc. | 1 | `xsl/localizations/LICENSE-Unicode.txt` — the license of the Unicode Common Locale Data Repository (CLDR), the source of the names and forms of dates in fifteen localization files | as-is |
 | American Mathematical Society, The LaTeX Project, Radical Eye Software | 1 | `examples/showcase/generated/asymptote/AreaUnderCurve.eps` — a produced file | as-is |
 
 ## Files carrying no notice
@@ -114,10 +115,10 @@ An annual update advances the end year in both shapes.  Two rules:
    like ordinary notices, but each one reproduces somebody else's license, and
    their own terms forbid modification: `legal/gpl-license-v2.txt`,
    `legal/gpl-license-v3.txt`, `doc/guide/appendices/gfdl-pretext.xml`,
-   `examples/sample-book/gfdl-mathbook.xml`, and the `fonts/LICENSE-*.txt`
-   files.  `doc/guide/COPYING` needs care rather than exclusion: the guide's own
-   notice at the top is maintained, while the GNU Free Documentation License
-   appended below it is not.
+   `examples/sample-book/gfdl-mathbook.xml`, the `fonts/LICENSE-*.txt` files,
+   and `xsl/localizations/LICENSE-Unicode.txt`.  `doc/guide/COPYING` needs care
+   rather than exclusion: the guide's own notice at the top is maintained, while
+   the GNU Free Documentation License appended below it is not.
 
 Note also that a few files carry two distinct notices: those under
 `examples/sample-book/sage/` have a PreTeXt file header and a separate notice
@@ -127,7 +128,7 @@ independently.
 ## Rebuilding this list
 
     git grep -nIE "[Cc]opyright[^A-Za-z]*(\(c\)|\(C\)|\(©\))? *[0-9]{4}" \
-      | grep -viE "showCopyright|\.copyright|localization|string-id=|ref name=|threshold of originality"
+      | grep -viE "showCopyright|\.copyright|localizations/.*Beezer|string-id=|ref name=|threshold of originality"
 
 For each result, the holder is the text following the year range — or, when that
 is empty, the *next* line.  A search that reads only the matching line will miss
