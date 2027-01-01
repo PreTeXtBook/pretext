@@ -245,6 +245,23 @@ test("clamping never bisects a math span", () => {
     assert.equal(containing.length, 1);
 });
 
+test("over-long math speech is cut at the pauses it marks", () => {
+    const lines = [];
+    for (let i = 1; i <= 12; i++) {
+        lines.push(`Line ${i}. x squared plus y squared equals z squared`);
+    }
+    const plan = buildPlan([block(math(`12 lines. ${lines.join(". ")}`, true))], {
+        maxLength: 120,
+    });
+    assert.ok(plan.length > 1);
+    for (const utterance of plan) {
+        assert.ok(utterance.text.length <= 120);
+        // Each chunk opens with a label and never ends on one.
+        assert.match(utterance.text, /^(12 lines\. )?Line \d+\. x/);
+        assert.doesNotMatch(utterance.text, /Line \d+\.$/);
+    }
+});
+
 //------------------------------------------------------------------
 // Range-map integrity
 
@@ -310,7 +327,7 @@ test("cleanup normalizes whitespace and handles empties", () => {
     assert.equal(cleanMathSpeech(null), null);
 });
 
-test("SSML markup is reduced to the text it wraps", () => {
+test("SSML markup is reduced to the text it wraps and its pauses", () => {
     // speechSynthesis has no SSML support and would read the tags aloud.
     const ssml =
         '<mark name="0"/> <say-as interpret-as="character">f</say-as> ' +
@@ -318,7 +335,7 @@ test("SSML markup is reduced to the text it wraps", () => {
         '<say-as interpret-as="character">x</say-as> <break time="250ms"/> ' +
         '<mark name="4"/> equals <mark name="5"/> ' +
         '<say-as interpret-as="character">x</say-as> <mark name="6"/> squared';
-    assert.equal(cleanMathSpeech(ssml), "f of x equals x squared");
+    assert.equal(cleanMathSpeech(ssml), "f of x, equals x squared");
 });
 
 test("markup-only speech yields null rather than an empty utterance", () => {
@@ -336,10 +353,48 @@ test("spoken trailing punctuation becomes real punctuation", () => {
     assert.equal(cleanMathSpeech("y semicolon"), "y;");
 });
 
-test("punctuation words inside an expression are left alone", () => {
-    // Only a trailing word is PreTeXt's absorbed punctuation; "comma" in the
-    // middle is how SRE reads a genuine separator.
-    assert.equal(cleanMathSpeech("1 comma 2 comma 3"), "1 comma 2 comma 3");
+// The pauses of an expression, as MathJax 4 marks them.
+test("a break in the speech becomes punctuation a voice pauses at", () => {
+    assert.equal(
+        cleanMathSpeech(
+            '<mark name="13"/> the 2 by 2 matrix <break time="750ms"/> ' +
+            '<mark name="3"/> Row 1: 1 <break time="250ms"/> <mark name="5"/> 2 ' +
+            '<mark name="8"/> Row 2: 3 <break time="250ms"/> <mark name="10"/> 4'
+        ),
+        "the 2 by 2 matrix. Row 1. 1, 2. Row 2. 3, 4"
+    );
+});
+
+test("a numbered label is set off from what precedes it", () => {
+    // No break at all ahead of "Row 2:", so the plain rendering runs on.
+    assert.equal(
+        cleanMathSpeech("the 2 by 2 matrix Row 1: a b Row 2: c d"),
+        "the 2 by 2 matrix. Row 1. a b. Row 2. c d"
+    );
+});
+
+test("a break beside punctuation leaves one mark, the stronger", () => {
+    assert.equal(
+        cleanMathSpeech('2 lines <break time="250ms"/> Line 1: x'),
+        "2 lines, Line 1. x"
+    );
+    assert.equal(
+        cleanMathSpeech('0 <break time="750ms"/> <break time="250ms"/> 1'),
+        "0. 1"
+    );
+});
+
+test("the author's punctuation replaces a break at the end", () => {
+    assert.equal(
+        cleanMathSpeech('Row 2: 3 <break time="250ms"/> 4 <break time="750ms"/> comma'),
+        "Row 2. 3, 4,"
+    );
+    assert.equal(cleanMathSpeech('x squared <break time="250ms"/>'), "x squared");
+});
+
+test("a spoken comma inside an expression becomes a pause", () => {
+    assert.equal(cleanMathSpeech("the set 1 comma 2 comma 3"), "the set 1, 2, 3");
+    assert.equal(cleanMathSpeech("x comma y period"), "x, y.");
 });
 
 test("non-English locales keep their own rendering", () => {

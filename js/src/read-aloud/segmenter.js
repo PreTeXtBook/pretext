@@ -26,8 +26,8 @@
  * with a regex fallback.  Two invariants the tests enforce:
  *   - a boundary never falls inside spliced math speech (which may contain
  *     periods, e.g. "equals 3.2"), and
- *   - utterances longer than maxLength are split at clause boundaries, never
- *     inside math.
+ *   - utterances longer than maxLength are split at clause boundaries, and
+ *     inside math only at a pause that the math speech itself marks.
  ******************************************************************************/
 
 // Default maximum utterance length in characters.  Chrome's speech synthesis
@@ -155,23 +155,40 @@ function insideMath(pos, spans) {
 }
 
 /**
- * Split an over-long sentence [start, end) at clause boundaries.  Prefers
- * ",;:—–" then a space, searching backward from the length limit; never
- * splits inside a math span.  Returns an array of [start, end) pairs.
+ * Split an over-long sentence [start, end) into chunks of at most maxLength.
+ * Searching backward from the length limit, the cut goes, in order of
+ * preference:
+ *   - after clause punctuation ",;:—–" in the prose,
+ *   - inside math speech, after a full pause that the speech itself marks
+ *     (the end of a row of a matrix, or of a line of a long display),
+ *     though never between the label of a row and the row,
+ *   - at a space in the prose,
+ *   - inside math speech, after a comma.
+ * Math speech is never cut anywhere else, so a display of fifty lines is
+ * spoken a few lines at a time while a single long row stays whole.
+ * Returns an array of [start, end) pairs.
  */
 function clampChunks(combined, spans, start, end, maxLength) {
     const chunks = [];
     let s = start;
+    const after = (marks, i) =>
+        marks.includes(combined[i - 1]) && combined[i] === " ";
+    const inProse = (i) => !insideMath(i, spans);
+    // A label such as "Row 2." stays with the row it announces.
+    const afterLabel = (i) =>
+        /\p{Lu}\p{L}*\s\d+\.$/u.test(combined.slice(Math.max(s, i - 40), i));
+    const acceptable = [
+        (i) => inProse(i) && after(",;:—–", i),
+        (i) => !inProse(i) && after(".;", i) && !afterLabel(i),
+        (i) => inProse(i) && combined[i] === " ",
+        (i) => !inProse(i) && after(",", i),
+    ];
     while (end - s > maxLength) {
         const limit = s + maxLength;
         let cut = -1;
-        // Prefer cutting just after clause punctuation, then at any space.
-        const clauseCut = (i) => /[,;:—–]/.test(combined[i - 1]) && combined[i] === " ";
-        const spaceCut = (i) => combined[i] === " ";
-        for (const acceptable of [clauseCut, spaceCut]) {
+        for (const accept of acceptable) {
             for (let i = limit; i > s + 1; i--) {
-                if (insideMath(i, spans)) continue;
-                if (acceptable(i)) {
+                if (accept(i)) {
                     cut = i;
                     break;
                 }

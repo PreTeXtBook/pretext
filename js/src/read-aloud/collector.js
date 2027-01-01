@@ -212,7 +212,8 @@ const MATH_REGION_MARKER = /[,;.]?\s*\bmath\b[\s.]*$/i;
 // duly speaks it as a word: "f of x equals x squared comma".  Put the
 // character back so the voice renders it as a pause instead of saying it.
 // The words are English, so other SRE locales simply do not match and keep
-// their existing behaviour rather than getting it wrong.
+// their existing behaviour rather than getting it wrong.  A pause that SRE
+// marks ahead of the word gives way to the author's own punctuation.
 const TRAILING_PUNCTUATION = {
     comma: ",",
     period: ".",
@@ -223,18 +224,67 @@ const TRAILING_PUNCTUATION = {
     "exclamation mark": "!",
 };
 const TRAILING_PUNCTUATION_RE = new RegExp(
-    `[\\s,]*\\b(${Object.keys(TRAILING_PUNCTUATION).join("|")})\\s*$`,
+    `[\\s.;,]*\\b(${Object.keys(TRAILING_PUNCTUATION).join("|")})\\s*$`,
     "i"
 );
 
+// SRE marks the pauses of an expression only in its SSML rendering, as
+// <break time="750ms"/>; the plain rendering has nothing in their place, so
+// a matrix arrives as one unbroken run of numbers.  speechSynthesis takes
+// plain text and would read the tags aloud, so each break becomes the
+// punctuation a voice pauses at for about that long.
+const BREAK_RE = /<break\b[^>]*?\btime="(\d+)ms"[^>]*>/g;
+
+function breakPunctuation(milliseconds) {
+    if (milliseconds >= 700) return ".";
+    if (milliseconds >= 400) return ";";
+    return ",";
+}
+
+// Where a break lands beside punctuation of the speech itself ("Row 1:"),
+// or beside another break, one mark survives: the strongest.
+const PAUSE_STRENGTH = ".;:,";
+const PAUSE_RUN_RE = /\s*[.;:,](?:\s*[.;:,])+/g;
+
+function strongestPause(run) {
+    return Array.from(PAUSE_STRENGTH).find((mark) => run.includes(mark));
+}
+
+// SRE speaks the comma of a set, a sequence or a point as the word, with no
+// pause around it: "the set 1 comma 2 comma 3".  A listener wants the pause
+// and not the word.  English only, as with the trailing punctuation.
+const SPOKEN_COMMA_RE = /\s+comma\b(?=\s+\S)/gi;
+
+// A row of a matrix, a line of an aligned display and a case of a piecewise
+// definition each open with a numbered label, "Row 2:".  SRE does not always
+// put a break ahead of one, and without it the last entry of one row runs
+// into the label of the next.  The shape of the label is the same in each of
+// SRE's locales, so it is matched by shape and not by its words.
+const NUMBERED_LABEL_RE = /([^\s.;:,])\s+(?=\p{Lu}\p{L}*\s\d+\s?:)/gu;
+
+// The colon that ends a numbered label is barely a pause to a voice, and
+// ahead of a number it is worse: "Row 1: 1" is read as a ratio, or as a time
+// of day.  A period makes the label a statement of its own, "Row 1. 1, 2."
+const LABEL_COLON_RE = /(\p{Lu}\p{L}*\s\d+)\s?:/gu;
+
 export function cleanMathSpeech(value) {
     if (!value) return null;
-    // SRE also produces an SSML-marked-up rendering (<mark/>, <break/>,
-    // <say-as>…</say-as>).  speechSynthesis takes plain text only — it would
-    // read the tags — so reduce any markup to the text it wraps.
-    const text = value.replace(/<[^>]*>/g, " ");
+    const paused = value.replace(BREAK_RE, (match, milliseconds) =>
+        ` ${breakPunctuation(Number(milliseconds))} `
+    );
+    // The other markup (<mark/>, <say-as>…</say-as>, <prosody>…</prosody>)
+    // reduces to the text it wraps.
+    const text = paused.replace(/<[^>]*>/g, " ");
     const stripped = text.replace(MATH_REGION_MARKER, "").trim();
-    const speech = (stripped || text).replace(/\s+/g, " ").trim();
+    const speech = (stripped || text)
+        .replace(SPOKEN_COMMA_RE, ",")
+        .replace(NUMBERED_LABEL_RE, "$1. ")
+        .replace(PAUSE_RUN_RE, strongestPause)
+        .replace(/\s+([.;,])/g, "$1")
+        .replace(/\s+/g, " ")
+        // A pause before anything is said, or after everything, is no pause.
+        .replace(/^[.;,\s]+|[.;,\s]+$/g, "")
+        .replace(LABEL_COLON_RE, "$1.");
     return (
         speech.replace(
             TRAILING_PUNCTUATION_RE,
@@ -244,14 +294,14 @@ export function cleanMathSpeech(value) {
 }
 
 // Attributes that can hold speech, in order of preference.  MathJax 4 puts
-// the plain-text rendering in `aria-label` and an SSML-marked-up copy in
-// `data-semantic-speech`, so the plain forms must win; `-none` is SRE's own
-// markup-free variant.  The marked-up attribute stays as a last resort
-// because stripped markup still beats announcing "equation".
+// SRE's SSML rendering in `data-semantic-speech` and a copy with no markup
+// in `data-semantic-speech-none`.  The SSML comes first because it alone
+// records where the pauses fall; `aria-label` is where other builds of
+// MathJax leave plain speech.
 const SPEECH_ATTRIBUTES = [
+    "data-semantic-speech",
     "aria-label",
     "data-semantic-speech-none",
-    "data-semantic-speech",
 ];
 
 // The container's own value first, then the outermost descendant carrying
