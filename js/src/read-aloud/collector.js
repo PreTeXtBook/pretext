@@ -39,6 +39,10 @@ const ANNOUNCE_SELECTORS = [
     {
         selector:
             "pre, .code-box, .program, .console, .sage, .sagecell-practice, " +
+            // A Sage cell once its own JavaScript has built the editor: as
+            // one thing, or each of its panes is announced in turn and the
+            // "Evaluate" button is read out after them.
+            ".ptx-sagecell, " +
             // Runestone's two code surfaces: the ActiveCode editor and the
             // scrambled blocks of a Parsons problem.  Both are code, and the
             // Parsons blocks are in a deliberately wrong order besides.
