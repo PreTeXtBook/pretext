@@ -28,10 +28,14 @@ Every publication file asks for the same numbering: divisions at level 2, and bl
 | File | Journal |
 | --- | --- |
 | `publication.xml` | none |
+| `publication-amer-math-monthly.xml` | `amer-math-monthly`, The American Mathematical Monthly |
 | `publication-ams.xml` | `ams`, AMS journals in general |
+| `publication-college-math-j.xml` | `college-math-j`, The College Mathematics Journal |
 | `publication-electron-j-combin.xml` | `electron-j-combin`, The Electronic Journal of Combinatorics |
 | `publication-elsevier.xml` | `elsevier` |
+| `publication-math-mag.xml` | `math-mag`, Mathematics Magazine |
 | `publication-proc-amer-math-soc.xml` | `proc-amer-math-soc`, whose style extends the AMS style |
+| `publication-siam-rev.xml` | `siam-rev`, SIAM Review, in the style of the SIAM journals |
 | `publication-springer-nature.xml` | `springer-nature` |
 | `publication-taylor-francis.xml` | `taylor-francis` |
 
@@ -53,4 +57,10 @@ From the root of the repository, for LaTeX and for HTML:
     python3 pretext/pretext -c doc -f latex -p examples/sample-research-article/publication-electron-j-combin.xml -d /tmp/sample-research-article examples/sample-research-article/sample-research-article.xml
     python3 pretext/pretext -c doc -f html -p examples/sample-research-article/publication-electron-j-combin.xml -d /tmp/sample-research-article-html examples/sample-research-article/sample-research-article.xml
 
-A PDF needs the journal's class or package, which a PDF build downloads.  Each journal names a bibliography style, and the references are formatted in it once they have been generated; otherwise a build says so and formats them in the default way.
+A PDF needs the journal's class or package.  A PDF build downloads it, and keeps a copy in `generated/latex-packages/` in this folder for the next build.  The journal styles are prepared for pdflatex, so ask for that engine with `-M pdflatex`:
+
+    python3 pretext/pretext -c doc -f pdf -M pdflatex -p examples/sample-research-article/publication-electron-j-combin.xml -d /tmp/sample-research-article-pdf examples/sample-research-article/sample-research-article.xml
+
+SIAM's class is the exception twice over.  SIAM's server refuses the download, so before a build with `publication-siam-rev.xml`, get `siamart_251216.zip` from SIAM's page of macros and put its `siamart251216.cls` in `generated/latex-packages/siam/`.  And the class compiles only with pdflatex.
+
+Most journals name a bibliography style, and the references are formatted in it once they have been generated; otherwise a build says so and formats them in the default way.  The SIAM journals name none, so their references are always formatted in the default way.

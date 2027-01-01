@@ -37,6 +37,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
       <cell>elsevier-with-titles</cell>
     </row>
     <row bottom="minor">
+      <cell>SIAM journals</cell>
+      <cell>siam</cell>
+      <cell>(none)</cell>
+    </row>
+    <row bottom="minor">
       <cell>Springer Nature journals</cell>
       <cell>springer-nature</cell>
       <cell>springer-mathphys-brackets</cell>
@@ -52,9 +57,19 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
       <cell>elsevier-with-titles</cell>
     </row>
     <row bottom="minor">
+      <cell>The American Mathematical Monthly</cell>
+      <cell>amer-math-monthly</cell>
+      <cell>taylor-and-francis-national-library-of-medicine</cell>
+    </row>
+    <row bottom="minor">
       <cell>Bulletin (New Series) of the American Mathematical Society</cell>
       <cell>bull-amer-math-soc</cell>
       <cell>american-mathematical-society-numeric</cell>
+    </row>
+    <row bottom="minor">
+      <cell>The College Mathematics Journal</cell>
+      <cell>college-math-j</cell>
+      <cell>taylor-and-francis-national-library-of-medicine</cell>
     </row>
     <row bottom="minor">
       <cell>Conformal Geometry and Dynamics</cell>
@@ -87,6 +102,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
       <cell>american-mathematical-society-numeric</cell>
     </row>
     <row bottom="minor">
+      <cell>Mathematics Magazine</cell>
+      <cell>math-mag</cell>
+      <cell>taylor-and-francis-national-library-of-medicine</cell>
+    </row>
+    <row bottom="minor">
       <cell>Quarterly of Applied Mathematics</cell>
       <cell>quart-appl-math</cell>
       <cell>american-mathematical-society-numeric</cell>
@@ -100,6 +120,11 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
       <cell>Representation Theory</cell>
       <cell>represent-theory</cell>
       <cell>american-mathematical-society-numeric</cell>
+    </row>
+    <row bottom="minor">
+      <cell>SIAM Review</cell>
+      <cell>siam-rev</cell>
+      <cell>(none)</cell>
     </row>
     <row bottom="minor">
       <cell>Theory of Probability and Mathematical Statistics</cell>
