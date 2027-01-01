@@ -223,8 +223,11 @@ const TRAILING_PUNCTUATION = {
     "question mark": "?",
     "exclamation mark": "!",
 };
+// The number of an equation, when it has one, is spoken after the equation
+// and so after its punctuation.
 const TRAILING_PUNCTUATION_RE = new RegExp(
-    `[\\s.;,]*\\b(${Object.keys(TRAILING_PUNCTUATION).join("|")})\\s*$`,
+    `[\\s.;,]*\\b(${Object.keys(TRAILING_PUNCTUATION).join("|")})` +
+    `(\\s*\\([^()]*\\))?\\s*$`,
     "i"
 );
 
@@ -262,6 +265,20 @@ const SPOKEN_COMMA_RE = /\s+comma\b(?=\s+\S)/gi;
 // SRE's locales, so it is matched by shape and not by its words.
 const NUMBERED_LABEL_RE = /([^\s.;:,])\s+(?=\p{Lu}\p{L}*\s\d+\s?:)/gu;
 
+// SRE reads the number of an equation as "Label open paren 4.1 close paren".
+// A listener wants the number, as it is printed: "(4.1)".  English only.
+const EQUATION_NUMBER_RE =
+    /[\s.;,]*\bLabel[\s,]+open paren[\s,]+(.+?)[\s,]+close paren/g;
+
+// PreTeXt sets every display as lines that can be aligned, so a display of a
+// single equation is announced as "1 lines, Line 1:" ahead of the equation.
+// The count and the label have the same shape in each of SRE's locales.
+const SINGLE_LINE_RE = /^1\s\p{L}+[\s.;:,]+\p{Lu}\p{L}*\s1\s?:\s*/u;
+
+// A line that continues an aligned derivation has nothing left of its
+// relation, which SRE announces: "Line 2: blank, equals 3".  English only.
+const BLANK_CELL_RE = /(\d\s?:)[\s,]+blank\b[\s,]*(?=\S)/g;
+
 // The colon that ends a numbered label is barely a pause to a voice, and
 // ahead of a number it is worse: "Row 1: 1" is read as a ratio, or as a time
 // of day.  A period makes the label a statement of its own, "Row 1. 1, 2."
@@ -277,6 +294,8 @@ export function cleanMathSpeech(value) {
     const text = paused.replace(/<[^>]*>/g, " ");
     const stripped = text.replace(MATH_REGION_MARKER, "").trim();
     const speech = (stripped || text)
+        .replace(EQUATION_NUMBER_RE, " ($1)")
+        .replace(BLANK_CELL_RE, "$1 ")
         .replace(SPOKEN_COMMA_RE, ",")
         .replace(NUMBERED_LABEL_RE, "$1. ")
         .replace(PAUSE_RUN_RE, strongestPause)
@@ -284,11 +303,14 @@ export function cleanMathSpeech(value) {
         .replace(/\s+/g, " ")
         // A pause before anything is said, or after everything, is no pause.
         .replace(/^[.;,\s]+|[.;,\s]+$/g, "")
+        .replace(SINGLE_LINE_RE, "")
         .replace(LABEL_COLON_RE, "$1.");
     return (
         speech.replace(
             TRAILING_PUNCTUATION_RE,
-            (match, word) => TRAILING_PUNCTUATION[word.toLowerCase()]
+            (match, word, number) =>
+                TRAILING_PUNCTUATION[word.toLowerCase()] +
+                (number ? ` ${number.trim()}` : "")
         ) || null
     );
 }

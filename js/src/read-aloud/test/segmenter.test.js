@@ -397,6 +397,33 @@ test("a spoken comma inside an expression becomes a pause", () => {
     assert.equal(cleanMathSpeech("x comma y period"), "x, y.");
 });
 
+test("the number of an equation is spoken as it is printed", () => {
+    assert.equal(
+        cleanMathSpeech("a squared equals c squared Label, open paren, 7.5, close paren"),
+        "a squared equals c squared (7.5)"
+    );
+    // The period PreTeXt absorbed still ends the equation, ahead of the number.
+    assert.equal(
+        cleanMathSpeech(
+            'equals f of x <break time="250ms"/> period Label ' +
+            '<break time="250ms"/> open paren <break time="250ms"/> 4.1 ' +
+            '<break time="250ms"/> close paren'
+        ),
+        "equals f of x. (4.1)"
+    );
+});
+
+test("a display of one line is not announced as lines", () => {
+    assert.equal(
+        cleanMathSpeech('1 lines <break time="250ms"/> Line 1: A <break time="250ms"/> equals B'),
+        "A, equals B"
+    );
+    assert.equal(
+        cleanMathSpeech("2 lines Line 1: A equals B Line 2: blank equals C"),
+        "2 lines. Line 1. A equals B. Line 2. equals C"
+    );
+});
+
 test("non-English locales keep their own rendering", () => {
     assert.equal(cleanMathSpeech("f de x égale x carré virgule"), "f de x égale x carré virgule");
 });
