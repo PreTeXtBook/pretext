@@ -57,9 +57,11 @@ export class Highlighter {
                 token.node.isConnected
             ) {
                 try {
+                    // A token may speak only part of its node, from `offset`.
+                    const offset = token.offset || 0;
                     const range = new Range();
-                    range.setStart(token.node, r.start);
-                    range.setEnd(token.node, r.end);
+                    range.setStart(token.node, r.start + offset);
+                    range.setEnd(token.node, r.end + offset);
                     ranges.push(range);
                 } catch (e) {
                     // Offsets can go stale if the DOM changed mid-read; the

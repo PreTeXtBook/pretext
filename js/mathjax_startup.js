@@ -149,12 +149,22 @@ export function startMathJax(opts) {
   // future change of default cannot silently break either consumer.
   mathJaxOpts['options']['enableSpeech'] = true;
 
+  // ClearSpeak is MathJax's default rule set; name it, since the preference
+  // below belongs to it.  That preference reads a matrix row by row as its
+  // entries alone ("Row 1: a plus 1, 2, 0"), where the default announces a
+  // column number ahead of every entry of any matrix that is large or has
+  // an entry longer than a single symbol.
+  mathJaxOpts['options']['sre'] = {
+    "domain": "clearspeak",
+    "style": "Matrix_SilentColNum",
+  };
+
   // Match the speech locale to the document language when SRE supports it,
   // otherwise leave SRE's own default in place (graceful degradation).
   const sreLocales = ['en', 'fr', 'es', 'de', 'it'];
   const primaryTag = (opts.lang || '').split('-')[0].toLowerCase();
   if(sreLocales.includes(primaryTag)) {
-    mathJaxOpts['options']['sre'] = { "locale": primaryTag };
+    mathJaxOpts['options']['sre']['locale'] = primaryTag;
   }
 
   // Apply the options

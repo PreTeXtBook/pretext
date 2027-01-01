@@ -8,10 +8,11 @@
  * still hidden is naturally excluded.
  *
  * Content policy (decision #6 in the design doc): read what a sighted reader
- * would read aloud — headings, paragraphs, lists, display math, captions,
- * image alt text; announce-and-skip tables, code, and interactives; silently
- * skip anything hidden, including screen-reader-only text (read-aloud mimics
- * *visual* reading, so e.g. the assistive watermark is skipped).
+ * would read aloud — headings, paragraphs, lists and the markers of their
+ * items, display math, captions, image alt text; announce-and-skip tables,
+ * code, and interactives; silently skip anything hidden, including
+ * screen-reader-only text (read-aloud mimics *visual* reading, so e.g. the
+ * assistive watermark is skipped).
  *
  * An interactive *exercise* is the one place that policy needs care.  A
  * Runestone component is not a black box like a video: its prompt and its
@@ -38,6 +39,10 @@ const ANNOUNCE_SELECTORS = [
     {
         selector:
             "pre, .code-box, .program, .console, .sage, .sagecell-practice, " +
+            // A Sage cell once its own JavaScript has built the editor: as
+            // one thing, or each of its panes is announced in turn and the
+            // "Evaluate" button is read out after them.
+            ".ptx-sagecell, " +
             // Runestone's two code surfaces: the ActiveCode editor and the
             // scrambled blocks of a Parsons problem.  Both are code, and the
             // Parsons blocks are in a deliberately wrong order besides.
@@ -192,6 +197,131 @@ export function runestoneKind(el, strings = {}) {
     return template ? template.replace("{kind}", name) : name;
 }
 
+// The classes PreTeXt puts on an ordered list, one per numbering style.  A
+// browser draws the marker of each item from the class, so the marker is
+// nowhere in the document to be collected and is worked out here instead.
+const ORDERED_LIST_STYLES = [
+    "decimal",
+    "lower-alpha",
+    "upper-alpha",
+    "lower-roman",
+    "upper-roman",
+];
+
+// 1 is "A", 26 is "Z", 27 is "AA", as a browser letters a long list.
+function alphabeticMarker(ordinal) {
+    let letters = "";
+    for (let rest = ordinal; rest > 0; rest = Math.floor((rest - 1) / 26)) {
+        letters = String.fromCharCode(65 + ((rest - 1) % 26)) + letters;
+    }
+    return letters;
+}
+
+/**
+ * What to say ahead of an item of an ordered list, or null for any other
+ * element: an item of an unordered list has a bullet, which nobody reads.
+ *
+ * Items are read one after another with nothing else to tell them apart, so
+ * a sentence that refers to "item 3" or "part (b)" has nothing to point at
+ * unless the marker is spoken.  A letter is spoken as a capital, which a
+ * voice reads as the letter's name where a lowercase "a" is the article.  A
+ * roman numeral is spoken as its number, because a voice spells "iii" out.
+ */
+export function listItemMarker(el) {
+    const list = el.parentElement;
+    if (el.tagName !== "LI" || !list || list.tagName !== "OL") return null;
+    const style = ORDERED_LIST_STYLES.find((name) =>
+        list.classList.contains(name)
+    );
+    if (!style) return null;
+    const items = Array.from(list.children).filter(
+        (child) => child.tagName === "LI"
+    );
+    const start = parseInt(list.getAttribute("start"), 10);
+    const ordinal = (Number.isNaN(start) ? 1 : start) + items.indexOf(el);
+    const alphabetic = style.endsWith("alpha") && ordinal > 0;
+    return `${alphabetic ? alphabeticMarker(ordinal) : ordinal}.`;
+}
+
+// Whether an element that is none of the known containers is laid out on
+// lines of its own, as a line of a poem or of an address is.  PreTeXt has
+// more kinds of element than a list of selectors will keep up with, so the
+// layout is asked.
+function isLaidOutAsBlock(el) {
+    const display = getComputedStyle(el).display;
+    return display !== "contents" && !display.startsWith("inline");
+}
+
+// The box of one character of a text node: its last, or its first.
+function characterBox(node, last) {
+    const offset = last ? node.length - 1 : 0;
+    const range = document.createRange();
+    range.setStart(node, offset);
+    range.setEnd(node, offset + 1);
+    return range.getBoundingClientRect();
+}
+
+/**
+ * Whether two text nodes that meet with no white space between them are
+ * nonetheless apart on the page, so that their words are two words.
+ *
+ * Markup alone cannot say.  The letters of the logo "LaTeX" are five nodes
+ * of one word, while a run-in title and the sentence after it are two nodes
+ * parted only by a margin, or by a space that the stylesheet generates.  So
+ * the page is asked: the nodes are apart when a gap shows between the last
+ * character of one and the first of the next, or when they are on different
+ * lines.  Text that is not displayed, inside a closed knowl, has no place
+ * on the page to measure and is taken to be joined.
+ */
+function visiblyApart(previous, next) {
+    if (!previous.length || !next.length) return false;
+    // Hidden text can still have boxes, but they say nothing of the page.
+    if (!isElementVisible(previous.parentElement)) return false;
+    if (!isElementVisible(next.parentElement)) return false;
+    const before = characterBox(previous, true);
+    const after = characterBox(next, false);
+    if (!before.height || !after.height) return false;
+    if (after.top >= before.bottom || before.top >= after.bottom) return true;
+    // A tenth of the line is wider than any kerning and narrower than a
+    // thin space.
+    const gap = after.left - before.right;
+    return gap > 0.1 * Math.min(before.height, after.height);
+}
+
+/**
+ * Whether the number in a heading wants a pause put after it.
+ *
+ * A heading is set as "4.1 Second Version" with only a space, and a change
+ * of type, between the number and the title, so a voice runs the two
+ * together.  Where PreTeXt ends the number with a period of its own, as in
+ * "Checkpoint 4.16.", or nothing follows the number, there is nothing to add.
+ */
+export function numberWantsPause(el) {
+    if (/^$|[.,;:]$/.test(el.textContent.trim())) return false;
+    let next = el.nextElementSibling;
+    while (next && next.matches(".space")) next = next.nextElementSibling;
+    return !!next && !next.matches(".period");
+}
+
+// A name of a markup language as PreTeXt writes it in inline code: an
+// element as its tag, "<image>" or the empty "<image/>", and an attribute
+// behind its sign, "@width".  The name is captured.
+const MARKUP_NAME_RE = /^(?:<([\p{L}_][\p{L}\p{N}._:-]*)\s*\/?>|@([\p{L}_][\p{L}\p{N}._:-]*))$/u;
+
+/**
+ * The name inside a tag, or an attribute, that is the whole of a piece of
+ * inline code, with where the name starts, or null when the code is anything
+ * else.
+ *
+ * A voice reads the brackets of a tag as the signs they also are, "less
+ * than image greater than", and the sign of an attribute as "at".  A person
+ * reading aloud says the name.
+ */
+export function markupName(code) {
+    const found = MARKUP_NAME_RE.exec(code);
+    return found ? { name: found[1] || found[2], offset: 1 } : null;
+}
+
 function isElementVisible(el) {
     if (typeof el.checkVisibility === "function") {
         return el.checkVisibility();
@@ -212,7 +342,8 @@ const MATH_REGION_MARKER = /[,;.]?\s*\bmath\b[\s.]*$/i;
 // duly speaks it as a word: "f of x equals x squared comma".  Put the
 // character back so the voice renders it as a pause instead of saying it.
 // The words are English, so other SRE locales simply do not match and keep
-// their existing behaviour rather than getting it wrong.
+// their existing behaviour rather than getting it wrong.  A pause that SRE
+// marks ahead of the word gives way to the author's own punctuation.
 const TRAILING_PUNCTUATION = {
     comma: ",",
     period: ".",
@@ -222,36 +353,132 @@ const TRAILING_PUNCTUATION = {
     "question mark": "?",
     "exclamation mark": "!",
 };
+// The number of an equation, when it has one, is spoken after the equation
+// and so after its punctuation.
 const TRAILING_PUNCTUATION_RE = new RegExp(
-    `[\\s,]*\\b(${Object.keys(TRAILING_PUNCTUATION).join("|")})\\s*$`,
+    `[\\s.;,]*\\b(${Object.keys(TRAILING_PUNCTUATION).join("|")})` +
+    `(\\s*\\([^()]*\\))?\\s*$`,
     "i"
 );
 
+// SRE marks the pauses of an expression only in its SSML rendering, as
+// <break time="750ms"/>; the plain rendering has nothing in their place, so
+// a matrix arrives as one unbroken run of numbers.  speechSynthesis takes
+// plain text and would read the tags aloud, so each break becomes the
+// punctuation a voice pauses at for about that long.
+const BREAK_RE = /<break\b[^>]*?\btime="(\d+)ms"[^>]*>/g;
+
+function breakPunctuation(milliseconds) {
+    if (milliseconds >= 700) return ".";
+    if (milliseconds >= 400) return ";";
+    return ",";
+}
+
+// Where a break lands beside punctuation of the speech itself ("Row 1:"),
+// or beside another break, one mark survives: the strongest.
+const PAUSE_STRENGTH = ".;:,";
+const PAUSE_RUN_RE = /\s*[.;:,](?:\s*[.;:,])+/g;
+
+function strongestPause(run) {
+    return Array.from(PAUSE_STRENGTH).find((mark) => run.includes(mark));
+}
+
+// SRE speaks the comma of a set, a sequence or a point as the word, with no
+// pause around it: "the set 1 comma 2 comma 3".  A listener wants the pause
+// and not the word.  English only, as with the trailing punctuation.
+const SPOKEN_COMMA_RE = /\s+comma\b(?=\s+\S)/gi;
+
+// A row of a matrix, a line of an aligned display and a case of a piecewise
+// definition each open with a numbered label, "Row 2:".  SRE does not always
+// put a break ahead of one, and without it the last entry of one row runs
+// into the label of the next.  The shape of the label is the same in each of
+// SRE's locales, so it is matched by shape and not by its words.
+const NUMBERED_LABEL_RE = /([^\s.;:,])\s+(?=\p{Lu}\p{L}*\s\d+\s?:)/gu;
+
+// SRE reads the number of an equation as "Label open paren 4.1 close paren".
+// A listener wants the number, as it is printed: "(4.1)".  English only.
+const EQUATION_NUMBER_RE =
+    /[\s.;,]*\bLabel[\s,]+open paren[\s,]+(.+?)[\s,]+close paren/g;
+
+// PreTeXt sets every display as lines that can be aligned, so a display of a
+// single equation is announced as "1 lines, Line 1:" ahead of the equation.
+// The count and the label have the same shape in each of SRE's locales.
+const SINGLE_LINE_RE = /^1\s\p{L}+[\s.;:,]+\p{Lu}\p{L}*\s1\s?:\s*/u;
+
+// A line that continues an aligned derivation has nothing left of its
+// relation, which SRE announces: "Line 2: blank, equals 3".  English only.
+const BLANK_CELL_RE = /(\d\s?:)[\s,]+blank\b[\s,]*(?=\S)/g;
+
+// The colon that ends a numbered label is barely a pause to a voice, and
+// ahead of a number it is worse: "Row 1: 1" is read as a ratio, or as a time
+// of day.  A period makes the label a statement of its own, "Row 1. 1, 2."
+const LABEL_COLON_RE = /(\p{Lu}\p{L}*\s\d+)\s?:/gu;
+
+// SRE marks a variable as a character to be named, which only its SSML
+// records.  Read as plain text, the variable "a" is the article, "uh plus
+// b", and in other languages "y" is the word for "and".  A voice names a
+// capital standing alone, and SRE announces a true capital in words where
+// it matters, so nothing is lost by it.
+const CHARACTER_RE =
+    /<say-as\b[^>]*\binterpret-as="character"[^>]*>\s*(\p{L})\s*<\/say-as>/gu;
+
+// SRE does not mark every variable, the first entry of a row of a matrix
+// for one, so an "a" standing alone is taken for the variable wherever it
+// is.  In the languages SRE speaks, a lone "a" that is a word is said as
+// the letter is, all but the English article, which SRE's own phrases
+// never use.
+const LONE_A_RE = /(?<![\p{L}\p{N}'’-])a(?![\p{L}\p{N}'’-])/gu;
+
+// A voice takes an "A" for the article when the next word could follow
+// one, capital or not: "A squared" is read as "uh squared", though "A
+// equals" is read rightly.  Joined to that word by a hyphen, as the letter
+// of "A-frame" is, it is always named, and no pause is heard.
+const A_BEFORE_WORD_RE = /(?<![\p{L}\p{N}'’-])A\s+(?=[\p{L}\p{N}])/gu;
+
 export function cleanMathSpeech(value) {
     if (!value) return null;
-    // SRE also produces an SSML-marked-up rendering (<mark/>, <break/>,
-    // <say-as>…</say-as>).  speechSynthesis takes plain text only — it would
-    // read the tags — so reduce any markup to the text it wraps.
-    const text = value.replace(/<[^>]*>/g, " ");
+    value = value
+        .replace(CHARACTER_RE, (match, letter) => letter.toUpperCase())
+        .replace(LONE_A_RE, "A");
+    const paused = value.replace(BREAK_RE, (match, milliseconds) =>
+        ` ${breakPunctuation(Number(milliseconds))} `
+    );
+    // The other markup (<mark/>, <say-as>…</say-as>, <prosody>…</prosody>)
+    // reduces to the text it wraps.
+    const text = paused.replace(/<[^>]*>/g, " ");
     const stripped = text.replace(MATH_REGION_MARKER, "").trim();
-    const speech = (stripped || text).replace(/\s+/g, " ").trim();
+    const speech = (stripped || text)
+        .replace(EQUATION_NUMBER_RE, " ($1)")
+        .replace(BLANK_CELL_RE, "$1 ")
+        .replace(SPOKEN_COMMA_RE, ",")
+        .replace(NUMBERED_LABEL_RE, "$1. ")
+        .replace(PAUSE_RUN_RE, strongestPause)
+        .replace(/\s+([.;,])/g, "$1")
+        .replace(/\s+/g, " ")
+        // A pause before anything is said, or after everything, is no pause.
+        .replace(/^[.;,\s]+|[.;,\s]+$/g, "")
+        .replace(SINGLE_LINE_RE, "")
+        .replace(LABEL_COLON_RE, "$1.")
+        .replace(A_BEFORE_WORD_RE, "A-");
     return (
         speech.replace(
             TRAILING_PUNCTUATION_RE,
-            (match, word) => TRAILING_PUNCTUATION[word.toLowerCase()]
+            (match, word, number) =>
+                TRAILING_PUNCTUATION[word.toLowerCase()] +
+                (number ? ` ${number.trim()}` : "")
         ) || null
     );
 }
 
 // Attributes that can hold speech, in order of preference.  MathJax 4 puts
-// the plain-text rendering in `aria-label` and an SSML-marked-up copy in
-// `data-semantic-speech`, so the plain forms must win; `-none` is SRE's own
-// markup-free variant.  The marked-up attribute stays as a last resort
-// because stripped markup still beats announcing "equation".
+// SRE's SSML rendering in `data-semantic-speech` and a copy with no markup
+// in `data-semantic-speech-none`.  The SSML comes first because it alone
+// records where the pauses fall; `aria-label` is where other builds of
+// MathJax leave plain speech.
 const SPEECH_ATTRIBUTES = [
+    "data-semantic-speech",
     "aria-label",
     "data-semantic-speech-none",
-    "data-semantic-speech",
 ];
 
 // The container's own value first, then the outermost descendant carrying
@@ -390,8 +617,16 @@ export async function collect(root, opts = {}) {
         }
         current = null;
     };
+    // Punctuation alone says nothing: the period that follows a footnote
+    // mark at the end of a sentence is a block to itself once the footnote
+    // has been taken out of the sentence around it.
     const isSpeakable = (t) =>
-        t.kind !== "text" || t.value.trim() !== "";
+        t.kind !== "text" || /[^\s\p{P}]/u.test(t.value);
+
+    // A break between words that no white space in the document records.
+    const wordBreak = () => {
+        if (current) current.tokens.push({ kind: "text", value: " ", node: null });
+    };
 
     const ensureBlock = (el, ctx) => {
         if (!current) {
@@ -411,6 +646,14 @@ export async function collect(root, opts = {}) {
         if (node.nodeType === Node.TEXT_NODE) {
             if (node.nodeValue.trim() !== "") {
                 ensureBlock(blockEl, ctx);
+                const previous = current.tokens[current.tokens.length - 1];
+                if (previous && previous.node && visiblyApart(previous.node, node)) {
+                    wordBreak();
+                }
+                current.tokens.push({ kind: "text", value: node.nodeValue, node });
+            } else if (current) {
+                // White space between two elements is the only record that
+                // their words are apart, so it is kept for the segmenter.
                 current.tokens.push({ kind: "text", value: node.nodeValue, node });
             }
             return;
@@ -544,14 +787,63 @@ export async function collect(root, opts = {}) {
             return;
         }
 
-        if (el.matches(HEADING_SELECTOR) || el.matches(CONTAINER_SELECTOR)) {
+        // A container read block by block, whether one PreTeXt is known to
+        // write or one that is simply laid out on lines of its own.
+        if (
+            el.matches(HEADING_SELECTOR) ||
+            el.matches(CONTAINER_SELECTOR) ||
+            isLaidOutAsBlock(el)
+        ) {
             flush();
+            const marker = listItemMarker(el);
+            if (marker) {
+                ensureBlock(el, ctx);
+                current.tokens.push({ kind: "text", value: marker, node: null, el });
+            }
             for (const child of readingOrder(el)) visit(child, el, ctx);
             flush();
             return;
         }
 
-        // Anything else is treated as inline: descend with the same block.
+        // The number of a heading, and the pause that sets it off from the
+        // title: a period, as PreTeXt itself ends a number with no title.
+        if (el.matches(".codenumber")) {
+            for (const child of el.childNodes) visit(child, blockEl, ctx);
+            if (current && numberWantsPause(el)) {
+                current.tokens.push({ kind: "text", value: ".", node: null, el });
+            }
+            return;
+        }
+
+        // Inline code that is one tag, or one attribute, is spoken as its name.
+        // The token keeps the node, and where the name starts in it, so the
+        // highlight falls on the name.
+        if (el.matches("code.code-inline") && el.childNodes.length === 1) {
+            const node = el.firstChild;
+            const tag = node.nodeType === Node.TEXT_NODE && markupName(node.nodeValue);
+            if (tag) {
+                ensureBlock(blockEl, ctx);
+                const previous = current.tokens[current.tokens.length - 1];
+                if (previous && previous.node && visiblyApart(previous.node, node)) {
+                    wordBreak();
+                }
+                current.tokens.push({
+                    kind: "text",
+                    value: tag.name,
+                    node,
+                    offset: tag.offset,
+                });
+                return;
+            }
+        }
+
+        // A line break parts the words on either side of it.
+        if (el.tagName === "BR") {
+            wordBreak();
+            return;
+        }
+
+        // Anything else is inline: descend with the same block.
         for (const child of el.childNodes) visit(child, blockEl, ctx);
     };
 

@@ -87,6 +87,31 @@ test("the read-aloud demo abbreviation sentence stays whole", () => {
     assert.equal(plan[0].text, sentence);
 });
 
+test("the initials of a name do not split sentences", () => {
+    const plan = buildPlan([
+        block(text("Conrey, J. B. and D. W. Farmer, Mean values, Journal 24 no. 1 (1993). Next entry.")),
+    ]);
+    assert.deepEqual(
+        plan.map((u) => u.text),
+        ["Conrey, J. B. and D. W. Farmer, Mean values, Journal 24 no. 1 (1993).", "Next entry."]
+    );
+});
+
+test("an abbreviation after a dash does not split the sentence", () => {
+    const plan = buildPlan([block(text("―Dr. Seuss"))]);
+    assert.equal(plan.length, 1);
+});
+
+test("a closing quotation mark stays with the sentence it closes", () => {
+    const plan = buildPlan([
+        block(text("« La liberté commence où l’ignorance finit. » Ensuite, autre chose.")),
+    ], { locale: "fr" });
+    assert.deepEqual(
+        plan.map((u) => u.text),
+        ["« La liberté commence où l’ignorance finit. »", "Ensuite, autre chose."]
+    );
+});
+
 test("suppression does not swallow ordinary sentence ends", () => {
     // A single letter plus period is an ordinary end, not an initialism.
     const plan = buildPlan(
@@ -245,6 +270,23 @@ test("clamping never bisects a math span", () => {
     assert.equal(containing.length, 1);
 });
 
+test("over-long math speech is cut at the pauses it marks", () => {
+    const lines = [];
+    for (let i = 1; i <= 12; i++) {
+        lines.push(`Line ${i}. x squared plus y squared equals z squared`);
+    }
+    const plan = buildPlan([block(math(`12 lines. ${lines.join(". ")}`, true))], {
+        maxLength: 120,
+    });
+    assert.ok(plan.length > 1);
+    for (const utterance of plan) {
+        assert.ok(utterance.text.length <= 120);
+        // Each chunk opens with a label and never ends on one.
+        assert.match(utterance.text, /^(12 lines\. )?Line \d+\. x/);
+        assert.doesNotMatch(utterance.text, /Line \d+\.$/);
+    }
+});
+
 //------------------------------------------------------------------
 // Range-map integrity
 
@@ -295,7 +337,7 @@ test("trailing math region marker is stripped", () => {
 });
 
 test("cleanup leaves ordinary speech untouched", () => {
-    assert.equal(cleanMathSpeech("a squared plus b squared"), "a squared plus b squared");
+    assert.equal(cleanMathSpeech("x squared plus y squared"), "x squared plus y squared");
     // "mathematics" must not be mistaken for the marker
     assert.equal(cleanMathSpeech("the set of all mathematics"), "the set of all mathematics");
 });
@@ -310,7 +352,7 @@ test("cleanup normalizes whitespace and handles empties", () => {
     assert.equal(cleanMathSpeech(null), null);
 });
 
-test("SSML markup is reduced to the text it wraps", () => {
+test("SSML markup is reduced to the text it wraps and its pauses", () => {
     // speechSynthesis has no SSML support and would read the tags aloud.
     const ssml =
         '<mark name="0"/> <say-as interpret-as="character">f</say-as> ' +
@@ -318,7 +360,25 @@ test("SSML markup is reduced to the text it wraps", () => {
         '<say-as interpret-as="character">x</say-as> <break time="250ms"/> ' +
         '<mark name="4"/> equals <mark name="5"/> ' +
         '<say-as interpret-as="character">x</say-as> <mark name="6"/> squared';
-    assert.equal(cleanMathSpeech(ssml), "f of x equals x squared");
+    assert.equal(cleanMathSpeech(ssml), "F of X, equals X squared");
+});
+
+test("a variable is named, and not read as a word", () => {
+    assert.equal(
+        cleanMathSpeech(
+            '<say-as interpret-as="character">a</say-as> plus ' +
+            '<say-as interpret-as="character">b</say-as>'
+        ),
+        "A-plus B"
+    );
+    // A capital is the same trouble, and the hyphen the same cure.
+    assert.equal(cleanMathSpeech("A equals B"), "A-equals B");
+    // Nothing to join to: the letter ends the speech, or a pause follows it.
+    assert.equal(cleanMathSpeech("negative a"), "negative A");
+    assert.equal(cleanMathSpeech('a <break time="250ms"/> b'), "A, b");
+    // An unmarked "a" is the variable too; other letters need no help.
+    assert.equal(cleanMathSpeech("Row 1: a plus 1 b"), "Row 1. A-plus 1 b");
+    assert.equal(cleanMathSpeech("alpha plus a-b"), "alpha plus a-b");
 });
 
 test("markup-only speech yields null rather than an empty utterance", () => {
@@ -336,10 +396,75 @@ test("spoken trailing punctuation becomes real punctuation", () => {
     assert.equal(cleanMathSpeech("y semicolon"), "y;");
 });
 
-test("punctuation words inside an expression are left alone", () => {
-    // Only a trailing word is PreTeXt's absorbed punctuation; "comma" in the
-    // middle is how SRE reads a genuine separator.
-    assert.equal(cleanMathSpeech("1 comma 2 comma 3"), "1 comma 2 comma 3");
+// The pauses of an expression, as MathJax 4 marks them.
+test("a break in the speech becomes punctuation a voice pauses at", () => {
+    assert.equal(
+        cleanMathSpeech(
+            '<mark name="13"/> the 2 by 2 matrix <break time="750ms"/> ' +
+            '<mark name="3"/> Row 1: 1 <break time="250ms"/> <mark name="5"/> 2 ' +
+            '<mark name="8"/> Row 2: 3 <break time="250ms"/> <mark name="10"/> 4'
+        ),
+        "the 2 by 2 matrix. Row 1. 1, 2. Row 2. 3, 4"
+    );
+});
+
+test("a numbered label is set off from what precedes it", () => {
+    // No break at all ahead of "Row 2:", so the plain rendering runs on.
+    assert.equal(
+        cleanMathSpeech("the 2 by 2 matrix Row 1: a b Row 2: c d"),
+        "the 2 by 2 matrix. Row 1. A-b. Row 2. c d"
+    );
+});
+
+test("a break beside punctuation leaves one mark, the stronger", () => {
+    assert.equal(
+        cleanMathSpeech('2 lines <break time="250ms"/> Line 1: x'),
+        "2 lines, Line 1. x"
+    );
+    assert.equal(
+        cleanMathSpeech('0 <break time="750ms"/> <break time="250ms"/> 1'),
+        "0. 1"
+    );
+});
+
+test("the author's punctuation replaces a break at the end", () => {
+    assert.equal(
+        cleanMathSpeech('Row 2: 3 <break time="250ms"/> 4 <break time="750ms"/> comma'),
+        "Row 2. 3, 4,"
+    );
+    assert.equal(cleanMathSpeech('x squared <break time="250ms"/>'), "x squared");
+});
+
+test("a spoken comma inside an expression becomes a pause", () => {
+    assert.equal(cleanMathSpeech("the set 1 comma 2 comma 3"), "the set 1, 2, 3");
+    assert.equal(cleanMathSpeech("x comma y period"), "x, y.");
+});
+
+test("the number of an equation is spoken as it is printed", () => {
+    assert.equal(
+        cleanMathSpeech("a squared equals c squared Label, open paren, 7.5, close paren"),
+        "A-squared equals c squared (7.5)"
+    );
+    // The period PreTeXt absorbed still ends the equation, ahead of the number.
+    assert.equal(
+        cleanMathSpeech(
+            'equals f of x <break time="250ms"/> period Label ' +
+            '<break time="250ms"/> open paren <break time="250ms"/> 4.1 ' +
+            '<break time="250ms"/> close paren'
+        ),
+        "equals f of x. (4.1)"
+    );
+});
+
+test("a display of one line is not announced as lines", () => {
+    assert.equal(
+        cleanMathSpeech('1 lines <break time="250ms"/> Line 1: A <break time="250ms"/> equals B'),
+        "A, equals B"
+    );
+    assert.equal(
+        cleanMathSpeech("2 lines Line 1: A equals B Line 2: blank equals C"),
+        "2 lines. Line 1. A-equals B. Line 2. equals C"
+    );
 });
 
 test("non-English locales keep their own rendering", () => {
@@ -364,4 +489,40 @@ test("math with empty speech is dropped rather than spoken as garbage", () => {
     );
     assert.equal(plan.length, 1);
     assert.equal(plan[0].text, "Before after.");
+});
+
+//------------------------------------------------------------------
+// Text nodes that meet
+
+// A text token as the collector makes it from a node of the document.
+const node = (value) => ({ kind: "text", value, node: {} });
+// The collector's own record of a break between words.
+const wordBreak = () => ({ kind: "text", value: " ", node: null });
+
+test("text nodes that meet inside a word are joined without a space", () => {
+    const plan = buildPlan([
+        block(node("For "), node("L"), node("a"), node("T"), node("e"), node("X"), node(", see ("), node("edges"), node(").")),
+    ]);
+    assert.equal(plan[0].text, "For LaTeX, see (edges).");
+});
+
+test("text nodes with white space between them stay apart", () => {
+    const plan = buildPlan([
+        block(node("Theorem"), node(" "), node("2.1"), node(" (Newton)")),
+    ]);
+    assert.equal(plan[0].text, "Theorem 2.1 (Newton)");
+});
+
+test("text nodes found apart on the page are set off, but not from punctuation", () => {
+    const plan = buildPlan([
+        block(node("Keywords"), wordBreak(), node("samples ("), wordBreak(), node("code"), wordBreak(), node(").")),
+    ]);
+    assert.equal(plan[0].text, "Keywords samples (code).");
+});
+
+test("white space of the document stands beside a bracket", () => {
+    const plan = buildPlan([
+        block(node("brackets ("), wordBreak(), node("["), wordBreak(), node(" and "), wordBreak(), node("]"), wordBreak(), node(") are")),
+    ]);
+    assert.equal(plan[0].text, "brackets ([ and ]) are");
 });
