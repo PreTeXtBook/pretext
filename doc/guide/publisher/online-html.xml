@@ -532,6 +532,9 @@
                     <p>
                         <pretext /> will produce the HTML inside a <c>.zip</c> archive which will also include a SCORM manifest that tells your LMS how to display the content.  You can then upload this SCORM file to your LMS and add it as a page.  In Canvas, you can do this by adding SCORM to your course navigation in settings and then clicking the upload button on that page.  Brightspace (D2L) lets you upload SCORM files from a page-creation menu.  See the documentation for your LMS for additional help.
                     </p>
+                    <p>
+                        A MyOpenMath question in the archive reports its score to the LMS, as described in <xref ref="topic-myopenmath"/>.
+                    </p>
                 </li>
             </ol>
         </p>

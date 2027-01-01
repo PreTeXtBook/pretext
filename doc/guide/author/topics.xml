@@ -5476,6 +5476,10 @@
         </dl>
         </p>
 
+        <p>Inside a <init>SCORM</init> archive (see <xref ref="lms-hosting"/>) a MyOpenMath question reports to the LMS.  Each submission is recorded, and the score of the question counts toward the score of the page.  The best score a reader earns on a question is the one kept, so a later miss, perhaps on a new version of the question, does not lower it.  A reader sees the same version of a question on every visit, unless they ask for another, and when they return in the same browser their most recent answers are filled in.  The answers are saved by the browser, so they are not shown in a different browser or on a different device.</p>
+
+        <p>The default values of the parameters above suit practice more than graded work, since a reader may try a question as often as they like and may see the answer after one try.  For graded work, consider <c>showansafter=0</c>, and perhaps a value for <c>maxtries</c>.</p>
+
         <p>While almost all problems will display correctly in web output and many will display correctly in static output, it is recommended that you avoid using problems with the following features. Note, you can usually make a copy of the problem, edit out the offending feature, and use your substitute.
             <ul>
                 <li>Scaffolded problems</li>
