@@ -8,10 +8,11 @@
  * still hidden is naturally excluded.
  *
  * Content policy (decision #6 in the design doc): read what a sighted reader
- * would read aloud — headings, paragraphs, lists, display math, captions,
- * image alt text; announce-and-skip tables, code, and interactives; silently
- * skip anything hidden, including screen-reader-only text (read-aloud mimics
- * *visual* reading, so e.g. the assistive watermark is skipped).
+ * would read aloud — headings, paragraphs, lists and the markers of their
+ * items, display math, captions, image alt text; announce-and-skip tables,
+ * code, and interactives; silently skip anything hidden, including
+ * screen-reader-only text (read-aloud mimics *visual* reading, so e.g. the
+ * assistive watermark is skipped).
  *
  * An interactive *exercise* is the one place that policy needs care.  A
  * Runestone component is not a black box like a video: its prompt and its
@@ -190,6 +191,52 @@ export function runestoneKind(el, strings = {}) {
     if (!name) return strings["read-aloud-interactive"] || null;
     const template = strings["read-aloud-interactive-kind"];
     return template ? template.replace("{kind}", name) : name;
+}
+
+// The classes PreTeXt puts on an ordered list, one per numbering style.  A
+// browser draws the marker of each item from the class, so the marker is
+// nowhere in the document to be collected and is worked out here instead.
+const ORDERED_LIST_STYLES = [
+    "decimal",
+    "lower-alpha",
+    "upper-alpha",
+    "lower-roman",
+    "upper-roman",
+];
+
+// 1 is "A", 26 is "Z", 27 is "AA", as a browser letters a long list.
+function alphabeticMarker(ordinal) {
+    let letters = "";
+    for (let rest = ordinal; rest > 0; rest = Math.floor((rest - 1) / 26)) {
+        letters = String.fromCharCode(65 + ((rest - 1) % 26)) + letters;
+    }
+    return letters;
+}
+
+/**
+ * What to say ahead of an item of an ordered list, or null for any other
+ * element: an item of an unordered list has a bullet, which nobody reads.
+ *
+ * Items are read one after another with nothing else to tell them apart, so
+ * a sentence that refers to "item 3" or "part (b)" has nothing to point at
+ * unless the marker is spoken.  A letter is spoken as a capital, which a
+ * voice reads as the letter's name where a lowercase "a" is the article.  A
+ * roman numeral is spoken as its number, because a voice spells "iii" out.
+ */
+export function listItemMarker(el) {
+    const list = el.parentElement;
+    if (el.tagName !== "LI" || !list || list.tagName !== "OL") return null;
+    const style = ORDERED_LIST_STYLES.find((name) =>
+        list.classList.contains(name)
+    );
+    if (!style) return null;
+    const items = Array.from(list.children).filter(
+        (child) => child.tagName === "LI"
+    );
+    const start = parseInt(list.getAttribute("start"), 10);
+    const ordinal = (Number.isNaN(start) ? 1 : start) + items.indexOf(el);
+    const alphabetic = style.endsWith("alpha") && ordinal > 0;
+    return `${alphabetic ? alphabeticMarker(ordinal) : ordinal}.`;
 }
 
 function isElementVisible(el) {
@@ -643,6 +690,11 @@ export async function collect(root, opts = {}) {
 
         if (el.matches(HEADING_SELECTOR) || el.matches(CONTAINER_SELECTOR)) {
             flush();
+            const marker = listItemMarker(el);
+            if (marker) {
+                ensureBlock(el, ctx);
+                current.tokens.push({ kind: "text", value: marker, node: null, el });
+            }
             for (const child of readingOrder(el)) visit(child, el, ctx);
             flush();
             return;

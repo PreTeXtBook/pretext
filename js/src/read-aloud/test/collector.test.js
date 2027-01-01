@@ -7,15 +7,20 @@
  * The full walk needs a live DOM (and, for Runestone components, Runestone's
  * own JavaScript to have rewritten the page), so it is exercised by hand
  * against the sample book rather than here.  What *is* testable without a
- * browser are the two per-element judgements the walk defers to, so those are
- * the ones pinned down below.  Plain objects stand in for elements, as in
+ * browser are the per-element judgements the walk defers to, so those are the
+ * ones pinned down below.  Plain objects stand in for elements, as in
  * nodes.test.js; the class names and captions are copied from real rendered
  * Runestone output.
  ******************************************************************************/
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isEmptyOfContent, readingOrder, runestoneKind } from "../collector.js";
+import {
+    isEmptyOfContent,
+    listItemMarker,
+    readingOrder,
+    runestoneKind,
+} from "../collector.js";
 
 const STRINGS = {
     "read-aloud-interactive-kind": "{kind} exercise.",
@@ -124,4 +129,50 @@ test("a container with no caption of its own is left alone", () => {
     // direct-child query finds none, so the panels keep their own order.
     const children = ["panel", "panel", "panel"];
     assert.deepEqual(readingOrder(container(children)), children);
+});
+
+// listItemMarker supplies the marker a browser draws beside a list item,
+// which is not in the document for the walk to find.
+const orderedList = (style, count, start = null) => {
+    const list = {
+        tagName: "OL",
+        classList: { contains: (name) => name === style },
+        getAttribute: (name) => (name === "start" ? start : null),
+        children: [],
+    };
+    for (let i = 0; i < count; i++) {
+        list.children.push({ tagName: "LI", parentElement: list });
+    }
+    return list;
+};
+
+test("an item of a numbered list is announced by its number", () => {
+    const list = orderedList("decimal", 3);
+    assert.deepEqual(list.children.map(listItemMarker), ["1.", "2.", "3."]);
+});
+
+test("a lettered item is announced by a capital letter", () => {
+    const list = orderedList("lower-alpha", 28);
+    assert.equal(listItemMarker(list.children[0]), "A.");
+    assert.equal(listItemMarker(list.children[25]), "Z.");
+    assert.equal(listItemMarker(list.children[27]), "AB.");
+});
+
+test("a roman numeral is announced as its number", () => {
+    const list = orderedList("upper-roman", 4);
+    assert.equal(listItemMarker(list.children[3]), "4.");
+});
+
+test("a list that starts at zero counts from zero", () => {
+    const list = orderedList("decimal", 2, "0");
+    assert.deepEqual(list.children.map(listItemMarker), ["0.", "1."]);
+});
+
+test("only an item of an ordered list has a marker to announce", () => {
+    const bullets = orderedList("disc", 1);
+    bullets.tagName = "UL";
+    assert.equal(listItemMarker(bullets.children[0]), null);
+    // An ordered list PreTeXt did not number, such as the search results.
+    assert.equal(listItemMarker(orderedList("ptx-search-results", 1).children[0]), null);
+    assert.equal(listItemMarker({ tagName: "DIV", parentElement: null }), null);
 });
