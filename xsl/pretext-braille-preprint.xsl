@@ -872,6 +872,16 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
             <xsl:text> </xsl:text>
             <xsl:apply-templates select="." mode="title-full"/>
         </xsl:if>
+        <!-- A detached proof names the theorem it proves, as in the -->
+        <!-- HTML and LaTeX conversions.  The "proof-xref-theorem"   -->
+        <!-- mode is only defined for PROOF-LIKE, and it produces    -->
+        <!-- nothing for an inner or solution proof, so the          -->
+        <!-- parentheses are guarded by the same conditions.         -->
+        <xsl:if test="@ref and (&PROOF-FILTER;) and not(&INNER-PROOF-FILTER;) and not(&SOLUTION-PROOF-FILTER;)">
+            <xsl:text> (</xsl:text>
+            <xsl:apply-templates select="." mode="proof-xref-theorem"/>
+            <xsl:text>)</xsl:text>
+        </xsl:if>
         <!--  -->
     </runin>
 </xsl:template>
