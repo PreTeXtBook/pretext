@@ -10606,13 +10606,16 @@ along with PreTeXt.  If not, see <http://www.gnu.org/licenses/>.
 <!-- The version of DoenetML a document asks for, absent any request from -->
 <!-- an individual "interactive".  Also the version of the coordinator    -->
 <!-- script a page carrying DoenetML activities loads.                    -->
+<!-- The default names a series of releases, rather than "latest", so a   -->
+<!-- document that names no version gets fixes, but does not move to a    -->
+<!-- new series until the default here is changed.                        -->
 <xsl:variable name="doenetml-document-version">
     <xsl:choose>
         <xsl:when test="$docinfo/doenetml/@version">
             <xsl:value-of select="$docinfo/doenetml/@version"/>
         </xsl:when>
         <xsl:otherwise>
-            <xsl:text>latest</xsl:text>
+            <xsl:text>0.7</xsl:text>
         </xsl:otherwise>
     </xsl:choose>
 </xsl:variable>
