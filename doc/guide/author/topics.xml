@@ -4961,7 +4961,7 @@
         <paragraphs>
             <title>Compatibility and Identity Marks</title>
 
-            <p>A <tag>doenetml</tag> element records, in its <attr>version</attr> attribute, which version of the DoenetML viewer the document's DoenetML content was authored against.  A <tag>logo</tag> element places an image at absolute coordinates of a printed page<mdash/>the letterhead of a letter or memorandum<mdash/>via <attr>source</attr>, <attr>llx</attr>, <attr>lly</attr>, an optional <attr>width</attr>, and <attr>pages</attr> electing the first page (default) or every page.</p>
+            <p>A <tag>doenetml</tag> element records, in its <attr>version</attr> attribute, which version of the DoenetML viewer the document's DoenetML content was authored against.  Without one, a default version is used.  The default can change, so recording a version is the way to be certain which one your content gets.  A <tag>logo</tag> element places an image at absolute coordinates of a printed page<mdash/>the letterhead of a letter or memorandum<mdash/>via <attr>source</attr>, <attr>llx</attr>, <attr>lly</attr>, an optional <attr>width</attr>, and <attr>pages</attr> electing the first page (default) or every page.</p>
         </paragraphs>
 
         <paragraphs>
